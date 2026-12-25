@@ -192,12 +192,20 @@
   },
   "colors": {
     "blue": "Azul",
+    "sky": "Azul-celeste",
     "teal": "Azul-petróleo",
     "green": "Verde",
+    "lime": "Verde-limão",
+    "yellow": "Amarelo",
     "amber": "Âmbar",
     "orange": "Laranja",
+    "brown": "Marrom",
     "red": "Vermelho",
+    "pink": "Rosa",
+    "magenta": "Magenta",
     "purple": "Roxo",
+    "indigo": "Índigo",
+    "stone": "Pedra",
     "graphite": "Grafite"
   },
   "company": {

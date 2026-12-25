@@ -30,7 +30,13 @@ export function ColorPicker({
       <View
         accessibilityRole="radiogroup"
         accessibilityLabel={t("company.color")}
-        style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}
+        // Four in each line, on any screen, so that no line is left incomplete
+        style={{
+          flexDirection: "row",
+          flexWrap: "wrap",
+          gap: 8,
+          width: 4 * 44 + 3 * 8,
+        }}
       >
         {COLOR_NAMES.map((color) => (
           <Pressable
