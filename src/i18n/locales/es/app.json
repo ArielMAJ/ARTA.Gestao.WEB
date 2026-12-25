@@ -94,6 +94,11 @@
   "auth": {
     "pitch": "Del cuaderno a las cuentas correctas.",
     "pitchText": "Fotografía la página. El sistema la lee, calcula los {{total}} y tú solo revisas.",
+    "pageCar": "Gol plateado",
+    "pageRoute": "Feira a Salvador",
+    "pageTow": "Grúa",
+    "pageTaxi": "Taxi",
+    "pageBilled": "¡OK! facturado",
     "welcomeBack": "Te damos la bienvenida",
     "createYour": "Crea tu cuenta",
     "logIn": "Entrar",
