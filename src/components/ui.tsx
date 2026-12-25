@@ -242,7 +242,7 @@ export function Button({
   const inactive = disabled || busy;
   const color =
     kind === "main"
-      ? theme.onAccent
+      ? theme.onFill
       : kind === "danger"
         ? theme.danger
         : theme.ink;
@@ -275,7 +275,7 @@ export function Button({
         borderRadius: roomy ? 10 : RADIUS.control,
         borderWidth: kind === "main" ? 0 : 1,
         borderColor: theme.line,
-        backgroundColor: kind === "main" ? theme.accent : theme.surface,
+        backgroundColor: kind === "main" ? theme.fill : theme.surface,
         opacity: inactive ? 0.5 : pressed ? 0.75 : 1,
       })}
     >
@@ -628,12 +628,12 @@ export function Chip({
         justifyContent: "center",
         borderRadius: height / 2,
         borderWidth: 1,
-        borderColor: on ? theme.accent : theme.line,
-        backgroundColor: on ? theme.accent : theme.surface,
+        borderColor: on ? theme.fill : theme.line,
+        backgroundColor: on ? theme.fill : theme.surface,
         opacity: pressed ? 0.8 : 1,
       })}
     >
-      <Text kind="strong" tone={on ? "onAccent" : "ink"} style={softColor}>
+      <Text kind="strong" tone={on ? "onFill" : "ink"} style={softColor}>
         {label}
       </Text>
     </Pressable>
@@ -786,7 +786,7 @@ function Switch({ on }: { on: boolean }) {
         borderRadius: 11,
         backgroundColor: position.interpolate({
           inputRange: [0, 1],
-          outputRange: [theme.waiting, theme.accent],
+          outputRange: [theme.waiting, theme.fill],
         }),
       }}
     >
@@ -799,7 +799,10 @@ function Switch({ on }: { on: boolean }) {
             inputRange: [0, 1],
             outputRange: [0, 14],
           }),
-          backgroundColor: theme.surface,
+          backgroundColor: position.interpolate({
+            inputRange: [0, 1],
+            outputRange: [theme.surface, theme.onFill],
+          }),
         }}
       />
     </Animated.View>
@@ -873,13 +876,13 @@ export function Checkbox({ on }: { on: boolean }) {
         height: 18,
         borderRadius: 5,
         borderWidth: 1.5,
-        borderColor: on ? theme.accent : theme.waiting,
-        backgroundColor: on ? theme.accent : "transparent",
+        borderColor: on ? theme.fill : theme.waiting,
+        backgroundColor: on ? theme.fill : "transparent",
         alignItems: "center",
         justifyContent: "center",
       }}
     >
-      {on && <Icon name="check" size={13} color={theme.onAccent} />}
+      {on && <Icon name="check" size={13} color={theme.onFill} />}
     </View>
   );
 }
@@ -1281,12 +1284,12 @@ function UpButton({
           borderRadius: 22,
           alignItems: "center",
           justifyContent: "center",
-          backgroundColor: theme.accent,
+          backgroundColor: theme.fill,
           opacity: pressed ? 0.8 : 1,
           boxShadow: "0 3px 12px rgba(12, 18, 24, 0.28)",
         })}
       >
-        <Icon name="arrow-up" size={20} color={theme.onAccent} />
+        <Icon name="arrow-up" size={20} color={theme.onFill} />
       </Pressable>
     </Animated.View>
   );

@@ -146,24 +146,24 @@ function CaptureCall() {
         gap: 14,
         padding: 16,
         borderRadius: RADIUS.panel,
-        backgroundColor: theme.accent,
+        backgroundColor: theme.fill,
         opacity: pressed ? 0.9 : 1,
       })}
     >
       <Icon
         name={canRead ? "camera" : "edit-3"}
         size={26}
-        color={theme.onAccent}
+        color={theme.onFill}
       />
       <View style={{ flex: 1 }}>
-        <Text kind="heading" tone="onAccent">
+        <Text kind="heading" tone="onFill">
           {t(canRead ? "home.capture" : "home.write")}
         </Text>
-        <Text tone="onAccent">
+        <Text tone="onFill">
           {t(canRead ? "home.captureText" : "home.writeText")}
         </Text>
       </View>
-      <Icon name="chevron-right" size={22} color={theme.onAccent} />
+      <Icon name="chevron-right" size={22} color={theme.onFill} />
     </Pressable>
   );
 }
@@ -323,7 +323,7 @@ function Months({ data }: { data: Overview }) {
       >
         <Text kind="heading">{t("home.history")}</Text>
         <View style={{ flexDirection: "row", gap: 14 }}>
-          {key(theme.accent, t("home.in"))}
+          {key(theme.fill, t("home.in"))}
           {key(theme.waiting, t("home.out"))}
         </View>
       </View>
@@ -351,7 +351,7 @@ function Months({ data }: { data: Overview }) {
                 gap: 3,
               }}
             >
-              <Bar share={Number(income) / top} color={theme.accent} />
+              <Bar share={Number(income) / top} color={theme.fill} />
               <Bar share={Number(expenses) / top} color={theme.waiting} />
             </View>
             <Text
@@ -422,7 +422,7 @@ function Slices({
                 width: `${Math.max(2, (Number(amount) / top) * 100)}%`,
                 height: 5,
                 borderRadius: 3,
-                backgroundColor: theme.accent,
+                backgroundColor: theme.fill,
               }}
             />
           </View>
