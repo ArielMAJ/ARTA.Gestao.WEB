@@ -17,7 +17,8 @@ import { font, useIsWide, useTheme } from "@/lib/theme";
 import { AboutLink } from "@/components/About";
 import { PreferencesBar } from "@/components/Preferences";
 import { Marker } from "@/components/Marks";
-import { money } from "@/lib/money";
+import { shortDay } from "@/lib/dates";
+import { figure, money } from "@/lib/money";
 
 /** Between what is in the form, also for what opens and closes in it */
 export const FORM_GAP = 16;
@@ -138,6 +139,15 @@ function Showcase({
 }) {
   const { t } = useTranslation();
   const theme = useTheme();
+  const lines = [
+    `${shortDay("2026-12-13")}   11 225 566`,
+    `${t("auth.pageCar")}   ABC 1D23`,
+    t("auth.pageRoute"),
+    `340 km   ${figure(200)} x ${figure(3.5)}`,
+    `${figure(1250)}  ${t("auth.pageTow")}`,
+    `${figure(685)}  ${t("auth.pageTaxi")}`,
+    t("auth.pageBilled"),
+  ];
   const pen = (text: string, size = 27) => (
     <NativeText
       numberOfLines={1}
@@ -146,6 +156,8 @@ function Showcase({
         color: PEN,
         fontSize: size,
         lineHeight: LINE,
+        // The last letter goes over its own width, and would be cut
+        paddingRight: 4,
       }}
     >
       {text}
@@ -192,17 +204,27 @@ function Showcase({
           }}
         />
       ))}
-      {wide && pen("13/12   11 225 566")}
-      {wide && pen("Gol prata   ABC 1D23")}
-      {pen("Feira p/ Salvador")}
-      {pen("340 km   200,00 x 3,50")}
-      <Marker on delay={700}>
-        {pen("1.250,00  Reboque")}
-      </Marker>
-      <Marker on delay={1000}>
-        {pen("685,00  Táxi")}
-      </Marker>
-      {wide && pen("OK! lançado")}
+      {/* All together, so that the marker changes its size while it isn't seen */}
+      <Swap text={lines.join("\n")}>
+        {(shown) => {
+          const [day, car, route, price, tow, taxi, billed] = shown.split("\n");
+          return (
+            <>
+              {wide && pen(day)}
+              {wide && pen(car)}
+              {pen(route)}
+              {pen(price)}
+              <Marker on delay={700}>
+                {pen(tow)}
+              </Marker>
+              <Marker on delay={1000}>
+                {pen(taxi)}
+              </Marker>
+              {wide && pen(billed)}
+            </>
+          );
+        }}
+      </Swap>
     </View>
   );
   return (
@@ -222,26 +244,34 @@ function Showcase({
     >
       {wide && page}
       <View style={{ width: "100%", maxWidth: 460, gap: wide ? 10 : 4 }}>
-        <Text
-          style={{
-            color: theme.onSide,
-            fontFamily: font.bold,
-            fontSize: wide ? 40 : 25,
-            lineHeight: wide ? 46 : 30,
-            letterSpacing: -0.4,
-          }}
-        >
-          {t("auth.pitch")}
-        </Text>
-        <Text
-          style={{
-            color: theme.onSideQuiet,
-            fontSize: wide ? 18 : 15,
-            lineHeight: wide ? 26 : 20,
-          }}
-        >
-          {t("auth.pitchText", { total: money(1250) })}
-        </Text>
+        <Swap text={t("auth.pitch")}>
+          {(shown) => (
+            <Text
+              style={{
+                color: theme.onSide,
+                fontFamily: font.bold,
+                fontSize: wide ? 40 : 25,
+                lineHeight: wide ? 46 : 30,
+                letterSpacing: -0.4,
+              }}
+            >
+              {shown}
+            </Text>
+          )}
+        </Swap>
+        <Swap text={t("auth.pitchText", { total: money(1250) })}>
+          {(shown) => (
+            <Text
+              style={{
+                color: theme.onSideQuiet,
+                fontSize: wide ? 18 : 15,
+                lineHeight: wide ? 26 : 20,
+              }}
+            >
+              {shown}
+            </Text>
+          )}
+        </Swap>
       </View>
       {!wide && (
         <Text kind="small" style={{ color: theme.onSideQuiet }}>

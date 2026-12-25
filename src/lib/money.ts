@@ -23,6 +23,13 @@ export const shortMoney = (value: string | number): string =>
 export const number = (value: string | number): string =>
   Number(value).toLocaleString(i18n.language, { maximumFractionDigits: 3 });
 
+/** Money as it is written by hand, without the symbol */
+export const figure = (value: number): string =>
+  value.toLocaleString(i18n.language, {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+
 /**
  * What someone wrote, as the API wants it: "1.250,50", "1250,5" and "1,250.50" are all
  * 1250.5. Null when it isn't a number.

@@ -94,6 +94,11 @@
   "auth": {
     "pitch": "Do caderno para as contas certas.",
     "pitchText": "Fotografe a página. O sistema lê, calcula os {{total}} e você só confere.",
+    "pageCar": "Gol prata",
+    "pageRoute": "Feira p/ Salvador",
+    "pageTow": "Reboque",
+    "pageTaxi": "Táxi",
+    "pageBilled": "OK! lançado",
     "welcomeBack": "Bem-vindo de volta",
     "createYour": "Crie sua conta",
     "logIn": "Entrar",
