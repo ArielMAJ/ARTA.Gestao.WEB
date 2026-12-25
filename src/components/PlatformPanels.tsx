@@ -13,6 +13,7 @@ import {
 import { number } from "@/lib/money";
 import { useTheme } from "@/lib/theme";
 import type { AdminCompany } from "@/lib/types";
+import { CompanyCredits } from "./CreditPanels";
 import { SkeletonList, aligned } from "./Marks";
 import { Button, Fetched, Field, Notice, Panel, Row, Text, Toggle } from "./ui";
 
@@ -220,6 +221,8 @@ function OneCompany({ company }: { company: AdminCompany }) {
                 count: company.ai_calls,
                 cost: dollars(company.ai_cost_usd),
               }),
+              company.credits != null &&
+                t("credits.left", { count: company.credits }),
               company.suspended && t("platform.suspended"),
             ]
               .filter(Boolean)
@@ -235,14 +238,18 @@ function OneCompany({ company }: { company: AdminCompany }) {
         />
       </Row>
       {isOpen && (
-        <View style={{ gap: 10 }}>
-          <Field
-            label={t("platform.aiLimit")}
-            hint={t("platform.aiLimitHint")}
-            keyboardType="number-pad"
-            value={limit}
-            onChangeText={setLimit}
-          />
+        <View style={{ gap: 14 }}>
+          {company.credits != null ? (
+            <CompanyCredits id={company.id} />
+          ) : (
+            <Field
+              label={t("platform.aiLimit")}
+              hint={t("platform.aiLimitHint")}
+              keyboardType="number-pad"
+              value={limit}
+              onChangeText={setLimit}
+            />
+          )}
           <Toggle
             label={t("platform.suspend")}
             hint={t("platform.suspendHint")}
@@ -250,14 +257,16 @@ function OneCompany({ company }: { company: AdminCompany }) {
             onChange={(suspended) => change.mutate({ suspended })}
           />
           {change.error && <Notice>{change.error.message}</Notice>}
-          <Row>
-            <Button
-              kind="main"
-              label={t("common.save")}
-              busy={change.isPending}
-              onPress={() => change.mutate({ suspended: company.suspended })}
-            />
-          </Row>
+          {company.credits == null && (
+            <Row>
+              <Button
+                kind="main"
+                label={t("common.save")}
+                busy={change.isPending}
+                onPress={() => change.mutate({ suspended: company.suspended })}
+              />
+            </Row>
+          )}
         </View>
       )}
     </View>

@@ -2,6 +2,7 @@ import { router } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
+import { CreditsLeft } from "@/components/Credits";
 import { Drafts, type Reading, ReadingNotice } from "@/components/Drafts";
 import { MediaButtons } from "@/components/MediaButtons";
 import { SkeletonList } from "@/components/Marks";
@@ -77,6 +78,7 @@ export default function CapturePage() {
     >
       {canRead && (
         <Panel>
+          <CreditsLeft page="capture" />
           <MediaButtons
             media={media}
             onChange={setMedia}

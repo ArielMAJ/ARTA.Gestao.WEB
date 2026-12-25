@@ -1,5 +1,6 @@
 import { Redirect, router } from "expo-router";
 import { useTranslation } from "react-i18next";
+import { CreditsPanel } from "@/components/CreditPanels";
 import { FeaturesPanel } from "@/components/FeaturesPanel";
 import {
   AiPanel,
@@ -32,6 +33,7 @@ export default function Platform() {
     >
       <TotalsPanel />
       <FeaturesPanel />
+      <CreditsPanel />
       <Panel>
         <Text kind="heading">{t("platform.companies")}</Text>
         <Text tone="muted">{t("platform.visitText")}</Text>
