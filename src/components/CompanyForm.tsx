@@ -10,8 +10,8 @@ import { useCompanies } from "@/lib/company";
 import { useSession } from "@/lib/session";
 import { useMode, useTheme } from "@/lib/theme";
 import type { Company } from "@/lib/types";
-import { Reveal } from "./motion";
-import { Button, Field, Icon, Notice, Text } from "./ui";
+import { Button, Field, Icon, Text } from "./ui";
+import { Failed } from "./Toasts";
 
 /** The app takes the color of the company. */
 export function ColorPicker({
@@ -138,9 +138,7 @@ export function CompanyForm() {
           {t("company.beginHint")}
         </Text>
       </View>
-      <Reveal open={!!create.error} gap={16}>
-        <Notice>{create.error?.message}</Notice>
-      </Reveal>
+      <Failed error={create.error} />
       <Button
         kind="main"
         roomy

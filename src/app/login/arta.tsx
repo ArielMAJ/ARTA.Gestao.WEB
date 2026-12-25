@@ -13,6 +13,7 @@ import { goToArta, takeArtaReturn } from "@/lib/arta";
 import { useLoginMethods } from "@/lib/login-methods";
 import { useSomeHave } from "@/lib/me";
 import { useSession } from "@/lib/session";
+import { Failed } from "@/components/Toasts";
 
 interface Answer {
   access_token: string | null;
@@ -115,7 +116,7 @@ export default function BackFromArta() {
           onChangeText={setPassword}
           onSubmitEditing={join}
         />
-        {joining.error && <Notice>{joining.error.message}</Notice>}
+        <Failed error={joining.error} />
         <Button
           kind="main"
           roomy

@@ -12,17 +12,8 @@ import type {
 } from "@/lib/types";
 import { CreditLines } from "./Credits";
 import { SkeletonList } from "./Marks";
-import {
-  Button,
-  Choice,
-  Fetched,
-  Field,
-  Notice,
-  Panel,
-  Row,
-  Text,
-  Toggle,
-} from "./ui";
+import { Button, Choice, Fetched, Field, Panel, Row, Text, Toggle } from "./ui";
+import { Failed } from "./Toasts";
 
 const text = (amount: number | null) => (amount === null ? "" : String(amount));
 
@@ -180,7 +171,7 @@ function RulesForm({ rules }: { rules: CreditRules }) {
           />
         ))}
       </Amounts>
-      {save.error && <Notice>{save.error.message}</Notice>}
+      <Failed error={save.error} />
       <Row>
         <Button
           kind="main"
@@ -266,7 +257,7 @@ function Give({ id, credits }: { id: string; credits: AdminCredits }) {
           />
         ))}
       </Row>
-      {give.error && <Notice>{give.error.message}</Notice>}
+      <Failed error={give.error} />
     </View>
   );
 }
@@ -303,7 +294,7 @@ function OwnRules({ id, rules }: { id: string; rules: OwnCreditRules }) {
         value={unlimited}
         onChange={setUnlimited}
       />
-      {save.error && <Notice>{save.error.message}</Notice>}
+      <Failed error={save.error} />
       <Row>
         <Button
           kind="main"

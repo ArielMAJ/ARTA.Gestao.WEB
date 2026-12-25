@@ -12,7 +12,6 @@ import {
   Choice,
   ConfirmSheet,
   Fetched,
-  Notice,
   Panel,
   Row,
   Screen,
@@ -30,6 +29,7 @@ import { dateAndTime, fullDay, longDay } from "@/lib/dates";
 import { money, number } from "@/lib/money";
 import { useIsWide } from "@/lib/theme";
 import type { Form, FormField, Service, Status } from "@/lib/types";
+import { Failed } from "@/components/Toasts";
 
 export default function ServicePage() {
   const { t } = useTranslation();
@@ -165,7 +165,7 @@ function Details({ service, form }: { service: Service; form?: Form }) {
               onChange={(status) => change.mutate({ id: service.id, status })}
             />
           )}
-          {change.error && <Notice>{change.error.message}</Notice>}
+          <Failed error={change.error} />
         </Panel>
         {fields.some((field) => !isPrice(field)) && (
           <Panel>

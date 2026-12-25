@@ -13,12 +13,14 @@ import { ArtaButton } from "@/components/auth/ArtaButton";
 import { ModeSwitch, type Mode } from "@/components/auth/ModeSwitch";
 import { PasswordRules } from "@/components/auth/PasswordRules";
 import { Reveal } from "@/components/motion";
-import { Button, Notice, Text } from "@/components/ui";
+import { Button, Text } from "@/components/ui";
 import { useLoginMethods } from "@/lib/login-methods";
 import { useSomeHave } from "@/lib/me";
 import { isGoodPassword } from "@/lib/password";
 import { returnTo } from "@/lib/return-to";
 import { useSession } from "@/lib/session";
+import { toast } from "@/lib/toasts";
+import { Failed } from "@/components/Toasts";
 
 function GoBack({ account }: { account: string | null }) {
   const [page] = useState(() => returnTo.read(account));
@@ -42,6 +44,14 @@ export default function Login() {
   // Until it is known, it is what there almost always is
   const withPassword = !arta || methods.password;
   const registering = mode === "register";
+
+  const { ended } = session;
+  useEffect(() => {
+    if (!ended) return;
+    const why = ended === "elsewhere" ? "auth.elsewhere" : "auth.expired";
+    toast.show(t(why), "late");
+    // Only when it ends, and not again when the language changes
+  }, [ended]);
 
   if (session.token) return <GoBack account={session.account} />;
 
@@ -110,16 +120,7 @@ export default function Login() {
           </Reveal>
         </View>
       </Reveal>
-      <Reveal open={!!session.ended && !error} gap={FORM_GAP}>
-        <Notice tone="muted">
-          {session.ended === "elsewhere"
-            ? t("auth.elsewhere")
-            : t("auth.expired")}
-        </Notice>
-      </Reveal>
-      <Reveal open={!!error} gap={FORM_GAP}>
-        <Notice>{error?.message}</Notice>
-      </Reveal>
+      <Failed error={error} />
       <Reveal open={withPassword} gap={FORM_GAP}>
         <Button
           kind="main"

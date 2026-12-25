@@ -8,6 +8,7 @@ import { readNumber, writeNumber } from "@/lib/money";
 import type { ExpenseIn } from "@/lib/types";
 import { Reveal } from "./motion";
 import { Button, Field, Notice, Select, Toggle } from "./ui";
+import { Failed } from "./Toasts";
 
 export const NEW_EXPENSE: ExpenseIn = {
   category: "",
@@ -95,9 +96,7 @@ export function ExpenseForm({
         value={page.paid}
         onChange={(paid) => set({ paid })}
       />
-      <Reveal open={!!error} gap={12}>
-        <Notice>{error?.message}</Notice>
-      </Reveal>
+      <Failed error={error} />
       <Button
         kind="main"
         roomy

@@ -4,7 +4,8 @@ import { useTranslation } from "react-i18next";
 import { useLoginMethods } from "@/lib/login-methods";
 import { useSession } from "@/lib/session";
 import { ArtaButton } from "./auth/ArtaButton";
-import { Button, ConfirmSheet, Fetched, Notice, Panel, Row, Text } from "./ui";
+import { Button, ConfirmSheet, Fetched, Panel, Row, Text } from "./ui";
+import { Failed } from "./Toasts";
 
 const KEY = ["connectedLogins"];
 
@@ -36,7 +37,7 @@ export function ConnectedLogins() {
             <Text tone="muted">
               {found.arta ? t("arta.isConnected") : t("arta.notConnected")}
             </Text>
-            {disconnect.error && <Notice>{disconnect.error.message}</Notice>}
+            <Failed error={disconnect.error} />
             {!found.arta ? (
               <ArtaButton
                 arta={arta}
