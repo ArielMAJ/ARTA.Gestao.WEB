@@ -94,7 +94,8 @@ export function AuthScreen({
           <Showcase
             style={{
               minHeight: insets.top + Math.min(200, screen.height * 0.26),
-              paddingTop: insets.top,
+              // In a browser there is nothing on top of the page to make room for
+              paddingTop: insets.top + 32,
             }}
           />
           <View
