@@ -40,7 +40,19 @@
       (function () {
         var chosen = null;
         try {
-          chosen = localStorage.getItem("gestao.theme");
+          // Another website can choose them for this visit, with
+          // `?theme=dark&language=pt-BR`
+          var address = new URL(location.href);
+          ["theme", "language"].forEach(function (name) {
+            var asked = address.searchParams.get(name);
+            if (!asked) return;
+            sessionStorage.setItem("gestao." + name, asked);
+            address.searchParams.delete(name);
+            history.replaceState(history.state, "", address);
+          });
+          chosen =
+            sessionStorage.getItem("gestao.theme") ||
+            localStorage.getItem("gestao.theme");
         } catch (problem) {}
         var dark =
           chosen === "dark" ||
