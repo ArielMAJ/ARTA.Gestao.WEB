@@ -192,12 +192,20 @@
   },
   "colors": {
     "blue": "Blue",
+    "sky": "Sky blue",
     "teal": "Teal",
     "green": "Green",
+    "lime": "Lime",
+    "yellow": "Yellow",
     "amber": "Amber",
     "orange": "Orange",
+    "brown": "Brown",
     "red": "Red",
+    "pink": "Pink",
+    "magenta": "Magenta",
     "purple": "Purple",
+    "indigo": "Indigo",
+    "stone": "Stone",
     "graphite": "Graphite"
   },
   "company": {
