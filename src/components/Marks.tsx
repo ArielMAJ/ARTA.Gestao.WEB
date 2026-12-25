@@ -158,12 +158,12 @@ export function CompanyMark({
         borderRadius: size * 0.24,
         alignItems: "center",
         justifyContent: "center",
-        backgroundColor: onSide ? theme.onSide : theme.accent,
+        backgroundColor: onSide ? theme.onSide : theme.fill,
       }}
     >
       <Text
         style={{
-          color: onSide ? theme.side : theme.onAccent,
+          color: onSide ? theme.side : theme.onFill,
           fontFamily: font.figure,
           fontSize: size * 0.46,
           lineHeight: size * 0.6,

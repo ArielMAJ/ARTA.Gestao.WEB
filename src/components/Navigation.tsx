@@ -350,13 +350,13 @@ function BottomBar() {
             borderRadius: 27,
             alignItems: "center",
             justifyContent: "center",
-            backgroundColor: theme.accent,
+            backgroundColor: theme.fill,
             borderWidth: 4,
             borderColor: theme.surface,
             opacity: pressed ? 0.85 : 1,
           })}
         >
-          <Icon name="plus" size={26} color={theme.onAccent} />
+          <Icon name="plus" size={26} color={theme.onFill} />
         </Pressable>
       </View>
     );
