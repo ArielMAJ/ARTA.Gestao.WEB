@@ -1,0 +1,375 @@
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { Pressable, View } from "react-native";
+import {
+  useCategories,
+  useForms,
+  usePartners,
+  useSaveExpense,
+  useSavePartner,
+  useSaveService,
+} from "@/lib/data";
+import { useRights } from "@/lib/company";
+import { fullDay, today } from "@/lib/dates";
+import { money } from "@/lib/money";
+import { priceOf } from "@/lib/price";
+import { RADIUS, useTheme } from "@/lib/theme";
+import type { Draft, ExpenseIn, Form, ServiceIn } from "@/lib/types";
+import { ExpenseForm } from "./ExpenseForm";
+import { Plate, StatusMark, aligned } from "./Marks";
+import { Reveal } from "./motion";
+import { ServiceEditor } from "./ServiceEditor";
+import { Button, Icon, type IconName, Notice, Panel, Row, Text } from "./ui";
+
+export interface Reading {
+  captureId: string;
+  position: number;
+  draft: Draft;
+}
+
+const keyOf = ({ captureId, position }: Reading) => `${captureId}.${position}`;
+
+export const toService = ({ draft }: Reading, form: Form): ServiceIn => ({
+  form_id: form.id,
+  status: draft.fields.status ?? "done",
+  date: draft.fields.date ?? today(),
+  partner_id: draft.fields.partner_id ?? null,
+  values: draft.fields.values ?? {},
+  extras: draft.fields.extras ?? [],
+  agreed_total: draft.fields.agreed_total ?? null,
+  notes: draft.fields.notes ?? "",
+});
+
+const toExpense = ({ draft }: Reading): ExpenseIn => ({
+  category: draft.fields.category ?? "",
+  date: draft.fields.date ?? today(),
+  amount: draft.fields.amount ?? "",
+  description: draft.fields.description ?? "",
+  supplier: draft.fields.supplier ?? "",
+  paid: draft.fields.paid ?? true,
+});
+
+/** Nothing to look at: every number agrees and all of it was easy to read */
+const isSure = ({ draft }: Reading) =>
+  !draft.problems.length && !draft.unsure.length;
+
+/**
+ * What the AI read, to confirm one by one or all at once. Nothing is in the company until
+ * someone presses save.
+ */
+export function Drafts({
+  readings,
+  onAllDone,
+}: {
+  readings: Reading[];
+  onAllDone?: () => void;
+}) {
+  const { t } = useTranslation();
+  const forms = useForms().data;
+  const [done, setDone] = useState<Record<string, "saved" | "left">>({});
+  const [open, setOpen] = useState<string | null>(null);
+  const [failed, setFailed] = useState<Record<string, string>>({});
+  const [isSavingAll, setIsSavingAll] = useState(false);
+  const saveService = useSaveService();
+  const saveExpense = useSaveExpense();
+  if (!forms) return null;
+
+  const left = readings.filter((one) => !done[keyOf(one)]);
+  const sure = left.filter(isSure);
+  const saved = Object.values(done).filter((how) => how === "saved").length;
+  const finish = (reading: Reading, how: "saved" | "left") => {
+    setDone((now) => ({ ...now, [keyOf(reading)]: how }));
+    setOpen(null);
+    if (left.length === 1) onAllDone?.();
+  };
+  const formOf = ({ draft }: Reading) =>
+    forms.find(({ id }) => id === draft.fields.form_id) ??
+    forms.find(({ archived }) => !archived)!;
+
+  const saveAll = async () => {
+    setIsSavingAll(true);
+    for (const reading of sure) {
+      const { captureId, position, draft } = reading;
+      const capture = { id: captureId, position };
+      try {
+        if (draft.kind === "expense") {
+          await saveExpense.mutateAsync({
+            expense: { ...toExpense(reading), capture },
+          });
+        } else {
+          await saveService.mutateAsync({
+            ...toService(reading, formOf(reading)),
+            capture,
+          });
+        }
+        finish(reading, "saved");
+      } catch (error) {
+        setFailed((now) => ({
+          ...now,
+          [keyOf(reading)]: (error as Error).message,
+        }));
+      }
+    }
+    setIsSavingAll(false);
+  };
+
+  return (
+    <View style={{ gap: 12 }}>
+      <Row wrap style={{ justifyContent: "space-between" }}>
+        <Text kind="heading" accessibilityLiveRegion="polite">
+          {left.length
+            ? t("capture.found", { count: left.length })
+            : t("capture.saved", { count: saved })}
+        </Text>
+        {sure.length > 1 && (
+          <Button
+            kind="main"
+            icon="check"
+            label={t("capture.saveSure", { count: sure.length })}
+            busy={isSavingAll}
+            onPress={saveAll}
+          />
+        )}
+      </Row>
+      {readings.map((reading) => {
+        const key = keyOf(reading);
+        return (
+          <Reveal key={key} open={!done[key]} gap={12}>
+            <DraftCard
+              reading={reading}
+              form={formOf(reading)}
+              forms={forms}
+              isOpen={open === key}
+              problem={failed[key]}
+              onToggle={() => setOpen(open === key ? null : key)}
+              onDone={(how) => finish(reading, how)}
+            />
+          </Reveal>
+        );
+      })}
+    </View>
+  );
+}
+
+function DraftCard({
+  reading,
+  form,
+  forms,
+  isOpen,
+  problem,
+  onToggle,
+  onDone,
+}: {
+  reading: Reading;
+  form: Form;
+  forms: Form[];
+  isOpen: boolean;
+  problem?: string;
+  onToggle: () => void;
+  onDone: (how: "saved" | "left") => void;
+}) {
+  const { t } = useTranslation();
+  const theme = useTheme();
+  const { changesAll } = useRights();
+  const { draft, captureId, position } = reading;
+  const capture = { id: captureId, position };
+  const partners = usePartners().data ?? [];
+  const categories = useCategories().data ?? [];
+  const saveService = useSaveService();
+  const saveExpense = useSaveExpense();
+  const addPartner = useSavePartner();
+  const [partnerId, setPartnerId] = useState<string | null>(null);
+
+  const isExpense = draft.kind === "expense";
+  const service = toService(reading, form);
+  if (partnerId) service.partner_id = partnerId;
+  const total = isExpense
+    ? (draft.fields.amount ?? "0")
+    : priceOf(form, service.values, service.extras, service.agreed_total).total;
+  const values = form.fields.filter(({ key }) => service.values[key]);
+  const plate = values.find(({ type }) => type === "plate");
+  const places = values.filter(({ type }) => type === "place");
+  const partner =
+    partners.find(({ id }) => id === service.partner_id)?.name ??
+    draft.partner_name;
+  const category = categories.find(({ key }) => key === draft.fields.category);
+  const looks = draft.problems.length > 0 || draft.unsure.length > 0;
+
+  return (
+    <Panel style={{ borderColor: looks ? theme.late : theme.edge }}>
+      <Pressable
+        accessibilityRole="button"
+        aria-expanded={isOpen}
+        onPress={onToggle}
+        style={{ flexDirection: "row", gap: 12 }}
+      >
+        <Icon
+          name={(isExpense ? "shopping-bag" : form.icon) as IconName}
+          size={20}
+          color={theme.accent}
+        />
+        <View style={{ flex: 1, gap: 5 }}>
+          <Text kind="strong">
+            {[
+              isExpense ? (category?.label ?? t("expense.one")) : form.name,
+              isExpense ? draft.fields.supplier : partner,
+              fullDay(service.date),
+            ]
+              .filter(Boolean)
+              .join(" · ")}
+          </Text>
+          {places.length > 0 && !isExpense && (
+            <Text>
+              {places.map(({ key }) => service.values[key]).join(" → ")}
+            </Text>
+          )}
+          {isExpense && !!draft.fields.description && (
+            <Text>{draft.fields.description}</Text>
+          )}
+          {!isExpense && (
+            <Row wrap>
+              {plate && <Plate>{String(service.values[plate.key])}</Plate>}
+              <StatusMark status={service.status} />
+            </Row>
+          )}
+        </View>
+        <Text kind="figure" style={[{ fontSize: 20 }, aligned]}>
+          {money(total)}
+        </Text>
+      </Pressable>
+
+      {looks && (
+        <View style={{ gap: 4 }}>
+          {draft.problems.map((code) => (
+            <Row key={code} gap={6}>
+              <Icon name="alert-triangle" size={14} color={theme.late} />
+              <Text kind="small" style={{ flex: 1 }}>
+                {t(`capture.problems.${code as "NO_DATE"}`, {
+                  written: money(draft.written_total ?? 0),
+                  calculated: money(total),
+                })}
+              </Text>
+            </Row>
+          ))}
+          {!draft.problems.length && (
+            <Row gap={6}>
+              <Icon name="eye" size={14} color={theme.late} />
+              <Text kind="small" style={{ flex: 1 }}>
+                {t("capture.unsureOf", {
+                  what: draft.unsure
+                    .map(
+                      (key) =>
+                        form.fields.find((field) => field.key === key)?.label ??
+                        t(`capture.names.${key as "total"}`, {
+                          defaultValue: key,
+                        })
+                    )
+                    .join(", "),
+                })}
+              </Text>
+            </Row>
+          )}
+        </View>
+      )}
+      {!!draft.partner_name && !partnerId && changesAll && !isExpense && (
+        <Row wrap>
+          <Text kind="small" tone="muted" style={{ flexShrink: 1 }}>
+            {t("capture.newPartner", { name: draft.partner_name })}
+          </Text>
+          <Button
+            icon="plus"
+            label={t("common.register")}
+            busy={addPartner.isPending}
+            onPress={() =>
+              addPartner.mutate(
+                { name: draft.partner_name, contact: "", notes: "", rates: {} },
+                { onSuccess: ({ id }) => setPartnerId(id) }
+              )
+            }
+          />
+        </Row>
+      )}
+      {!!problem && <Notice>{problem}</Notice>}
+
+      <Reveal open={!isOpen} gap={12}>
+        <Row wrap style={{ justifyContent: "flex-end" }}>
+          <Button
+            label={t("capture.leaveOut")}
+            onPress={() => onDone("left")}
+          />
+          <Button icon="edit-2" label={t("common.review")} onPress={onToggle} />
+          {!looks && (
+            <Button
+              kind="main"
+              icon="check"
+              label={t("common.save")}
+              busy={saveService.isPending || saveExpense.isPending}
+              onPress={() =>
+                isExpense
+                  ? saveExpense.mutate(
+                      { expense: { ...toExpense(reading), capture } },
+                      { onSuccess: () => onDone("saved") }
+                    )
+                  : saveService.mutate(
+                      { ...service, capture },
+                      { onSuccess: () => onDone("saved") }
+                    )
+              }
+            />
+          )}
+        </Row>
+      </Reveal>
+      <Reveal open={!isOpen && !!(saveService.error ?? saveExpense.error)}>
+        <Notice>{(saveService.error ?? saveExpense.error)?.message}</Notice>
+      </Reveal>
+      {isOpen &&
+        (isExpense ? (
+          <ExpenseForm
+            expense={toExpense(reading)}
+            isSaving={saveExpense.isPending}
+            error={saveExpense.error}
+            onSave={(expense) =>
+              saveExpense.mutate(
+                { expense: { ...expense, capture } },
+                { onSuccess: () => onDone("saved") }
+              )
+            }
+          />
+        ) : (
+          <ServiceEditor
+            key={partnerId}
+            forms={forms}
+            service={service}
+            unsure={draft.unsure}
+            capture={capture}
+            isSaving={saveService.isPending}
+            error={saveService.error}
+            onSave={(body) =>
+              saveService.mutate(body, { onSuccess: () => onDone("saved") })
+            }
+          />
+        ))}
+    </Panel>
+  );
+}
+
+/** While the model reads, which takes some seconds. */
+export function ReadingNotice() {
+  const { t } = useTranslation();
+  const theme = useTheme();
+  return (
+    <View
+      accessibilityLiveRegion="polite"
+      style={{
+        flexDirection: "row",
+        gap: 10,
+        padding: 14,
+        borderRadius: RADIUS.panel,
+        backgroundColor: theme.accentSoft,
+      }}
+    >
+      <Icon name="book-open" size={18} color={theme.accent} />
+      <Text style={{ flex: 1 }}>{t("capture.reading")}</Text>
+    </View>
+  );
+}

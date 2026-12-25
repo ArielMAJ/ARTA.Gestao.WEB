@@ -1,0 +1,69 @@
+# Architecture
+
+From the outside to the inside, in the levels of the [C4 model](https://c4model.com). A change that makes one of these
+diagrams wrong also changes the diagram, in the same pull request. The other services are in
+[ARTA.Gestao.Sys](https://github.com/ArielMAJ/ARTA.Gestao.Sys/blob/main/docs/architecture.md).
+
+## 1. Components
+
+```mermaid
+flowchart TD
+    pages["app<br/><i>one file for each address</i>"] --> components["components<br/><i>forms, bill, drafts, navigation</i>"]
+    components --> ui["components/ui, motion<br/><i>what every page is made of</i>"]
+    components --> data["lib/data<br/><i>what is asked of the API, and kept (React Query)</i>"]
+    data --> company["lib/company<br/><i>which company is open, and what this person can do</i>"]
+    company --> session["lib/session<br/><i>the login</i>"]
+    session --> api["lib/api"] --> server["ARTA.Gestao.API"]
+    ui --> theme["lib/theme, lib/colors<br/><i>the color of the company, light and dark</i>"]
+    components --> i18n["i18n"]
+```
+
+Nothing that is hidden here is protected by that: the API checks everything again.
+
+## 2. A service from a photo
+
+```mermaid
+sequenceDiagram
+    participant P as Person
+    participant A as App
+    participant S as API
+    P->>A: Photo, audio or text
+    A->>A: Makes the photo smaller
+    A->>S: POST /captures
+    S-->>A: Drafts, and what to look at in each one
+    P->>A: Corrects, leaves out or saves
+    A->>S: POST /services, with the draft that it came from
+    Note over S: Compares both, to know<br/>how well the AI reads
+```
+
+## 3. Forms of the company
+
+`FieldInput` draws any field of any form, and `priceOf` does its price, so a company that adds a field sees it in the
+page of the service, in the list and in the prices of who pays, without a new version of the app. `FormEditor` changes
+them, and shows the price with numbers to try before saving.
+
+## 4. Login and pages
+
+```mermaid
+flowchart TD
+    open(["Any address"]) --> logged{"Logged in?"}
+    logged -->|no| login["Login, and then back to this address"]
+    logged -->|yes| confirmed{"Has to confirm the email?"}
+    confirmed -->|yes| confirm["Confirm"]
+    confirmed -->|no| has{"Is in a company?"}
+    has -->|no| first["An invitation, or a new company"]
+    has -->|yes| page["The page"]
+```
+
+On the web the token is in `localStorage`, and in the phone in its secure storage. The Content Security Policy only lets
+the scripts of the build run, and only lets them talk to the API.
+
+## 5. From a change to production
+
+```mermaid
+flowchart LR
+    branch["Branch"] -->|"pull request: tests,<br/>whole system, security"| dev
+    dev -->|"release/x.y.z"| main
+    main --> vercel["Vercel"]
+    main --> tag["Tag and GitHub release"]
+```

@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="%LANG_ISO_CODE%">
+  <head>
+    <meta charset="utf-8" />
+    <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    <title>%WEB_TITLE%</title>
+    <!-- What chats show of a link -->
+    <meta name="description" content="Serviços, despesas e preços da sua empresa, preenchidos com uma foto do caderno." />
+    <meta property="og:site_name" content="ARTA Gestão de Serviços" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="ARTA Gestão de Serviços" />
+    <meta property="og:description" content="Serviços, despesas e preços da sua empresa, preenchidos com uma foto do caderno." />
+    <!-- Companies write private things here -->
+    <meta name="robots" content="noindex" />
+    <!-- The background of the app before the app itself loads. Same colours as src/lib/colors.ts -->
+    <style>
+      html {
+        color-scheme: light;
+        background-color: #eff2f5;
+      }
+      html[data-mode="dark"] {
+        color-scheme: dark;
+        background-color: #10151b;
+      }
+      /* While someone changes between light and dark */
+      @media (prefers-reduced-motion: no-preference) {
+        html.changing,
+        html.changing * {
+          transition:
+            background-color 400ms ease,
+            border-color 400ms ease,
+            color 400ms ease,
+            fill 400ms ease,
+            stroke 400ms ease !important;
+        }
+      }
+    </style>
+    <script>
+      (function () {
+        var chosen = null;
+        try {
+          chosen = localStorage.getItem("gestao.theme");
+        } catch (problem) {}
+        var dark =
+          chosen === "dark" ||
+          (chosen !== "light" &&
+            matchMedia("(prefers-color-scheme: dark)").matches);
+        if (dark) document.documentElement.dataset.mode = "dark";
+        // iPhones and iPads bring the page closer when a small text is being written,
+        // and stay there. There, this only stops that: people can still zoom
+        var isApple =
+          /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+          (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+        if (isApple) {
+          document.querySelector("meta[name=viewport]").content +=
+            ", maximum-scale=1";
+        }
+      })();
+    </script>
+    <!-- The `react-native-web` recommended style reset: https://necolas.github.io/react-native-web/docs/setup/#root-element -->
+    <style id="expo-reset">
+      /* These styles make the body full-height */
+      html,
+      body {
+        height: 100%;
+      }
+      /* These styles disable body scrolling if you are using <ScrollView> */
+      body {
+        overflow: hidden;
+      }
+      /* These styles make the root element full-height */
+      #root {
+        display: flex;
+        height: 100%;
+        flex: 1;
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- Use static rendering with Expo Router to support running without JavaScript. -->
+    <noscript> You need to enable JavaScript to run this app. </noscript>
+    <!-- The root element for your Expo app. -->
+    <div id="root"></div>
+</body>
+</html>

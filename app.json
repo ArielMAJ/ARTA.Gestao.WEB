@@ -1,0 +1,47 @@
+{
+  "expo": {
+    "name": "ARTA Gestão de Serviços",
+    "slug": "arta-gestao",
+    "scheme": "artagestao",
+    "version": "0.1.0",
+    "orientation": "default",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "tech.artadevs.gestao"
+    },
+    "android": {
+      "package": "tech.artadevs.gestao",
+      "adaptiveIcon": {
+        "backgroundColor": "#10233F",
+        "foregroundImage": "./assets/android-icon-foreground.png"
+      }
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single",
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      "expo-font",
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "Para fotografar o caderno e preencher os serviços.",
+          "photosPermission": "Para escolher fotos do caderno.",
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Para você falar o serviço em vez de escrever."
+        }
+      ]
+    ],
+    "experiments": { "typedRoutes": false }
+  }
+}

@@ -1,0 +1,45 @@
+name: Tests
+
+on:
+  pull_request:
+  push:
+    branches: [dev, main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      # actions/checkout can't read the format of this repository
+      - name: Get the code
+        run: |
+          git clone --quiet "https://github.com/$GITHUB_REPOSITORY.git" .
+          git fetch --quiet origin "$GITHUB_REF"
+          git -c advice.detachedHead=false checkout --quiet FETCH_HEAD
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run format
+      - run: npm run typecheck
+      - run: npm test -- --coverage --coverageReporters=text --coverageReporters=json-summary
+      - name: Show the coverage in the report
+        if: always()
+        run: |
+          {
+            echo "## Unit test coverage (without the browser tests)"
+            echo "| File | Lines | Branches |"
+            echo "|---|---:|---:|"
+            jq -r --arg root "$PWD/" 'to_entries | sort_by(.key != "total", .value.lines.pct)[]
+              | "| \(.key | ltrimstr($root)) | \(.value.lines.pct)% | \(.value.branches.pct)% |"' coverage/coverage-summary.json
+          } >> "$GITHUB_STEP_SUMMARY"
+      - run: npm run build:web

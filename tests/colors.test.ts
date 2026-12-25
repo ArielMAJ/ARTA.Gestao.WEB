@@ -1,0 +1,43 @@
+import { COLOR_NAMES, THEMES, type Theme } from "../src/lib/colors";
+
+const light = (hex: string) => {
+  const [red, green, blue] = [1, 3, 5].map((at) => {
+    const part = parseInt(hex.slice(at, at + 2), 16) / 255;
+    return part <= 0.04045 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+};
+const contrast = (one: string, other: string) => {
+  const [high, low] = [light(one), light(other)].sort((a, b) => b - a);
+  return (high + 0.05) / (low + 0.05);
+};
+
+/** Texts, and what is behind each one */
+const PAIRS: [keyof Theme, (keyof Theme)[]][] = [
+  ["ink", ["ground", "surface", "sunken", "accentSoft"]],
+  ["muted", ["ground", "surface", "sunken"]],
+  ["accent", ["ground", "surface", "sunken", "accentSoft"]],
+  ["income", ["surface", "ground"]],
+  ["late", ["surface", "ground"]],
+  ["danger", ["surface", "ground"]],
+  ["onAccent", ["accent"]],
+  ["onMarker", ["marker"]],
+  ["onSide", ["side", "sideCell"]],
+  ["onSideQuiet", ["side"]],
+  ["onAction", ["action"]],
+];
+
+describe.each(["light", "dark"] as const)("In the %s mode", (mode) => {
+  it.each(COLOR_NAMES)("everything can be read in %s", (color) => {
+    const theme = THEMES[mode][color];
+    const weak = PAIRS.flatMap(([text, grounds]) =>
+      grounds
+        .filter((ground) => contrast(theme[text], theme[ground]) < 4.5)
+        .map((ground) => {
+          const ratio = contrast(theme[text], theme[ground]).toFixed(2);
+          return `${text} on ${ground}: ${ratio}`;
+        })
+    );
+    expect(weak).toEqual([]);
+  });
+});
