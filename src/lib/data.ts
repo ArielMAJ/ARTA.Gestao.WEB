@@ -11,9 +11,13 @@ import { useCompany } from "./company";
 import { useSession } from "./session";
 import type {
   AdminCompany,
+  AdminCredits,
   AiQuality,
   Category,
   Connection,
+  CreditLine,
+  CreditRules,
+  Credits,
   Expense,
   ExpenseIn,
   Feature,
@@ -66,6 +70,10 @@ export function useChange<Input, Output = void>(
     onSuccess: () => {
       void queries.invalidateQueries({ queryKey: ["company", id] });
     },
+    // Someone else of the company may have used the last ones
+    onError: () => {
+      void queries.invalidateQueries({ queryKey: ["company", id, "credits"] });
+    },
   });
 }
 
@@ -81,6 +89,8 @@ export const useVisitsOfPlatform = () =>
   useOf<{ name: string; day: string }[]>("visits");
 export const useConnections = () =>
   useOf<{ address: string; connections: Connection[] }>("connections");
+export const useCredits = () => useOf<Credits>("credits");
+export const useCreditHistory = () => useOf<CreditLine[]>("credits/history");
 export const useService = (id: string) => useOf<Service>(`services/${id}`);
 
 export interface ServiceFilters {
@@ -182,6 +192,10 @@ export const useTotals = () => useAdmin<Totals>("totals");
 export const useAiQuality = () => useAdmin<AiQuality>("ai");
 export const useAllCompanies = (search: string) =>
   useAdmin<AdminCompany[]>("companies", { search });
+export const useCreditRules = () =>
+  useAdmin<{ rules: CreditRules; used_today: number }>("credits");
+export const useCompanyCredits = (id: string) =>
+  useAdmin<AdminCredits>(`companies/${id}/credits`);
 export const useFeatures = () => useAdmin<Feature[]>("features");
 export const useFeatureChanges = (key: string) =>
   useAdmin<Feature[]>(`features/${key}/changes`);
@@ -198,6 +212,7 @@ export function useAdminChange<Input>(
     },
     onSuccess: () => {
       void queries.invalidateQueries({ queryKey: ["admin"] });
+      void queries.invalidateQueries({ queryKey: ["company"] });
       void queries.invalidateQueries({ queryKey: ["me"] });
       void queries.invalidateQueries({ queryKey: ["features"] });
     },

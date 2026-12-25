@@ -55,5 +55,9 @@
   "NO_CATEGORY": "La empresa necesita al menos una categoría.",
   "IN_BOTH_LISTS": "Alguien está en las dos listas. Elige una.",
   "REQUEST_EXPIRED": "Este pedido venció. Empieza de nuevo en la otra app.",
-  "CONFLICT": "Esto ya existe."
+  "CONFLICT": "Esto ya existe.",
+  "NO_CREDITS": "La empresa no tiene créditos para esto ahora. Anota a mano, o pide más.",
+  "AI_BUSY": "La IA se usó mucho hoy, por todos. Intenta de nuevo mañana, o anota a mano.",
+  "CREDITS_UNAVAILABLE": "No se pueden ver los créditos ahora. Intenta de nuevo en un rato.",
+  "CREDITS_BELOW_ZERO": "La empresa no tiene tantos créditos."
 }

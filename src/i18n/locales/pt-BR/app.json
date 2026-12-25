@@ -508,7 +508,37 @@
       "speed": "Tokens por segundo",
       "failed": "Falhas",
       "fallback": "Modelo reserva"
-    }
+    },
+    "credits": "Créditos da IA",
+    "creditsText": "O que cada empresa ganha e quanto custa cada uso. Vale na hora.",
+    "usedToday_zero": "Nenhum crédito usado hoje.",
+    "usedToday_one": "{{count}} crédito usado hoje por todos.",
+    "usedToday_other": "{{count}} créditos usados hoje por todos.",
+    "starting": "Para experimentar",
+    "startingHint": "Uma vez para cada pessoa que cria uma empresa.",
+    "allowance": "Grátis, sempre de novo",
+    "allowanceHint": "Usados antes dos outros. Zero para nenhum.",
+    "period": "Eles voltam",
+    "periods": {
+      "day": "Todo dia",
+      "month": "Todo mês"
+    },
+    "ownerLimit": "Máximo por dia, cada empresa",
+    "noLimitHint": "Vazio para não ter limite.",
+    "allLimit": "Máximo por dia, todos juntos",
+    "allLimitHint": "Protege o que a IA custa. Vazio para não ter limite.",
+    "prices": "Quantos créditos custa cada uso",
+    "wrongAmount": "Use só um número inteiro, até 1.000.000.",
+    "has": "{{credits}} créditos e {{free}} grátis. Usados hoje: {{today}}.",
+    "amount": "Créditos",
+    "give": "Dar",
+    "take": "Tirar",
+    "ownAllowance": "Grátis desta empresa",
+    "ownLimit": "Máximo por dia desta empresa",
+    "usualHint": "Vazio usa o de todos.",
+    "unlimited": "Sem limite",
+    "unlimitedHint": "Só conta o que ela usa.",
+    "saveCredits": "Salvar os limites"
   },
   "preferences": {
     "title": "Idioma e aparência",
@@ -596,5 +626,52 @@
     "sendLink": "Mande este link para a pessoa, pelo WhatsApp por exemplo:",
     "link": "Link do convite",
     "linkText": "Só funciona com a conta de {{email}}, uma vez, por 7 dias."
+  },
+  "credits": {
+    "title": "Créditos da IA",
+    "left_zero": "Sem créditos",
+    "left_one": "{{count}} crédito",
+    "left_other": "{{count}} créditos",
+    "unlimited": "Sem limite",
+    "costs": {
+      "photo_zero": "foto: grátis",
+      "photo_one": "foto: {{count}} crédito",
+      "photo_other": "foto: {{count}} créditos",
+      "audio_zero": "áudio: grátis",
+      "audio_one": "áudio: {{count}} crédito",
+      "audio_other": "áudio: {{count}} créditos",
+      "text_zero": "texto: grátis",
+      "text_one": "texto: {{count}} crédito",
+      "text_other": "texto: {{count}} créditos",
+      "question_zero": "pergunta: grátis",
+      "question_one": "pergunta: {{count}} crédito",
+      "question_other": "pergunta: {{count}} créditos"
+    },
+    "what": "Cada leitura ou pergunta usa créditos da empresa. Quando algo não funciona, eles voltam. Anotar à mão é sempre de graça.",
+    "own": "Créditos",
+    "free": "Grátis {{period}}",
+    "day": "hoje",
+    "month": "este mês",
+    "today": "Usados hoje",
+    "comesBack": "Os grátis voltam em {{when}}.",
+    "over": "Não há créditos para isso agora. Você ainda pode anotar tudo à mão.",
+    "getMore": "Se isto ajuda a sua empresa, apoie o projeto no GitHub ou escreva para a gente para ter mais.",
+    "support": "Apoiar no GitHub",
+    "ask": "Pedir mais",
+    "subject": "Mais créditos para {{name}}",
+    "history": "Histórico",
+    "noHistory": "Nada ainda.",
+    "actions": {
+      "photo": "Foto",
+      "audio": "Áudio",
+      "text": "Texto",
+      "question": "Pergunta"
+    },
+    "reasons": {
+      "welcome": "Primeiros créditos",
+      "gift": "Mudança da plataforma",
+      "use": "Usados",
+      "refund": "Voltaram"
+    }
   }
 }

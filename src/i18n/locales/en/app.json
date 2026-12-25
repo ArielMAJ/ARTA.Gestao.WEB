@@ -508,7 +508,36 @@
       "speed": "Tokens per second",
       "failed": "Failures",
       "fallback": "Fallback model"
-    }
+    },
+    "credits": "Credits of the AI",
+    "creditsText": "What every company gets, and what each use costs. It applies at once.",
+    "usedToday_one": "{{count}} credit used today by everyone.",
+    "usedToday_other": "{{count}} credits used today by everyone.",
+    "starting": "To try it",
+    "startingHint": "Once for each person who creates a company.",
+    "allowance": "Free, again and again",
+    "allowanceHint": "Used before the others. Zero for none.",
+    "period": "They come back",
+    "periods": {
+      "day": "Every day",
+      "month": "Every month"
+    },
+    "ownerLimit": "Most in a day, each company",
+    "noLimitHint": "Empty for no limit.",
+    "allLimit": "Most in a day, everyone together",
+    "allLimitHint": "Protects what the AI costs. Empty for no limit.",
+    "prices": "How many credits each use costs",
+    "wrongAmount": "Use only a whole number, up to 1,000,000.",
+    "has": "{{credits}} credits and {{free}} free ones. Used today: {{today}}.",
+    "amount": "Credits",
+    "give": "Give",
+    "take": "Take back",
+    "ownAllowance": "Free ones of this company",
+    "ownLimit": "Most in a day of this company",
+    "usualHint": "Empty uses the one of everyone.",
+    "unlimited": "No limit",
+    "unlimitedHint": "Only counts what it uses.",
+    "saveCredits": "Save the limits"
   },
   "preferences": {
     "title": "Language and appearance",
@@ -596,5 +625,47 @@
     "sendLink": "Send this link to the person, by WhatsApp for example:",
     "link": "Link of the invitation",
     "linkText": "It only works with the account of {{email}}, once, for 7 days."
+  },
+  "credits": {
+    "title": "Credits of the AI",
+    "left_one": "{{count}} credit left",
+    "left_other": "{{count}} credits left",
+    "unlimited": "No limit",
+    "costs": {
+      "photo_one": "photo: {{count}} credit",
+      "photo_other": "photo: {{count}} credits",
+      "audio_one": "audio: {{count}} credit",
+      "audio_other": "audio: {{count}} credits",
+      "text_one": "text: {{count}} credit",
+      "text_other": "text: {{count}} credits",
+      "question_one": "question: {{count}} credit",
+      "question_other": "question: {{count}} credits"
+    },
+    "what": "Each reading or question uses credits of the company. When something doesn't work, they come back. Writing by hand is always free.",
+    "own": "Credits",
+    "free": "Free {{period}}",
+    "day": "today",
+    "month": "this month",
+    "today": "Used today",
+    "comesBack": "The free ones come back on {{when}}.",
+    "over": "There are no credits for this now. You can still write everything by hand.",
+    "getMore": "If this helps your company, support the project on GitHub or write to us to get more.",
+    "support": "Support on GitHub",
+    "ask": "Ask for more",
+    "subject": "More credits for {{name}}",
+    "history": "History",
+    "noHistory": "Nothing yet.",
+    "actions": {
+      "photo": "Photo",
+      "audio": "Audio",
+      "text": "Text",
+      "question": "Question"
+    },
+    "reasons": {
+      "welcome": "First credits",
+      "gift": "Changed by the platform",
+      "use": "Used",
+      "refund": "Came back"
+    }
   }
 }
