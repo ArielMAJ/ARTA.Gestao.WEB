@@ -84,7 +84,10 @@ function Other({
           provider={provider}
           login={login}
           connecting={account}
-          label={t("arta.connect", { who })}
+          // The words that Google and Apple accept in their buttons
+          label={t(provider === "arta" ? "arta.connect" : "arta.continue", {
+            who,
+          })}
         />
       ) : (
         hasPassword && (
