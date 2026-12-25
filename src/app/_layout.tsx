@@ -9,6 +9,7 @@ import { DefaultTheme, Stack, ThemeProvider } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useState } from "react";
 import { SafeAreaProvider } from "react-native-safe-area-context";
+import { Toasts } from "@/components/Toasts";
 import { languagePreference } from "@/i18n/language";
 import { ApiError } from "@/lib/api";
 import { SessionProvider } from "@/lib/session";
@@ -48,6 +49,7 @@ export default function RootLayout() {
           <CompanyProvider>
             <StatusBar style={mode === "dark" ? "light" : "dark"} />
             <Pages isDark={mode === "dark"} />
+            <Toasts />
           </CompanyProvider>
         </SessionProvider>
       </QueryClientProvider>

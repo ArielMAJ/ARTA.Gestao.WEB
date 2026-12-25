@@ -20,6 +20,10 @@ flowchart TD
 
 Nothing that is hidden here is protected by that: the API checks everything again.
 
+What fails after a press, and passing news such as a login that ended, show in a toast (`lib/toasts`, `components/Toasts`)
+that leaves by itself. `<Failed error={...} />` does it for a mutation. What people need in order to go on stays in the page,
+in a `Notice`: a page that didn't load, a link that doesn't work, or what to fix.
+
 ## 2. A service from a photo
 
 ```mermaid

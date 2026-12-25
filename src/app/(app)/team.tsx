@@ -3,14 +3,12 @@ import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { CopyButton } from "@/components/CopyLink";
 import { SkeletonList } from "@/components/Marks";
-import { Reveal } from "@/components/motion";
 import {
   Avatar,
   Button,
   ConfirmSheet,
   Fetched,
   Field,
-  Notice,
   Panel,
   Row,
   Screen,
@@ -24,6 +22,7 @@ import { fullDay } from "@/lib/dates";
 import { useMe } from "@/lib/me";
 import { useTheme } from "@/lib/theme";
 import type { Role, TeamPerson } from "@/lib/types";
+import { Failed } from "@/components/Toasts";
 
 type Given = "admin" | "manager" | "staff";
 interface Invited {
@@ -70,9 +69,7 @@ export default function Team() {
         )
       }
     >
-      <Reveal open={!!error} gap={14}>
-        <Notice>{error?.message}</Notice>
-      </Reveal>
+      <Failed error={error} />
       <Fetched query={team} placeholder={<SkeletonList />}>
         {({ people, invitations }) => (
           <>
@@ -238,9 +235,7 @@ function InviteSheet({ onClose }: { onClose: () => void }) {
             onChange={setRole}
           />
           <Text tone="muted">{t(`roles.${role}Text`)}</Text>
-          <Reveal open={!!invite.error} gap={12}>
-            <Notice>{invite.error?.message}</Notice>
-          </Reveal>
+          <Failed error={invite.error} />
           <Button
             kind="main"
             roomy

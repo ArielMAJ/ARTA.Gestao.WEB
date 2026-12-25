@@ -7,7 +7,8 @@ import { useSession } from "@/lib/session";
 import type { Invitation } from "@/lib/types";
 import { AuthScreen, TextLink } from "./auth/AuthScreen";
 import { CompanyForm } from "./CompanyForm";
-import { Button, Notice, Panel, Text } from "./ui";
+import { Button, Panel, Text } from "./ui";
+import { Failed } from "./Toasts";
 
 /** Someone who isn't in a company yet: an invitation, or a company of their own. */
 export function FirstCompany() {
@@ -63,7 +64,7 @@ export function Invitations() {
           <Text tone="muted">
             {t(`roles.${one.role}Text` as "roles.staffText")}
           </Text>
-          {accept.error && <Notice>{accept.error.message}</Notice>}
+          <Failed error={accept.error} />
           <Button
             kind="main"
             label={t("invite.accept")}

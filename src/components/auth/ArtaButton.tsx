@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { View } from "react-native";
-import { Button, Notice } from "@/components/ui";
+import { Button } from "@/components/ui";
 import { type ArtaLogin, goToArta } from "@/lib/arta";
+import { toast } from "@/lib/toasts";
 
 /** Goes to the page of ARTA, to log in or to connect the account of who is here. */
 export function ArtaButton({
@@ -18,29 +18,24 @@ export function ArtaButton({
 }) {
   const { t } = useTranslation();
   const [busy, setBusy] = useState(false);
-  const [failed, setFailed] = useState(false);
   const go = async () => {
     setBusy(true);
-    setFailed(false);
     try {
       await goToArta(arta, connecting);
     } catch {
-      setFailed(true);
+      toast.show(t("arta.cantOpen"));
       setBusy(false);
     }
     // Coming back with the button of the browser shows this same page
     setTimeout(() => setBusy(false), 8000);
   };
   return (
-    <View style={{ gap: 10 }}>
-      <Button
-        icon="log-in"
-        roomy={roomy}
-        label={label}
-        busy={busy}
-        onPress={go}
-      />
-      {failed && <Notice>{t("arta.cantOpen")}</Notice>}
-    </View>
+    <Button
+      icon="log-in"
+      roomy={roomy}
+      label={label}
+      busy={busy}
+      onPress={go}
+    />
   );
 }

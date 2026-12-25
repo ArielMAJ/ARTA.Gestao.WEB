@@ -23,6 +23,7 @@ import { DraftNotice } from "./DraftNotice";
 import { FieldInput, Unsure } from "./FieldInput";
 import { Reveal } from "./motion";
 import { Button, Field, Notice, Panel, Row, Select, Text, Toggle } from "./ui";
+import { Failed } from "./Toasts";
 
 /** Addresses don't fit in half of a phone */
 const isLong = ({ type }: FormField) => type === "place" || type === "yes_no";
@@ -342,9 +343,7 @@ function Editor({
 
   const saveButton = (
     <View style={{ gap: 10 }}>
-      <Reveal open={!!error} gap={10}>
-        <Notice>{error?.message}</Notice>
-      </Reveal>
+      <Failed error={error} />
       <Reveal open={showsProblems && !isRight && !error} gap={10}>
         <Notice>{t("service.check")}</Notice>
       </Reveal>

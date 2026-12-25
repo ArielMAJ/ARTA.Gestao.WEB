@@ -4,13 +4,11 @@ import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { FieldInput } from "@/components/FieldInput";
 import { SkeletonList } from "@/components/Marks";
-import { Reveal } from "@/components/motion";
 import {
   Button,
   Empty,
   Fetched,
   Field,
-  Notice,
   Panel,
   Screen,
   Text,
@@ -21,6 +19,7 @@ import { writeNumber } from "@/lib/money";
 import { useIsWide } from "@/lib/theme";
 import type { Form, Partner, PartnerIn } from "@/lib/types";
 import { type Written, readWritten } from "@/lib/values";
+import { Failed } from "@/components/Toasts";
 
 export default function PartnerPage() {
   const { t } = useTranslation();
@@ -167,9 +166,7 @@ function PartnerForm({ partner, forms }: { partner?: Partner; forms: Form[] }) {
             </Panel>
           )
       )}
-      <Reveal open={!!(save.error ?? archive.error)} gap={14}>
-        <Notice>{(save.error ?? archive.error)?.message}</Notice>
-      </Reveal>
+      <Failed error={save.error ?? archive.error} />
       {changesAll && (
         <>
           <Button

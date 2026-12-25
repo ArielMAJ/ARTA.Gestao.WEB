@@ -2,7 +2,8 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useChange, useTeam } from "@/lib/data";
 import type { Service } from "@/lib/types";
-import { Button, Fetched, Notice, Sheet, Text, Toggle } from "./ui";
+import { Button, Fetched, Sheet, Text, Toggle } from "./ui";
+import { Failed } from "./Toasts";
 
 /** Lets someone of the staff see a service that they didn't write. */
 export function ShareService({ service }: { service: Service }) {
@@ -66,7 +67,7 @@ export function ShareService({ service }: { service: Service }) {
             );
           }}
         </Fetched>
-        {share.error && <Notice>{share.error.message}</Notice>}
+        <Failed error={share.error} />
       </Sheet>
     </>
   );

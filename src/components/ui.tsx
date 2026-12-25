@@ -35,6 +35,7 @@ import {
   useIsWide,
   useTheme,
 } from "@/lib/theme";
+import { Toasts } from "./Toasts";
 import { useWayBack } from "@/lib/way-back";
 import {
   Morph,
@@ -966,6 +967,8 @@ export function Sheet({
           )}
           {footer}
         </View>
+        {/* On the web they are already over everything */}
+        {open && Platform.OS !== "web" && <Toasts />}
       </View>
     </Modal>
   );
@@ -1027,9 +1030,8 @@ export function Notice({
         gap: 8,
         padding: 12,
         borderRadius: RADIUS.control,
-        borderWidth: 1,
-        borderColor: theme[tone],
-        backgroundColor: theme.surface,
+        // Only a hint of the color, on top of whatever is behind
+        backgroundColor: `${theme[tone]}1A`,
       }}
     >
       <Icon

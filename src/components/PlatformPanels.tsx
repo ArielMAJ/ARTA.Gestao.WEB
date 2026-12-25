@@ -15,7 +15,8 @@ import { useTheme } from "@/lib/theme";
 import type { AdminCompany } from "@/lib/types";
 import { CompanyCredits } from "./CreditPanels";
 import { SkeletonList, aligned } from "./Marks";
-import { Button, Fetched, Field, Notice, Panel, Row, Text, Toggle } from "./ui";
+import { Button, Fetched, Field, Panel, Row, Text, Toggle } from "./ui";
+import { Failed } from "./Toasts";
 
 export function TotalsPanel() {
   const { t } = useTranslation();
@@ -256,7 +257,7 @@ function OneCompany({ company }: { company: AdminCompany }) {
             value={company.suspended}
             onChange={(suspended) => change.mutate({ suspended })}
           />
-          {change.error && <Notice>{change.error.message}</Notice>}
+          <Failed error={change.error} />
           {company.credits == null && (
             <Row>
               <Button
