@@ -14,10 +14,9 @@ const place = { href: "https://app.test/login" };
 
 /** What runs before the page is drawn */
 const start = () => {
-  const [, script] = readFileSync("public/index.html", "utf8").match(
-    /<script>([\s\S]*?)<\/script>/
-  )!;
-  new Function(script)();
+  const page = readFileSync("public/index.html", "utf8");
+  const from = page.indexOf("<script>") + "<script>".length;
+  new Function(page.slice(from, page.indexOf("</script>")))();
 };
 
 beforeAll(() => {
