@@ -20,7 +20,7 @@ const PAIRS: [keyof Theme, (keyof Theme)[]][] = [
   ["income", ["surface", "ground"]],
   ["late", ["surface", "ground"]],
   ["danger", ["surface", "ground"]],
-  ["onAccent", ["accent"]],
+  ["onFill", ["fill"]],
   ["onMarker", ["marker"]],
   ["onSide", ["side", "sideCell"]],
   ["onSideQuiet", ["side"]],

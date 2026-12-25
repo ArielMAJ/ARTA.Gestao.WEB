@@ -41,7 +41,6 @@ const NEUTRAL = {
     income: "#1E7340",
     late: "#B4480C",
     danger: "#B3261E",
-    onAccent: "#FFFFFF",
   },
   dark: {
     ground: "#10151B",
@@ -57,7 +56,6 @@ const NEUTRAL = {
     income: "#6CCF94",
     late: "#F0915A",
     danger: "#FF8A80",
-    onAccent: "#10151B",
   },
 };
 
@@ -75,16 +73,20 @@ function mix(over: string, under: string, share: number): string {
 
 function build(mode: "light" | "dark", color: Color) {
   const neutral = NEUTRAL[mode];
-  const accent = COLORS[color][mode];
+  const { dark: fill, side } = COLORS[color];
   return {
     ...neutral,
-    accent,
-    accentSoft: mix(accent, neutral.surface, mode === "light" ? 0.12 : 0.18),
+    /** Texts, icons and thin lines, which have to be read on the background */
+    accent: COLORS[color][mode],
+    /** Buttons and everything else that is filled: the same pastel in both modes */
+    fill,
+    onFill: "#10151B",
+    accentSoft: mix(fill, neutral.surface, mode === "light" ? 0.26 : 0.18),
     /** The menu on the side, in both modes */
-    side: COLORS[color].side,
+    side,
     onSide: "#F1F5F9",
-    onSideQuiet: mix("#FFFFFF", COLORS[color].side, 0.68),
-    sideCell: mix("#FFFFFF", COLORS[color].side, 0.13),
+    onSideQuiet: mix("#FFFFFF", side, 0.68),
+    sideCell: mix("#FFFFFF", side, 0.13),
     /** Tips and dark buttons */
     action: neutral.ink,
     onAction: neutral.surface,
