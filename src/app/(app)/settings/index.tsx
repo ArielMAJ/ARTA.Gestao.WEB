@@ -12,7 +12,6 @@ import {
   Field,
   Icon,
   type IconName,
-  Notice,
   Panel,
   Row,
   Screen,
@@ -33,6 +32,7 @@ import { useSession } from "@/lib/session";
 import { useIsWide, useTheme } from "@/lib/theme";
 import type { Company, Settings } from "@/lib/types";
 import { keyFrom } from "@/lib/values";
+import { Failed } from "@/components/Toasts";
 
 /** Only for the admins of the company. */
 export default function SettingsPage() {
@@ -92,7 +92,7 @@ function FormsPanel() {
         )}
       </Row>
       <Text tone="muted">{t("settings.formsText")}</Text>
-      {archive.error && <Notice>{archive.error.message}</Notice>}
+      <Failed error={archive.error} />
       <Fetched
         query={forms}
         placeholder={<SkeletonList rows={3} height={52} />}
@@ -181,7 +181,7 @@ function VocabularyPanel({ settings }: { settings: Settings }) {
         onChangeText={setText}
         style={{ minHeight: 220, textAlignVertical: "top" }}
       />
-      {save.error && <Notice>{save.error.message}</Notice>}
+      <Failed error={save.error} />
       <Reveal open={text.trim() !== settings.vocabulary} gap={12}>
         <Button
           kind="main"
@@ -272,7 +272,7 @@ function CategoriesPanel({ settings }: { settings: Settings }) {
           </View>
         ))}
       </View>
-      {save.error && <Notice>{save.error.message}</Notice>}
+      <Failed error={save.error} />
       {isAdmin && (
         <Row style={{ alignItems: "flex-end" }}>
           <View style={{ flex: 1 }}>
@@ -353,7 +353,7 @@ function CompanyPanel() {
           onChange={(color) => setPage({ ...page, color })}
         />
       )}
-      {save.error && <Notice>{save.error.message}</Notice>}
+      <Failed error={save.error} />
       <Reveal open={isAdmin && isChanged} gap={12}>
         <Button
           kind="main"
@@ -444,7 +444,7 @@ function DeletePanel() {
           value={showCnpj(cnpj)}
           onChangeText={setCnpj}
         />
-        {remove.error && <Notice>{remove.error.message}</Notice>}
+        <Failed error={remove.error} />
       </Sheet>
     </>
   );

@@ -4,7 +4,7 @@ import { KeyboardAvoidingView, Platform, ScrollView, View } from "react-native";
 import { CreditsLeft } from "@/components/Credits";
 import { Drafts } from "@/components/Drafts";
 import { MediaButtons } from "@/components/MediaButtons";
-import { Button, Chip, Field, Notice, Row, Text } from "@/components/ui";
+import { Button, Chip, Field, Row, Text } from "@/components/ui";
 import { useChange } from "@/lib/data";
 import { today } from "@/lib/dates";
 import type { Media } from "@/lib/media";
@@ -12,6 +12,7 @@ import { RADIUS, useIsWide, useTheme } from "@/lib/theme";
 import type { AssistantAnswer } from "@/lib/types";
 import { useWayBack } from "@/lib/way-back";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { toast } from "@/lib/toasts";
 
 interface Turn {
   role: "user" | "model";
@@ -33,7 +34,6 @@ export default function Assistant() {
   const [turns, setTurns] = useState<Turn[]>([]);
   const [text, setText] = useState("");
   const [media, setMedia] = useState<Media[]>([]);
-  const [problem, setProblem] = useState("");
   const list = useRef<ComponentRef<typeof ScrollView>>(null);
   const talk = useChange<FormData, AssistantAnswer>((body) => [
     "assistant",
@@ -67,7 +67,7 @@ export default function Assistant() {
     setTurns(next);
     setText("");
     setMedia([]);
-    setProblem("");
+    toast.clear();
     talk.mutate(body, {
       onSuccess: (answer) =>
         setTurns([
@@ -79,7 +79,7 @@ export default function Assistant() {
         setTurns(turns);
         setText(words);
         setMedia(media);
-        setProblem(error.message);
+        toast.show(error.message);
       },
     });
   };
@@ -149,7 +149,6 @@ export default function Assistant() {
         }}
       >
         <View style={{ width: "100%", maxWidth: 780, gap: 10 }}>
-          {!!problem && <Notice>{problem}</Notice>}
           <Row gap={8} style={{ alignItems: "flex-end" }}>
             <View style={{ flex: 1 }}>
               <Field
@@ -183,7 +182,7 @@ export default function Assistant() {
             compact
             media={media}
             onChange={setMedia}
-            onProblem={setProblem}
+            onProblem={toast.show}
           />
         </View>
       </View>

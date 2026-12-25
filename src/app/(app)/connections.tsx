@@ -18,6 +18,7 @@ import {
 import { useChange, useConnections } from "@/lib/data";
 import { dateAndTime } from "@/lib/dates";
 import { useTheme } from "@/lib/theme";
+import { Failed } from "@/components/Toasts";
 
 /** Claude, Gemini and other apps that use what is here, by MCP. */
 export default function Connections() {
@@ -73,7 +74,7 @@ export default function Connections() {
             </Panel>
             <Panel>
               <Text kind="heading">{t("connections.mine")}</Text>
-              {end.error && <Notice>{end.error.message}</Notice>}
+              <Failed error={end.error} />
               {!all.length && <Text tone="muted">{t("connections.none")}</Text>}
               {all.map((one) => (
                 <Row key={one.id}>
@@ -141,7 +142,7 @@ function KeySheet({ onClose }: { onClose: () => void }) {
             value={canWrite}
             onChange={setCanWrite}
           />
-          {make.error && <Notice>{make.error.message}</Notice>}
+          <Failed error={make.error} />
           <Button
             kind="main"
             roomy

@@ -6,21 +6,13 @@ import { CreditsLeft } from "@/components/Credits";
 import { Drafts, type Reading, ReadingNotice } from "@/components/Drafts";
 import { MediaButtons } from "@/components/MediaButtons";
 import { SkeletonList } from "@/components/Marks";
-import { Reveal } from "@/components/motion";
-import {
-  Button,
-  Field,
-  Notice,
-  Panel,
-  Row,
-  Screen,
-  Text,
-} from "@/components/ui";
+import { Button, Field, Panel, Row, Screen, Text } from "@/components/ui";
 import { useChange } from "@/lib/data";
 import { today } from "@/lib/dates";
 import { useFeature } from "@/lib/me";
 import type { Media } from "@/lib/media";
 import type { Capture } from "@/lib/types";
+import { toast } from "@/lib/toasts";
 
 /** From a photo, an audio or a text to services and expenses. */
 export default function CapturePage() {
@@ -28,14 +20,13 @@ export default function CapturePage() {
   const canRead = useFeature("ai-capture");
   const [media, setMedia] = useState<Media[]>([]);
   const [note, setNote] = useState("");
-  const [problem, setProblem] = useState("");
   const [readings, setReadings] = useState<Reading[]>([]);
   const [isReading, setIsReading] = useState(false);
   const read = useChange<FormData, Capture>((body) => ["captures", { body }]);
 
   /** Each photo goes alone, so that one that fails doesn't lose the others */
   const start = async () => {
-    setProblem("");
+    toast.clear();
     setIsReading(true);
     const parts: { one?: Media; text: string }[] = media.map((one) => ({
       one,
@@ -60,7 +51,7 @@ export default function CapturePage() {
           found.push({ captureId: capture_id, position, draft })
         );
       } else {
-        setProblem((answer.reason as Error).message);
+        toast.show((answer.reason as Error).message);
         const { one } = parts[index];
         if (one) failed.push(one);
       }
@@ -82,7 +73,7 @@ export default function CapturePage() {
           <MediaButtons
             media={media}
             onChange={setMedia}
-            onProblem={setProblem}
+            onProblem={toast.show}
           />
           <Field
             name={t("capture.note")}
@@ -93,9 +84,6 @@ export default function CapturePage() {
             onChangeText={setNote}
             style={{ minHeight: 96, textAlignVertical: "top" }}
           />
-          <Reveal open={!!problem} gap={12}>
-            <Notice>{problem}</Notice>
-          </Reveal>
           <Button
             kind="main"
             roomy

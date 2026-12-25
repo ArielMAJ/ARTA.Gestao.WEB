@@ -673,5 +673,26 @@
       "use": "Usados",
       "refund": "Volvieron"
     }
+  },
+  "arta": {
+    "or": "o",
+    "continue": "Continuar con ARTA",
+    "cantOpen": "No se pudo abrir la página de ARTA. Inténtalo de nuevo.",
+    "title": "Entrar con ARTA",
+    "opening": "Entrando…",
+    "gaveUp": "Saliste de la página de ARTA sin continuar.",
+    "beginAgain": "Este acceso no está completo. Empieza de nuevo.",
+    "alreadyHere": "Ya tienes una cuenta aquí",
+    "alreadyHereWhy": "Escribe una vez la contraseña de la cuenta {{email}}. Después, ARTA la abre.",
+    "isItYou": "¿Eres tú?",
+    "isItYouWhy": "Para conectar la cuenta ARTA, escribe la contraseña de {{email}} en este sistema.",
+    "passwordHere": "Contraseña de este sistema",
+    "connectBoth": "Conectar",
+    "account": "Cuenta ARTA",
+    "isConnected": "Conectada. Puedes entrar con ella.",
+    "notConnected": "Conéctala para entrar aquí sin otra contraseña.",
+    "connect": "Conectar cuenta ARTA",
+    "disconnect": "Desconectar",
+    "disconnectText": "Entrarás solo con el correo y la contraseña."
   }
 }

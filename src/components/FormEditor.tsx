@@ -22,13 +22,13 @@ import {
   Field,
   Icon,
   type IconName,
-  Notice,
   Panel,
   Row,
   Select,
   Text,
   Toggle,
 } from "./ui";
+import { Failed } from "./Toasts";
 
 const TYPES: FieldType[] = [
   "text",
@@ -476,9 +476,7 @@ function Editor({
         </View>
         <View style={{ flex: wide ? 1 : undefined, gap: 14 }}>
           <TryIt form={page} />
-          <Reveal open={!!error} gap={14}>
-            <Notice>{error?.message}</Notice>
-          </Reveal>
+          <Failed error={error} />
           {canEdit && (
             <>
               <Button

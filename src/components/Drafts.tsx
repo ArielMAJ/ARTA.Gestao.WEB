@@ -20,6 +20,7 @@ import { Plate, StatusMark, aligned } from "./Marks";
 import { Reveal } from "./motion";
 import { ServiceEditor } from "./ServiceEditor";
 import { Button, Icon, type IconName, Notice, Panel, Row, Text } from "./ui";
+import { Failed } from "./Toasts";
 
 export interface Reading {
   captureId: string;
@@ -319,9 +320,9 @@ function DraftCard({
           )}
         </Row>
       </Reveal>
-      <Reveal open={!isOpen && !!(saveService.error ?? saveExpense.error)}>
-        <Notice>{(saveService.error ?? saveExpense.error)?.message}</Notice>
-      </Reveal>
+      <Failed
+        error={isOpen ? null : (saveService.error ?? saveExpense.error)}
+      />
       {isOpen &&
         (isExpense ? (
           <ExpenseForm

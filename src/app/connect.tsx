@@ -10,6 +10,7 @@ import { takeLinkToken } from "@/lib/link-token";
 import { useMe } from "@/lib/me";
 import { returnTo } from "@/lib/return-to";
 import { useSession } from "@/lib/session";
+import { Failed } from "@/components/Toasts";
 
 /** Another app, such as Claude, asks to use what a company has here. */
 export default function Connect() {
@@ -55,11 +56,10 @@ export default function Connect() {
   if (session.token === undefined) return null;
   if (session.token === null) return <Redirect href="/login" />;
   const companies = me.data?.companies ?? [];
-  const problem = !secret
-    ? t("auth.incompleteLink")
-    : (asked.error?.message ?? answer.error?.message);
+  const problem = !secret ? t("auth.incompleteLink") : asked.error?.message;
   return (
     <AuthScreen title={t("connect.title")}>
+      <Failed error={answer.error} />
       {problem && <Notice>{problem}</Notice>}
       {!asked.data && !problem && <Loading label={t("common.loading")} />}
       {asked.data && !answer.isSuccess && (

@@ -20,6 +20,10 @@ flowchart TD
 
 Nothing that is hidden here is protected by that: the API checks everything again.
 
+What fails after a press, and passing news such as a login that ended, show in a toast (`lib/toasts`, `components/Toasts`)
+that leaves by itself. `<Failed error={...} />` does it for a mutation. What people need in order to go on stays in the page,
+in a `Notice`: a page that didn't load, a link that doesn't work, or what to fix.
+
 ## 2. A service from a photo
 
 ```mermaid
@@ -54,6 +58,11 @@ flowchart TD
     has -->|no| first["An invitation, or a new company"]
     has -->|yes| page["The page"]
 ```
+
+Continuing with the ARTA account opens the same account of here. `/auth/methods` says if it is on. `lib/arta.web.ts` keeps
+`state` and the PKCE verifier in the tab, goes to ARTA, and `/login/arta` sends what comes back to the API. If there is
+already an account with that email, it asks for its password once, and then both are connected. It isn't offered in a frame
+of another site, where the page of ARTA doesn't open, or in the phone apps yet.
 
 On the web the token is in `localStorage`, and in the phone in its secure storage. The Content Security Policy only lets
 the scripts of the build run, and only lets them talk to the API.

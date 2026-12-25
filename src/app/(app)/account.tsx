@@ -1,19 +1,15 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { ConnectedLogins } from "@/components/ConnectedLogins";
 import { Preferences } from "@/components/Preferences";
-import {
-  Button,
-  ConfirmSheet,
-  Notice,
-  Panel,
-  Screen,
-  Text,
-} from "@/components/ui";
+import { Button, ConfirmSheet, Panel, Screen, Text } from "@/components/ui";
 import { useCompanies } from "@/lib/company";
 import { useFeature, useMe } from "@/lib/me";
 import { call } from "@/lib/api";
 import { useSession } from "@/lib/session";
+import { toast } from "@/lib/toasts";
+import { Failed } from "@/components/Toasts";
 
 export default function Account() {
   const { t } = useTranslation();
@@ -27,6 +23,8 @@ export default function Account() {
   const change = useMutation({
     mutationFn: () =>
       call("/auth/password-reset", { body: { email: user.email } }),
+    onSuccess: () =>
+      toast.show(t("auth.linkOnWay", { email: user.email }), "info"),
   });
   const leave = useMutation({
     mutationFn: () =>
@@ -52,14 +50,10 @@ export default function Account() {
             onPress={() => change.mutate()}
           />
         )}
-        {change.isSuccess && (
-          <Notice tone="income">
-            {t("auth.linkOnWay", { email: user.email })}
-          </Notice>
-        )}
-        {change.error && <Notice>{change.error.message}</Notice>}
+        <Failed error={change.error} />
         <Button icon="log-out" label={t("nav.logOut")} onPress={logout} />
       </Panel>
+      <ConnectedLogins />
       <Panel style={{ maxWidth: 560 }}>
         <Text kind="heading">{t("preferences.title")}</Text>
         <Preferences />
@@ -70,7 +64,7 @@ export default function Account() {
           <Text tone="muted">
             {t(`roles.${company.role}Text` as "roles.staffText")}
           </Text>
-          {leave.error && <Notice>{leave.error.message}</Notice>}
+          <Failed error={leave.error} />
           <Button
             kind="danger"
             label={t("account.leave")}
