@@ -25,6 +25,13 @@ const noon = (day: string) => new Date(`${day}T12:00:00`);
 export const fullDay = (day: string): string =>
   noon(day).toLocaleDateString(i18n.language);
 
+/** "13/12", or "12/13" in English */
+export const shortDay = (day: string): string =>
+  noon(day).toLocaleDateString(i18n.language, {
+    day: "2-digit",
+    month: "2-digit",
+  });
+
 /** "terça-feira, 13 de dezembro", and the year when it is another one */
 export const longDay = (day: string): string =>
   noon(day).toLocaleDateString(i18n.language, {

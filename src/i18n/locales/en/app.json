@@ -94,6 +94,11 @@
   "auth": {
     "pitch": "From the notebook to the right numbers.",
     "pitchText": "Take a photo of the page. The system reads it, works out the {{total}}, and you only check.",
+    "pageCar": "Silver Gol",
+    "pageRoute": "Feira to Salvador",
+    "pageTow": "Towing",
+    "pageTaxi": "Taxi",
+    "pageBilled": "OK! billed",
     "welcomeBack": "Welcome back",
     "createYour": "Create your account",
     "logIn": "Log in",
