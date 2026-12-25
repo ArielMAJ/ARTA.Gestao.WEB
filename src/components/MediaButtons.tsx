@@ -1,0 +1,245 @@
+import {
+  RecordingPresets,
+  requestRecordingPermissionsAsync,
+  setAudioModeAsync,
+  useAudioRecorder,
+} from "expo-audio";
+import * as ImagePicker from "expo-image-picker";
+import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { Animated, Image, Platform, Pressable, View } from "react-native";
+import { type Media, fromPhoto, fromRecording } from "@/lib/media";
+import { RADIUS, useIsWide, useTheme } from "@/lib/theme";
+import { useSmooth } from "./motion";
+import { Button, Icon, Row, Text } from "./ui";
+
+/** More than this is too large to send, and enough to say many services */
+const MAX_SECONDS = 120;
+export const MAX_FILES = 4;
+
+/** Photos and recordings, which only go when the person asks to read them. */
+export function MediaButtons({
+  media,
+  onChange,
+  onProblem,
+  compact,
+}: {
+  media: Media[];
+  onChange: (media: Media[]) => void;
+  onProblem: (message: string) => void;
+  /** Beside a field, only with the icons */
+  compact?: boolean;
+}) {
+  const { t } = useTranslation();
+  const theme = useTheme();
+  const wide = useIsWide();
+  const recorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
+  const [seconds, setSeconds] = useState<number | null>(null);
+  const isRecording = seconds !== null;
+  const latest = useRef(media);
+  latest.current = media;
+  const isFull = media.length >= MAX_FILES;
+
+  const add = (more: Media[]) =>
+    onChange([...latest.current, ...more].slice(0, MAX_FILES));
+
+  const pick = async (from: "camera" | "library") => {
+    try {
+      if (from === "camera") {
+        const { granted } = await ImagePicker.requestCameraPermissionsAsync();
+        if (!granted) return onProblem(t("capture.noCamera"));
+      }
+      const options: ImagePicker.ImagePickerOptions = {
+        mediaTypes: ["images"],
+        quality: 1,
+        allowsMultipleSelection: from === "library",
+        selectionLimit: MAX_FILES - media.length,
+      };
+      const chosen =
+        from === "camera"
+          ? await ImagePicker.launchCameraAsync(options)
+          : await ImagePicker.launchImageLibraryAsync(options);
+      if (chosen.canceled) return;
+      add(
+        await Promise.all(
+          chosen.assets.map(({ uri, width, height }) =>
+            fromPhoto(uri, width, height)
+          )
+        )
+      );
+    } catch {
+      onProblem(t("capture.badPhoto"));
+    }
+  };
+
+  const stop = async () => {
+    setSeconds(null);
+    try {
+      await recorder.stop();
+      if (recorder.uri) add([await fromRecording(recorder.uri)]);
+    } catch {
+      onProblem(t("capture.badAudio"));
+    }
+  };
+  const record = async () => {
+    try {
+      const { granted } = await requestRecordingPermissionsAsync();
+      if (!granted) return onProblem(t("capture.noMicrophone"));
+      await setAudioModeAsync({
+        allowsRecording: true,
+        playsInSilentMode: true,
+      });
+      await recorder.prepareToRecordAsync();
+      recorder.record();
+      setSeconds(0);
+    } catch {
+      onProblem(t("capture.noMicrophone"));
+    }
+  };
+  const stopNow = useRef(stop);
+  stopNow.current = stop;
+  useEffect(() => {
+    if (!isRecording) return;
+    const timer = setInterval(
+      () => setSeconds((now) => (now === null ? null : now + 1)),
+      1000
+    );
+    return () => clearInterval(timer);
+  }, [isRecording]);
+  useEffect(() => {
+    if (seconds !== null && seconds >= MAX_SECONDS) void stopNow.current();
+  }, [seconds]);
+
+  const time = `${Math.floor((seconds ?? 0) / 60)}:${String((seconds ?? 0) % 60).padStart(2, "0")}`;
+  return (
+    <View style={{ gap: 12 }}>
+      {media.length > 0 && (
+        <Row wrap gap={10}>
+          {media.map((one, index) => (
+            <View key={one.uri}>
+              {one.kind === "image" ? (
+                <Image
+                  source={{ uri: one.uri }}
+                  accessibilityLabel={t("capture.photoNumber", {
+                    number: index + 1,
+                  })}
+                  style={{
+                    width: 84,
+                    height: 112,
+                    borderRadius: RADIUS.control,
+                    backgroundColor: theme.sunken,
+                  }}
+                />
+              ) : (
+                <View
+                  accessibilityLabel={t("capture.recording")}
+                  style={{
+                    width: 84,
+                    height: 112,
+                    borderRadius: RADIUS.control,
+                    backgroundColor: theme.accentSoft,
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
+                >
+                  <Icon name="mic" size={26} color={theme.accent} />
+                </View>
+              )}
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={t("common.remove")}
+                onPress={() => onChange(media.filter((it) => it !== one))}
+                style={{
+                  position: "absolute",
+                  top: -10,
+                  right: -10,
+                  width: 44,
+                  height: 44,
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <View
+                  style={{
+                    width: 26,
+                    height: 26,
+                    borderRadius: 13,
+                    alignItems: "center",
+                    justifyContent: "center",
+                    backgroundColor: theme.action,
+                  }}
+                >
+                  <Icon name="x" size={15} color={theme.onAction} />
+                </View>
+              </Pressable>
+            </View>
+          ))}
+        </Row>
+      )}
+      {isRecording ? (
+        <Row>
+          <Pulse />
+          <Text kind="figure" style={{ minWidth: 44 }}>
+            {time}
+          </Text>
+          <Button
+            kind="main"
+            icon="square"
+            label={t("capture.stop")}
+            onPress={stop}
+          />
+        </Row>
+      ) : (
+        <Row wrap>
+          {/* On a computer, the same button of the photos already asks for a file */}
+          {(Platform.OS !== "web" || !wide) && (
+            <Button
+              iconOnly={compact}
+              icon="camera"
+              label={t("capture.takePhoto")}
+              disabled={isFull}
+              onPress={() => pick("camera")}
+            />
+          )}
+          <Button
+            iconOnly={compact}
+            icon="image"
+            label={t("capture.choosePhotos")}
+            disabled={isFull}
+            onPress={() => pick("library")}
+          />
+          <Button
+            iconOnly={compact}
+            icon="mic"
+            label={t("capture.record")}
+            disabled={isFull}
+            onPress={record}
+          />
+        </Row>
+      )}
+    </View>
+  );
+}
+
+/** Says that the microphone is on. */
+function Pulse() {
+  const theme = useTheme();
+  const [isBig, setIsBig] = useState(true);
+  useEffect(() => {
+    const timer = setInterval(() => setIsBig((big) => !big), 600);
+    return () => clearInterval(timer);
+  }, []);
+  const size = useSmooth(isBig ? 1 : 0.6, 600);
+  return (
+    <Animated.View
+      aria-hidden
+      style={{
+        width: 14,
+        height: 14,
+        borderRadius: 7,
+        backgroundColor: theme.danger,
+        transform: [{ scale: size }],
+      }}
+    />
+  );
+}

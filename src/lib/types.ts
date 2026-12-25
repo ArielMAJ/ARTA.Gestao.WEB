@@ -1,0 +1,296 @@
+/** What the API answers. Money and quantities come as text, to stay exact. */
+
+export type Role = "admin" | "manager" | "staff" | "platform";
+export type Status = "scheduled" | "done" | "billed" | "paid" | "cancelled";
+export const STATUSES: Status[] = [
+  "scheduled",
+  "done",
+  "billed",
+  "paid",
+  "cancelled",
+];
+
+export interface Company {
+  id: string;
+  cnpj: string;
+  name: string;
+  phone: string;
+  city: string;
+  color: string;
+  role: Role;
+  suspended: boolean;
+}
+
+export interface Invitation {
+  id: string;
+  company_name: string;
+  role: Role;
+  invited_by: string;
+}
+
+export type FeatureKey = "emails" | "ai-capture" | "ai-assistant" | "mcp";
+
+export interface Me {
+  id: number;
+  name: string;
+  email: string;
+  is_admin: boolean;
+  must_confirm_email: boolean;
+  features: FeatureKey[];
+  companies: Company[];
+  invitations: Invitation[];
+}
+
+export type FieldType =
+  | "text"
+  | "long_text"
+  | "phone"
+  | "place"
+  | "plate"
+  | "date"
+  | "choice"
+  | "yes_no"
+  | "number"
+  | "money";
+
+export interface FormField {
+  key: string;
+  label: string;
+  type: FieldType;
+  unit: string;
+  help: string;
+  options: string[];
+  default: string;
+  required: boolean;
+  in_list: boolean;
+  from_partner: boolean;
+  archived: boolean;
+}
+
+export type LineKind = "fixed" | "per_unit" | "percent";
+
+export interface FormLine {
+  kind: LineKind;
+  label: string;
+  amount: string | null;
+  quantity: string | null;
+  rate: string | null;
+  included: string | null;
+  subtract: boolean;
+}
+
+export interface FormIn {
+  name: string;
+  icon: string;
+  fields: FormField[];
+  lines: FormLine[];
+}
+
+export interface Form extends FormIn {
+  id: string;
+  archived: boolean;
+}
+
+export interface Category {
+  key: string;
+  label: string;
+  archived: boolean;
+}
+
+export interface Settings {
+  categories: Category[];
+  vocabulary: string;
+}
+
+export interface PartnerIn {
+  name: string;
+  contact: string;
+  notes: string;
+  /** By form and field */
+  rates: Record<string, Record<string, string>>;
+}
+
+export interface Partner extends PartnerIn {
+  id: string;
+  archived_at: string | null;
+}
+
+export interface Extra {
+  name: string;
+  amount: string;
+}
+
+export interface BillLine {
+  kind: "fixed" | "per_unit" | "percent" | "agreed" | "extra";
+  label: string;
+  amount: string;
+  quantity?: string | null;
+  rate?: string | null;
+  included?: string | null;
+}
+
+export type Values = Record<string, string | boolean>;
+
+export interface CaptureRef {
+  id: string;
+  position: number;
+}
+
+export interface ServiceIn {
+  form_id: string;
+  status: Status;
+  date: string;
+  partner_id: string | null;
+  values: Values;
+  extras: Extra[];
+  agreed_total: string | null;
+  notes: string;
+  capture?: CaptureRef;
+}
+
+export interface Service extends Omit<ServiceIn, "capture"> {
+  id: string;
+  form_name: string;
+  partner_name: string;
+  lines: BillLine[];
+  total: string;
+  source: "manual" | "capture" | "assistant" | "mcp";
+  created_by: number;
+  created_by_name: string;
+  created_at: string;
+  can_edit: boolean;
+  shared_with?: number[];
+}
+
+export interface ExpenseIn {
+  category: string;
+  date: string;
+  amount: string;
+  description: string;
+  supplier: string;
+  paid: boolean;
+  capture?: CaptureRef;
+}
+
+export interface Expense extends Omit<ExpenseIn, "capture"> {
+  id: string;
+  source: string;
+  created_by_name: string;
+  can_edit: boolean;
+}
+
+export interface Page<T> {
+  items: T[];
+  count: number;
+  total: string;
+}
+
+export interface Slice {
+  key: string;
+  amount: string;
+  count: number;
+}
+
+export interface Overview {
+  month: string;
+  income: string;
+  expenses: string;
+  services: number;
+  to_bill: Slice;
+  to_receive: Slice;
+  to_pay: Slice;
+  history: { month: string; income: string; expenses: string }[];
+  by_partner: Slice[];
+  by_form: Slice[];
+  by_category: Slice[];
+}
+
+export interface TeamPerson {
+  id: number;
+  name: string;
+  email: string;
+  role: Role;
+}
+
+export interface Team {
+  people: TeamPerson[];
+  invitations: { id: string; email: string; role: Role; expires_at: string }[];
+}
+
+/** Something that the AI read, before anyone confirms it */
+export interface Draft {
+  kind: "service" | "expense";
+  fields: Partial<ServiceIn> & Partial<ExpenseIn>;
+  unsure: string[];
+  problems: string[];
+  partner_name: string;
+  written_total: string | null;
+}
+
+export interface Capture {
+  capture_id: string;
+  drafts: Draft[];
+}
+
+export interface AssistantAnswer {
+  text: string;
+  used: string[];
+  capture_id: string | null;
+  drafts: Draft[];
+}
+
+export interface Connection {
+  id: string;
+  name: string;
+  can_write: boolean;
+  created_at: string;
+  used_at: string | null;
+}
+
+export interface FeatureRules {
+  enabled: boolean;
+  rollout: "everyone" | "percentage" | "users";
+  percentage: number;
+  users: string[];
+  excluded_users: string[];
+}
+
+export interface Feature extends FeatureRules {
+  key: FeatureKey;
+  needs: FeatureKey | null;
+  changed_by: string | null;
+  changed_at: string | null;
+}
+
+export interface AdminCompany {
+  id: string;
+  cnpj: string;
+  name: string;
+  people: number;
+  created_at: string;
+  suspended: boolean;
+  ai_daily_limit: number | null;
+  ai_calls: number;
+  ai_cost_usd: number;
+}
+
+export interface AiQuality {
+  days: number;
+  reviewed: number;
+  untouched: number;
+  fields: { name: string; read: number; corrected: number }[];
+  models: {
+    task: string;
+    model: string;
+    calls: number;
+    failed: number;
+    fallback: number;
+    cost_usd: number;
+    cost_per_call: number;
+    input_tokens: number;
+    output_tokens: number;
+    tokens_per_second: number | null;
+    p50_ms: number;
+    p95_ms: number;
+  }[];
+}
