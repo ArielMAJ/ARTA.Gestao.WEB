@@ -221,7 +221,7 @@ function OneCompany({ company }: { company: AdminCompany }) {
                 count: company.ai_calls,
                 cost: dollars(company.ai_cost_usd),
               }),
-              company.credits !== null &&
+              company.credits != null &&
                 t("credits.left", { count: company.credits }),
               company.suspended && t("platform.suspended"),
             ]
@@ -239,7 +239,7 @@ function OneCompany({ company }: { company: AdminCompany }) {
       </Row>
       {isOpen && (
         <View style={{ gap: 14 }}>
-          {company.credits !== null ? (
+          {company.credits != null ? (
             <CompanyCredits id={company.id} />
           ) : (
             <Field
@@ -257,7 +257,7 @@ function OneCompany({ company }: { company: AdminCompany }) {
             onChange={(suspended) => change.mutate({ suspended })}
           />
           {change.error && <Notice>{change.error.message}</Notice>}
-          {company.credits === null && (
+          {company.credits == null && (
             <Row>
               <Button
                 kind="main"

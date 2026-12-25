@@ -271,7 +271,7 @@ export interface AdminCompany {
   suspended: boolean;
   ai_daily_limit: number | null;
   /** Null when this system has none, or when they can't be seen now */
-  credits: number | null;
+  credits?: number | null;
   ai_calls: number;
   ai_cost_usd: number;
 }
