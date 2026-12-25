@@ -213,6 +213,7 @@ export function Row({
 export function Button({
   label,
   icon,
+  mark,
   onPress,
   kind = "quiet",
   disabled,
@@ -223,6 +224,8 @@ export function Button({
 }: {
   label: string;
   icon?: IconName;
+  /** In the place of the icon, such as the one of a company */
+  mark?: ReactNode;
   onPress?: () => void;
   kind?: "main" | "quiet" | "danger";
   disabled?: boolean;
@@ -279,7 +282,7 @@ export function Button({
       {busy ? (
         <ActivityIndicator size="small" color={color} />
       ) : (
-        !faces && icon && <Icon name={icon} color={color} />
+        (mark ?? (!faces && icon && <Icon name={icon} color={color} />))
       )}
       {faces ? (
         <Morph names={faces.map((face) => face.label)} shown={label}>
