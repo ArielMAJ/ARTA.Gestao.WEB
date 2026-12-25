@@ -4,12 +4,20 @@
  */
 export const COLORS = {
   blue: { light: "#1F5FBF", dark: "#7DB0F7", side: "#10233F" },
+  sky: { light: "#0B6A94", dark: "#6FCBF2", side: "#0A2A3A" },
   teal: { light: "#0B6E6E", dark: "#5CCBC6", side: "#0B2B2E" },
   green: { light: "#1E7340", dark: "#6CCF94", side: "#10291B" },
+  lime: { light: "#4F6B0A", dark: "#B5D65A", side: "#1D270B" },
+  yellow: { light: "#756200", dark: "#EDDB6B", side: "#28230A" },
   amber: { light: "#855600", dark: "#EDBB57", side: "#2C210D" },
   orange: { light: "#AD450B", dark: "#F7A370", side: "#321A0E" },
+  brown: { light: "#7A4B2E", dark: "#CFA081", side: "#2B1D15" },
   red: { light: "#B0242C", dark: "#FF9A97", side: "#32141A" },
+  pink: { light: "#B32262", dark: "#FF9CC4", side: "#341426" },
+  magenta: { light: "#98309B", dark: "#EC9FEF", side: "#2E1433" },
   purple: { light: "#6641B3", dark: "#BBA3F5", side: "#221A3C" },
+  indigo: { light: "#4149B8", dark: "#98A2FA", side: "#191C42" },
+  stone: { light: "#645B50", dark: "#C4B9A9", side: "#24211C" },
   graphite: { light: "#3F4B5A", dark: "#B4C0CF", side: "#1B222B" },
 } as const;
 
