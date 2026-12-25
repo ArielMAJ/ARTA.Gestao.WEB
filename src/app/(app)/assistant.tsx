@@ -1,6 +1,7 @@
 import { type ComponentRef, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { KeyboardAvoidingView, Platform, ScrollView, View } from "react-native";
+import { CreditsLeft } from "@/components/Credits";
 import { Drafts } from "@/components/Drafts";
 import { MediaButtons } from "@/components/MediaButtons";
 import { Button, Chip, Field, Notice, Row, Text } from "@/components/ui";
@@ -112,6 +113,7 @@ export default function Assistant() {
               {t("nav.assistant")}
             </Text>
           </Row>
+          <CreditsLeft page="assistant" />
           {!turns.length && (
             <View style={{ gap: 12 }}>
               <Text tone="muted">{t("assistant.intro")}</Text>

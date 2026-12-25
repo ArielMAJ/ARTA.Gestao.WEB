@@ -270,6 +270,8 @@ export interface AdminCompany {
   created_at: string;
   suspended: boolean;
   ai_daily_limit: number | null;
+  /** Null when this system has none, or when they can't be seen now */
+  credits: number | null;
   ai_calls: number;
   ai_cost_usd: number;
 }
@@ -293,4 +295,51 @@ export interface AiQuality {
     p50_ms: number;
     p95_ms: number;
   }[];
+}
+
+/** What the AI does that costs credits */
+export type CreditAction = "photo" | "audio" | "text" | "question";
+
+export interface Credits {
+  credits: number;
+  /** Free, again and again, and used first */
+  allowance: number;
+  allowance_left: number;
+  allowance_period: "day" | "month";
+  allowance_resets_at: string;
+  daily_limit: number | null;
+  used_today: number;
+  day_resets_at: string;
+  unlimited: boolean;
+  prices: Record<CreditAction, number>;
+  support: { name: string; email: string; link: string };
+}
+
+export interface CreditLine {
+  id: number;
+  amount: number;
+  reason: "welcome" | "gift" | "use" | "refund";
+  action: string | null;
+  created_at: string;
+}
+
+/** Null is the one of everyone */
+export interface OwnCreditRules {
+  allowance: number | null;
+  daily_limit: number | null;
+  unlimited: boolean;
+}
+
+export interface AdminCredits extends Credits {
+  own_rules: OwnCreditRules;
+  history: CreditLine[];
+}
+
+export interface CreditRules {
+  starting_credits: number;
+  allowance: number;
+  allowance_period: "day" | "month";
+  owner_daily_limit: number | null;
+  project_daily_limit: number | null;
+  prices: Record<CreditAction, number>;
 }
