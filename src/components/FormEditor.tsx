@@ -459,13 +459,13 @@ function Editor({
                     justifyContent: "center",
                     borderRadius: RADIUS.control,
                     backgroundColor:
-                      page.icon === icon ? theme.accent : "transparent",
+                      page.icon === icon ? theme.fill : "transparent",
                   }}
                 >
                   <Icon
                     name={icon}
                     size={20}
-                    color={page.icon === icon ? theme.onAccent : theme.muted}
+                    color={page.icon === icon ? theme.onFill : theme.muted}
                   />
                 </Pressable>
               ))}

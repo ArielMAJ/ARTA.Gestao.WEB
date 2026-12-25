@@ -5,10 +5,10 @@ import { useTranslation } from "react-i18next";
 import { Pressable, View } from "react-native";
 import { sayError } from "@/lib/api";
 import { cleanCnpj, isCnpj, showCnpj } from "@/lib/cnpj";
-import { COLORS, COLOR_NAMES, type Color } from "@/lib/colors";
+import { COLOR_NAMES, type Color, THEMES } from "@/lib/colors";
 import { useCompanies } from "@/lib/company";
 import { useSession } from "@/lib/session";
-import { useMode, useTheme } from "@/lib/theme";
+import { useTheme } from "@/lib/theme";
 import type { Company } from "@/lib/types";
 import { Button, Field, Icon, Text } from "./ui";
 import { Failed } from "./Toasts";
@@ -22,7 +22,6 @@ export function ColorPicker({
   onChange: (color: Color) => void;
 }) {
   const { t } = useTranslation();
-  const mode = useMode();
   const theme = useTheme();
   return (
     <View style={{ gap: 6 }}>
@@ -30,36 +29,40 @@ export function ColorPicker({
       <View
         accessibilityRole="radiogroup"
         accessibilityLabel={t("company.color")}
-        // Four in each line, on any screen, so that no line is left incomplete
-        style={{
-          flexDirection: "row",
-          flexWrap: "wrap",
-          gap: 8,
-          width: 4 * 44 + 3 * 8,
-        }}
+        style={{ gap: 4, maxWidth: 8 * 46 }}
       >
-        {COLOR_NAMES.map((color) => (
-          <Pressable
-            key={color}
-            accessibilityRole="radio"
-            accessibilityLabel={t(`colors.${color}`)}
-            aria-checked={value === color}
-            onPress={() => onChange(color)}
-            style={{
-              width: 44,
-              height: 44,
-              borderRadius: 22,
-              alignItems: "center",
-              justifyContent: "center",
-              backgroundColor: COLORS[color][mode],
-              borderWidth: 3,
-              borderColor: value === color ? theme.ink : "transparent",
-            }}
-          >
-            {value === color && (
-              <Icon name="check" size={20} color={theme.onAccent} />
-            )}
-          </Pressable>
+        {/* Two lines of eight, on any screen. On a phone the circles get smaller */}
+        {[0, 8].map((start) => (
+          <View key={start} style={{ flexDirection: "row" }}>
+            {COLOR_NAMES.slice(start, start + 8).map((color) => (
+              <Pressable
+                key={color}
+                accessibilityRole="radio"
+                accessibilityLabel={t(`colors.${color}`)}
+                aria-checked={value === color}
+                onPress={() => onChange(color)}
+                // All the room is pressed, also around the circle
+                style={{ flex: 1, height: 44, justifyContent: "center" }}
+              >
+                <View
+                  style={{
+                    aspectRatio: 1,
+                    marginHorizontal: 3,
+                    borderRadius: 22,
+                    alignItems: "center",
+                    justifyContent: "center",
+                    backgroundColor: THEMES.light[color].fill,
+                    borderWidth: 3,
+                    borderColor: value === color ? theme.ink : "transparent",
+                  }}
+                >
+                  {value === color && (
+                    <Icon name="check" size={18} color={theme.onFill} />
+                  )}
+                </View>
+              </Pressable>
+            ))}
+          </View>
         ))}
       </View>
     </View>
@@ -126,7 +129,7 @@ export function CompanyForm() {
               padding: 12,
               borderRadius: 10,
               borderWidth: 2,
-              borderColor: template === one ? theme.accent : theme.edge,
+              borderColor: template === one ? theme.fill : theme.edge,
               backgroundColor:
                 template === one ? theme.accentSoft : theme.surface,
             }}
