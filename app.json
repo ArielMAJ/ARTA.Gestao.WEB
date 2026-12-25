@@ -3,7 +3,7 @@
     "name": "ARTA Gestão de Serviços",
     "slug": "arta-gestao",
     "scheme": "artagestao",
-    "version": "0.2.0",
+    "version": "0.3.0",
     "orientation": "default",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
