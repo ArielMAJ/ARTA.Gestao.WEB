@@ -28,6 +28,8 @@ interface Session {
   left: string | null;
   login: (email: string, password: string) => Promise<void>;
   register: (name: string, email: string, password: string) => Promise<void>;
+  /** With a login that came from somewhere else */
+  enter: (token: string) => Promise<void>;
   logout: () => Promise<void>;
   /** Calls the API as the logged in user */
   request: <T>(path: string, request?: Request) => Promise<T>;
@@ -78,29 +80,35 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   }, [change]);
 
   const enter = useCallback(
+    async (next: string) => {
+      await tokenStorage.save(next);
+      setEnded(null);
+      change(next);
+    },
+    [change]
+  );
+  const ask = useCallback(
     async (path: string, body: Record<string, string>) => {
       const { access_token } = await call<{ access_token: string }>(path, {
         body,
       });
-      await tokenStorage.save(access_token);
-      setEnded(null);
-      change(access_token);
+      await enter(access_token);
     },
-    [change]
+    [enter]
   );
   const login = useCallback(
     (email: string, password: string) =>
-      enter("/auth/login", { email: email.trim(), password }),
-    [enter]
+      ask("/auth/login", { email: email.trim(), password }),
+    [ask]
   );
   const register = useCallback(
     (name: string, email: string, password: string) =>
-      enter("/auth/register", {
+      ask("/auth/register", {
         name: name.trim(),
         email: email.trim(),
         password,
       }),
-    [enter]
+    [ask]
   );
 
   const download = useCallback(
@@ -143,11 +151,12 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       left,
       login,
       register,
+      enter,
       logout,
       request,
       download,
     }),
-    [token, ended, left, login, register, logout, request, download]
+    [token, ended, left, login, register, enter, logout, request, download]
   );
   return (
     <SessionContext.Provider value={session}>

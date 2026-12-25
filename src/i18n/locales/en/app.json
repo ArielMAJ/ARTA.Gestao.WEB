@@ -667,5 +667,26 @@
       "use": "Used",
       "refund": "Came back"
     }
+  },
+  "arta": {
+    "or": "or",
+    "continue": "Continue with ARTA",
+    "cantOpen": "The ARTA page couldn't be opened. Try again.",
+    "title": "Log in with ARTA",
+    "opening": "Logging in…",
+    "gaveUp": "You left the ARTA page without continuing.",
+    "beginAgain": "This login isn't complete. Begin again.",
+    "alreadyHere": "You already have an account here",
+    "alreadyHereWhy": "Write the password of the account {{email}} once. After that, ARTA opens it.",
+    "isItYou": "Is it you?",
+    "isItYouWhy": "To connect the ARTA account, write the password of {{email}} in this system.",
+    "passwordHere": "Password of this system",
+    "connectBoth": "Connect",
+    "account": "ARTA account",
+    "isConnected": "Connected. You can log in with it.",
+    "notConnected": "Connect it to log in here without another password.",
+    "connect": "Connect ARTA account",
+    "disconnect": "Disconnect",
+    "disconnectText": "You will log in only with the email and password."
   }
 }

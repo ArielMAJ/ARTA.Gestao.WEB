@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { ConnectedLogins } from "@/components/ConnectedLogins";
 import { Preferences } from "@/components/Preferences";
 import {
   Button,
@@ -60,6 +61,7 @@ export default function Account() {
         {change.error && <Notice>{change.error.message}</Notice>}
         <Button icon="log-out" label={t("nav.logOut")} onPress={logout} />
       </Panel>
+      <ConnectedLogins />
       <Panel style={{ maxWidth: 560 }}>
         <Text kind="heading">{t("preferences.title")}</Text>
         <Preferences />
