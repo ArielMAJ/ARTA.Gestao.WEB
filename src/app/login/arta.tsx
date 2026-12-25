@@ -12,6 +12,7 @@ import { call } from "@/lib/api";
 import { goToArta, takeArtaReturn } from "@/lib/arta";
 import { useLoginMethods } from "@/lib/login-methods";
 import { useSomeHave } from "@/lib/me";
+import { NAMES } from "@/lib/providers";
 import { useSession } from "@/lib/session";
 import { Failed } from "@/components/Toasts";
 
@@ -21,10 +22,12 @@ interface Answer {
   email: string | null;
 }
 
-/** Where the page of ARTA comes back to. */
+/** Where ARTA, Google and Apple come back to. */
 export default function BackFromArta() {
   const { t } = useTranslation();
-  const [{ isNew, given, gaveUp, connecting }] = useState(takeArtaReturn);
+  const [{ provider, isNew, given, gaveUp, failed, connecting }] =
+    useState(takeArtaReturn);
+  const who = NAMES[provider];
   const { token, account, enter } = useSession();
   const [password, setPassword] = useState("");
   const sendsEmails = useSomeHave("emails");
@@ -81,17 +84,19 @@ export default function BackFromArta() {
     const toLogin = () => router.replace("/login");
     if (token || !arta) toLogin();
     else {
-      goToArta(arta, null, (address) => window.location.replace(address)).catch(
-        toLogin
-      );
+      goToArta("arta", arta, null, (address) =>
+        window.location.replace(address)
+      ).catch(toLogin);
     }
   }, [isNew, isRead, isKnown, token, arta]);
 
   const problem = gaveUp
-    ? t("arta.gaveUp")
-    : (!given && !isNew) || isOther
-      ? t("arta.beginAgain")
-      : opening.error?.message;
+    ? t("arta.gaveUp", { who })
+    : failed
+      ? t("arta.failed", { who })
+      : (!given && !isNew) || isOther
+        ? t("arta.beginAgain")
+        : opening.error?.message;
   const back = () =>
     router.replace(connecting !== null && token ? "/account" : "/login");
 
@@ -105,8 +110,8 @@ export default function BackFromArta() {
         title={connecting === null ? t("arta.alreadyHere") : t("arta.isItYou")}
         subtitle={
           connecting === null
-            ? t("arta.alreadyHereWhy", { email })
-            : t("arta.isItYouWhy", { email })
+            ? t("arta.alreadyHereWhy", { who, email })
+            : t("arta.isItYouWhy", { who, email })
         }
       >
         <PasswordField
@@ -139,7 +144,7 @@ export default function BackFromArta() {
     );
   }
   return (
-    <AuthScreen title={t("arta.title")}>
+    <AuthScreen title={t("arta.title", { who })}>
       {problem ? (
         <>
           <Notice tone={gaveUp ? "late" : undefined}>{problem}</Notice>

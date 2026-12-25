@@ -9,14 +9,15 @@ import {
   PasswordField,
   TextLink,
 } from "@/components/auth/AuthScreen";
-import { ArtaButton } from "@/components/auth/ArtaButton";
 import { ModeSwitch, type Mode } from "@/components/auth/ModeSwitch";
 import { PasswordRules } from "@/components/auth/PasswordRules";
+import { ProviderButton } from "@/components/auth/ProviderButton";
 import { Reveal } from "@/components/motion";
 import { Button, Text } from "@/components/ui";
-import { useLoginMethods } from "@/lib/login-methods";
+import { useLoginMethods, useProviders } from "@/lib/login-methods";
 import { useSomeHave } from "@/lib/me";
 import { isGoodPassword } from "@/lib/password";
+import { NAMES } from "@/lib/providers";
 import { returnTo } from "@/lib/return-to";
 import { useSession } from "@/lib/session";
 import { toast } from "@/lib/toasts";
@@ -40,9 +41,10 @@ export default function Login() {
 
   const sendsEmails = useSomeHave("emails");
   const methods = useLoginMethods();
-  const arta = methods?.arta;
+  const providers = useProviders();
+  const hasOthers = providers.length > 0;
   // Until it is known, it is what there almost always is
-  const withPassword = !arta || methods.password;
+  const withPassword = !hasOthers || !!methods?.password;
   const registering = mode === "register";
 
   const { ended } = session;
@@ -131,15 +133,23 @@ export default function Login() {
           onPress={submit}
         />
       </Reveal>
-      <Reveal open={!!arta} gap={FORM_GAP}>
-        {arta && (
+      <Reveal open={hasOthers} gap={FORM_GAP}>
+        {hasOthers && (
           <View style={{ gap: 10 }}>
             {withPassword && (
               <Text tone="muted" style={{ textAlign: "center" }}>
                 {t("arta.or")}
               </Text>
             )}
-            <ArtaButton roomy arta={arta} label={t("arta.continue")} />
+            {providers.map(({ provider, login }) => (
+              <ProviderButton
+                key={provider}
+                roomy
+                provider={provider}
+                login={login}
+                label={t("arta.continue", { who: NAMES[provider] })}
+              />
+            ))}
           </View>
         )}
       </Reveal>
