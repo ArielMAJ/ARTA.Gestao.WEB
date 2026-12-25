@@ -59,5 +59,10 @@
   "NO_CREDITS": "The company has no credits for this now. Write it by hand, or ask for more.",
   "AI_BUSY": "The AI was used a lot today, by everyone. Try again tomorrow, or write it by hand.",
   "CREDITS_UNAVAILABLE": "The credits can't be seen now. Try again in a while.",
-  "CREDITS_BELOW_ZERO": "The company doesn't have that many credits."
+  "CREDITS_BELOW_ZERO": "The company doesn't have that many credits.",
+  "WRONG_PASSWORD": "This password is wrong.",
+  "ARTA_EXPIRED": "This login took too long or was already used. Begin again.",
+  "ARTA_OFF": "The login with ARTA is off now.",
+  "ARTA_CONNECTED": "This ARTA account is already connected to another account here.",
+  "ONLY_LOGIN": "Choose a password first, or you can't log in anymore."
 }

@@ -55,6 +55,11 @@ flowchart TD
     has -->|yes| page["The page"]
 ```
 
+Continuing with the ARTA account opens the same account of here. `/auth/methods` says if it is on. `lib/arta.web.ts` keeps
+`state` and the PKCE verifier in the tab, goes to ARTA, and `/login/arta` sends what comes back to the API. If there is
+already an account with that email, it asks for its password once, and then both are connected. It isn't offered in a frame
+of another site, where the page of ARTA doesn't open, or in the phone apps yet.
+
 On the web the token is in `localStorage`, and in the phone in its secure storage. The Content Security Policy only lets
 the scripts of the build run, and only lets them talk to the API.
 
