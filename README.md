@@ -28,7 +28,7 @@ On a phone, `localhost` is the phone itself: put the address of your computer in
 
 - **Languages:** English, Portuguese and Spanish, chosen by the device. The texts are in `src/i18n/locales`, and the tests
   find the ones that are missing. What a company writes in its forms isn't translated.
-- **Colors:** each company chooses one of eight. `tests/colors.test.ts` checks that everything can be read with each one,
+- **Colors:** each company chooses one of sixteen. `tests/colors.test.ts` checks that everything can be read with each one,
   in the light and in the dark.
 - **Prices:** `src/lib/price.ts` shows the total while someone writes. The one that counts is the one of the API.
 - **Nothing is lost:** what is being written stays in the browser until it is saved.
