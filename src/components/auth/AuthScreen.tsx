@@ -41,6 +41,8 @@ export function AuthScreen({
 
   const form = (
     <View style={{ width: "100%", maxWidth: 400, gap: FORM_GAP }}>
+      {/* On a phone it is over the picture */}
+      {wide && <Name />}
       <View style={{ gap: 4 }}>
         <Swap text={title}>
           {(shown) => (
@@ -246,30 +248,7 @@ function Showcase({
     >
       {wide && page}
       <View style={{ width: "100%", maxWidth: 460, gap: wide ? 10 : 4 }}>
-        <View
-          style={{
-            flexDirection: "row",
-            alignItems: "center",
-            gap: 10,
-            marginBottom: 8,
-          }}
-        >
-          <View
-            style={{
-              borderRadius: 11,
-              borderWidth: 1,
-              borderColor: "rgba(255, 255, 255, 0.22)",
-            }}
-          >
-            <AppMark size={42} />
-          </View>
-          <Text
-            kind="strong"
-            style={{ color: theme.onSide, fontSize: 16, lineHeight: 22 }}
-          >
-            {APP_NAME}
-          </Text>
-        </View>
+        {!wide && <Name color={theme.onSide} />}
         <Swap text={t(wide ? "auth.pitch" : "auth.pitchPhone")}>
           {(shown) => (
             <Text
@@ -306,6 +285,36 @@ function Showcase({
           )}
         </Swap>
       </View>
+    </View>
+  );
+}
+
+/** Whose page this is */
+function Name({ color }: { color?: string }) {
+  return (
+    <View
+      style={{
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 10,
+        marginBottom: 8,
+      }}
+    >
+      <View
+        style={{
+          borderRadius: 11,
+          borderWidth: 1,
+          borderColor: "rgba(255, 255, 255, 0.22)",
+        }}
+      >
+        <AppMark size={42} />
+      </View>
+      <Text
+        kind="strong"
+        style={[{ fontSize: 16, lineHeight: 22 }, !!color && { color }]}
+      >
+        {APP_NAME}
+      </Text>
     </View>
   );
 }
