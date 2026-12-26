@@ -10,12 +10,19 @@ import {
   useState,
 } from "react";
 import { accountOf } from "./account-of";
-import { ApiError, type Request, call, send } from "./api";
+import { ApiError, type Request, call, sayError, send } from "./api";
+import { toast } from "./toasts";
 import { tokenStorage } from "./token-storage";
 
 type Ending = "expired" | "elsewhere";
 const isEnding = (why: string | null): why is Ending =>
   why === "expired" || why === "elsewhere";
+
+interface Login {
+  access_token: string;
+  /** Only of a new account */
+  is_email_sent: boolean | null;
+}
 
 interface Session {
   /** undefined while the saved session is being read */
@@ -26,10 +33,13 @@ interface Session {
   ended: Ending | null;
   /** Who was here before nobody was. Null when nobody was */
   left: string | null;
+  /** If the link to confirm the email went out. Null when it isn't known */
+  emailSent: boolean | null;
+  setEmailSent: (sent: boolean) => void;
   login: (email: string, password: string) => Promise<void>;
   register: (name: string, email: string, password: string) => Promise<void>;
-  /** With a login that came from somewhere else */
-  enter: (token: string) => Promise<void>;
+  /** With a login that came from somewhere else, and may be of a new account */
+  enter: (token: string, emailSent?: boolean | null) => Promise<void>;
   logout: () => Promise<void>;
   /** Calls the API as the logged in user */
   request: <T>(path: string, request?: Request) => Promise<T>;
@@ -43,6 +53,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const [token, setToken] = useState<string | null | undefined>(undefined);
   const [ended, setEnded] = useState<Ending | null>(null);
   const [left, setLeft] = useState<string | null>(null);
+  const [emailSent, setEmailSent] = useState<boolean | null>(null);
   const queryClient = useQueryClient();
   /** The one in use now, for requests that started before it changed */
   const current = useRef<string | null>(null);
@@ -50,7 +61,10 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const change = useCallback(
     (next: string | null) => {
       const before = accountOf(current.current);
-      if (accountOf(next) !== before) queryClient.clear();
+      if (accountOf(next) !== before) {
+        queryClient.clear();
+        setEmailSent(null);
+      }
       setLeft(before);
       current.current = next;
       setToken(next);
@@ -80,19 +94,20 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   }, [change]);
 
   const enter = useCallback(
-    async (next: string) => {
+    async (next: string, sent: boolean | null = null) => {
       await tokenStorage.save(next);
       setEnded(null);
       change(next);
+      if (sent === null) return;
+      setEmailSent(sent);
+      if (!sent) toast.show(sayError("EMAIL_NOT_SENT"));
     },
     [change]
   );
   const ask = useCallback(
     async (path: string, body: Record<string, string>) => {
-      const { access_token } = await call<{ access_token: string }>(path, {
-        body,
-      });
-      await enter(access_token);
+      const answer = await call<Login>(path, { body });
+      await enter(answer.access_token, answer.is_email_sent);
     },
     [enter]
   );
@@ -149,6 +164,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       account: accountOf(token),
       ended,
       left,
+      emailSent,
+      setEmailSent,
       login,
       register,
       enter,
@@ -156,7 +173,18 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       request,
       download,
     }),
-    [token, ended, left, login, register, enter, logout, request, download]
+    [
+      token,
+      ended,
+      left,
+      emailSent,
+      login,
+      register,
+      enter,
+      logout,
+      request,
+      download,
+    ]
   );
   return (
     <SessionContext.Provider value={session}>

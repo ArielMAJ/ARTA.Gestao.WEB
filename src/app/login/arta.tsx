@@ -20,6 +20,7 @@ interface Answer {
   access_token: string | null;
   ticket: string | null;
   email: string | null;
+  is_email_sent: boolean | null;
 }
 
 /** Where ARTA, Google and Apple come back to. */
@@ -36,9 +37,9 @@ export default function BackFromArta() {
   // Logging in forgets what was asked before, and the code would be sent again
   const [isIn, setIsIn] = useState(false);
   const finish = useCallback(
-    async (login: string) => {
+    async (login: string, emailSent?: boolean | null) => {
       setIsIn(true);
-      await enter(login);
+      await enter(login, emailSent);
       // The login page knows where the person was
       router.replace(connecting === null ? "/login" : "/account");
     },
@@ -62,7 +63,9 @@ export default function BackFromArta() {
         { body: given },
         connecting === null ? null : token
       );
-      if (answer.access_token) await finish(answer.access_token);
+      if (answer.access_token) {
+        await finish(answer.access_token, answer.is_email_sent);
+      }
       return answer;
     },
   });
