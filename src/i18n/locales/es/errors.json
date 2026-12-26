@@ -18,6 +18,7 @@
   "FLAGS_UNAVAILABLE": "Servicio de funciones no disponible. Intente de nuevo.",
   "SSO_UNAVAILABLE": "Inicio de sesión temporalmente no disponible. Intente de nuevo en unos instantes.",
   "EMAILS_UNAVAILABLE": "El envío de correos no está disponible.",
+  "EMAIL_NOT_SENT": "No se pudo enviar el correo. Intente de nuevo en unos instantes.",
   "EMAIL_NOT_CONFIRMED": "Confirme su correo para continuar.",
   "WRONG_LOGIN": "Correo o contraseña incorrectos.",
   "EMAIL_IN_USE": "Ya existe una cuenta con este correo. Inicie sesión con ella, aunque se haya creado en otro sistema de ARTA.",

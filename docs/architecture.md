@@ -79,8 +79,8 @@ flowchart TD
     has -->|yes| page["The page"]
 ```
 
-Continuing with Google, Apple or ARTA opens the same account of here. `/auth/methods` says which ones are on. All of them go through
-ARTA and come back to the same page, so this app never talks to Google or Apple. `lib/arta.web.ts` keeps
+Continuing with Google, Apple, GitHub or ARTA opens the same account of here. `/auth/methods` says which ones are on. All of them go through
+ARTA and come back to the same page, so this app never talks to Google, Apple or GitHub. `lib/arta.web.ts` keeps
 `state` and the PKCE verifier in the tab, goes to ARTA, and `/login/arta` sends what comes back to the API. If there is
 already an account with that email, it asks for its password once, and then both are connected. It isn't offered in a frame
 of another site, where the page of ARTA doesn't open, or in the phone apps yet.
