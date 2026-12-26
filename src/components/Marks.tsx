@@ -3,7 +3,7 @@ import { Animated, Platform, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { RADIUS, font, useTheme } from "@/lib/theme";
 import type { Status } from "@/lib/types";
-import { go, useSmooth } from "./motion";
+import { go, repeat, useSmooth } from "./motion";
 import { Icon, type IconName, Text } from "./ui";
 
 /**
@@ -185,13 +185,7 @@ export function Skeleton({
 }) {
   const theme = useTheme();
   const [light] = useState(() => new Animated.Value(0));
-  useEffect(() => {
-    const pass = Animated.loop(
-      Animated.sequence([go(light, 1, 700), go(light, 0, 700)])
-    );
-    pass.start();
-    return () => pass.stop();
-  }, [light]);
+  useEffect(() => repeat(go(light, 1, 700), go(light, 0, 700)), [light]);
   return (
     <Animated.View
       aria-hidden

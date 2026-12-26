@@ -9,6 +9,7 @@ import { useSession } from "@/lib/session";
 import type { Company } from "@/lib/types";
 import { Failed } from "./Toasts";
 import { Button, Field, Row, Sheet, Text } from "./ui";
+import { Leaving } from "./motion";
 
 /** The ones that this person deleted, which can come back until they are erased. */
 export function DeletedCompanies() {
@@ -51,9 +52,11 @@ export function DeletedCompanies() {
         </Row>
       ))}
       <Failed error={restore.error} />
-      {erasing && (
-        <EraseSheet company={erasing} onClose={() => setErasing(null)} />
-      )}
+      <Leaving>
+        {erasing && (
+          <EraseSheet company={erasing} onClose={() => setErasing(null)} />
+        )}
+      </Leaving>
     </View>
   );
 }
