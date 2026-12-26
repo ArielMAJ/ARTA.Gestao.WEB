@@ -504,7 +504,7 @@
     "toBill": "To bill",
     "toReceive": "Receivable",
     "toPay": "Payable",
-    "history": "Last six months",
+    "quiet": "No activity in this period.",
     "byPartner": "Revenue by payer",
     "byCategory": "Expenses by category",
     "count_one": "{{count}} item",
@@ -529,7 +529,11 @@
   },
   "month": {
     "before": "Previous month",
-    "after": "Next month"
+    "after": "Next month",
+    "older": "Previous six months",
+    "newer": "Next six months",
+    "period": "{{start}} – {{end}}",
+    "dated": "{{month}} {{year}}"
   },
   "notHere": {
     "title": "Not found",

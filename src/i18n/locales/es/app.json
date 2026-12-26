@@ -504,7 +504,7 @@
     "toBill": "Por facturar",
     "toReceive": "Por cobrar",
     "toPay": "Por pagar",
-    "history": "Últimos seis meses",
+    "quiet": "Sin movimiento en este período.",
     "byPartner": "Ingresos por pagador",
     "byCategory": "Gastos por categoría",
     "count_one": "{{count}} ítem",
@@ -529,7 +529,11 @@
   },
   "month": {
     "before": "Mes anterior",
-    "after": "Mes siguiente"
+    "after": "Mes siguiente",
+    "older": "Seis meses anteriores",
+    "newer": "Seis meses siguientes",
+    "period": "{{start}} – {{end}}",
+    "dated": "{{month}} de {{year}}"
   },
   "notHere": {
     "title": "No encontrado",

@@ -504,7 +504,7 @@
     "toBill": "A lançar",
     "toReceive": "A receber",
     "toPay": "A pagar",
-    "history": "Últimos seis meses",
+    "quiet": "Sem movimento neste período.",
     "byPartner": "Receitas por pagador",
     "byCategory": "Despesas por categoria",
     "count_one": "{{count}} item",
@@ -529,7 +529,11 @@
   },
   "month": {
     "before": "Mês anterior",
-    "after": "Próximo mês"
+    "after": "Próximo mês",
+    "older": "Seis meses anteriores",
+    "newer": "Seis meses seguintes",
+    "period": "{{start}} – {{end}}",
+    "dated": "{{month}} de {{year}}"
   },
   "notHere": {
     "title": "Não encontrado",
