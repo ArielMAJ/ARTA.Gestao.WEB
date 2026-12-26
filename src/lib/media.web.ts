@@ -9,7 +9,12 @@ export interface Media {
 /** Enough to read small handwriting, and small enough to go in seconds by a phone */
 const LONGEST = 1800;
 
-export async function fromPhoto(uri: string): Promise<Media> {
+export async function fromPhoto(
+  uri: string,
+  _width?: number,
+  _height?: number,
+  biggest = Infinity
+): Promise<Media> {
   const image = new Image();
   image.src = uri;
   // It also turns it to the right side, as the photo says
@@ -26,9 +31,14 @@ export async function fromPhoto(uri: string): Promise<Media> {
   context.fillStyle = "#FFFFFF";
   context.fillRect(0, 0, canvas.width, canvas.height);
   context.drawImage(image, 0, 0, canvas.width, canvas.height);
-  const blob = await new Promise<Blob | null>((done) =>
-    canvas.toBlob(done, "image/jpeg", 0.82)
-  );
+  let blob: Blob | null = null;
+  // Most of them are small enough at once
+  for (const quality of [0.82, 0.65, 0.45]) {
+    blob = await new Promise<Blob | null>((done) =>
+      canvas.toBlob(done, "image/jpeg", quality)
+    );
+    if (blob && blob.size <= biggest) break;
+  }
   if (!blob) throw new Error("This photo can't be read");
   return { uri: URL.createObjectURL(blob), kind: "image", part: blob };
 }

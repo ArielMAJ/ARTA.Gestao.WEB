@@ -8,14 +8,11 @@ import * as ImagePicker from "expo-image-picker";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Animated, Image, Platform, Pressable, View } from "react-native";
+import { useLimits } from "@/lib/me";
 import { type Media, fromPhoto, fromRecording } from "@/lib/media";
 import { RADIUS, useIsWide, useTheme } from "@/lib/theme";
 import { useSmooth } from "./motion";
 import { Button, Icon, Row, Text } from "./ui";
-
-/** More than this is too large to send, and enough to say many services */
-const MAX_SECONDS = 120;
-export const MAX_FILES = 4;
 
 /** Photos of the camera or of the phone, and what someone says. */
 export function useMediaInput({
@@ -30,6 +27,7 @@ export function useMediaInput({
 }) {
   const { t } = useTranslation();
   const recorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
+  const { longest_audio: longest, photo_mb } = useLimits();
   const [seconds, setSeconds] = useState<number | null>(null);
   const isRecording = seconds !== null;
 
@@ -53,7 +51,7 @@ export function useMediaInput({
       onAdd(
         await Promise.all(
           chosen.assets.map(({ uri, width, height }) =>
-            fromPhoto(uri, width, height)
+            fromPhoto(uri, width, height, photo_mb * 1024 * 1024)
           )
         )
       );
@@ -102,10 +100,12 @@ export function useMediaInput({
     return () => clearInterval(timer);
   }, [isRecording]);
   useEffect(() => {
-    if (seconds !== null && seconds >= MAX_SECONDS) void stopNow.current();
-  }, [seconds]);
+    if (seconds !== null && seconds >= longest) void stopNow.current();
+  }, [seconds, longest]);
 
-  const time = `${Math.floor((seconds ?? 0) / 60)}:${String((seconds ?? 0) % 60).padStart(2, "0")}`;
+  const clock = (all: number) =>
+    `${Math.floor(all / 60)}:${String(all % 60).padStart(2, "0")}`;
+  const time = `${clock(seconds ?? 0)} / ${clock(longest)}`;
   return { pick, record, stop, cancel, isRecording, time };
 }
 
@@ -125,12 +125,13 @@ export function MediaButtons({
   const { t } = useTranslation();
   const theme = useTheme();
   const wide = useIsWide();
+  const { files: most } = useLimits();
   const latest = useRef(media);
   latest.current = media;
-  const isFull = media.length >= MAX_FILES;
+  const isFull = media.length >= most;
   const { pick, record, stop, isRecording, time } = useMediaInput({
-    room: MAX_FILES - media.length,
-    onAdd: (more) => onChange([...latest.current, ...more].slice(0, MAX_FILES)),
+    room: most - media.length,
+    onAdd: (more) => onChange([...latest.current, ...more].slice(0, most)),
     onProblem,
   });
   return (

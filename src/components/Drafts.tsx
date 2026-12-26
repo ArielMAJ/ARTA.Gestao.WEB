@@ -13,6 +13,8 @@ import { useRights } from "@/lib/company";
 import { fullDay, today } from "@/lib/dates";
 import { money, number } from "@/lib/money";
 import { priceOf } from "@/lib/price";
+import { type Job, changeOf } from "@/lib/jobs";
+import { useReadings } from "@/lib/readings";
 import { useTheme } from "@/lib/theme";
 import type { Draft, ExpenseIn, Form, ServiceIn } from "@/lib/types";
 import { ExpenseForm } from "./ExpenseForm";
@@ -21,6 +23,8 @@ import { Reveal } from "./motion";
 import { ServiceEditor } from "./ServiceEditor";
 import { SetupCard, isSetup } from "./SetupCard";
 import { What } from "./What";
+import { AdjustDraft, type AskForChange } from "./AdjustWithAi";
+import { Pulse } from "./MediaButtons";
 import { Button, Icon, type IconName, Notice, Panel, Row, Text } from "./ui";
 import { Failed } from "./Toasts";
 
@@ -47,6 +51,17 @@ export const toService = ({ draft }: Reading, form: Form): ServiceIn => ({
   notes: draft.fields.notes ?? "",
 });
 
+/** With what the AI changed since then, or what it was asked to change */
+function newest(reading: Reading, change?: Job): Reading {
+  if (!change?.replaces) return reading;
+  const drafts = change.found?.drafts ?? [];
+  // It can also have only answered
+  const position = drafts.findIndex(({ kind }) => kind !== "reply");
+  return position < 0
+    ? { ...reading, draft: change.replaces.draft }
+    : { captureId: change.id, position, draft: drafts[position] };
+}
+
 const toExpense = ({ draft }: Reading): ExpenseIn => ({
   category: draft.fields.category ?? "",
   date: draft.fields.date ?? today(),
@@ -65,7 +80,7 @@ const isSure = ({ draft }: Reading) =>
  * someone presses save.
  */
 export function Drafts({
-  readings,
+  readings: given,
   onDone,
   onAllDone,
 }: {
@@ -79,25 +94,41 @@ export function Drafts({
   const [done, setDone] = useState(() => ({ ...settled }));
   const [open, setOpen] = useState<string | null>(null);
   const [failed, setFailed] = useState<Record<string, string>>({});
+  const { jobs, start, forget } = useReadings();
   const [isSavingAll, setIsSavingAll] = useState(false);
   const saveService = useSaveService();
   const saveExpense = useSaveExpense();
   if (!forms) return null;
 
-  const left = readings.filter((one) => !done[keyOf(one)]);
-  const sure = left.filter(isSure);
+  const readings = given.map((original) => {
+    const key = keyOf(original);
+    const change = changeOf(jobs, key);
+    return { ...newest(original, change), key, original, change };
+  });
+  type Item = (typeof readings)[number];
+  const left = readings.filter(({ key }) => !done[key]);
+  const sure = left.filter(
+    (one) => isSure(one) && one.change?.state !== "reading"
+  );
   const replies = left.filter(({ draft }) => draft.kind === "reply").length;
   const isAnswer = left.every(({ draft }) =>
     ["reply", "found"].includes(draft.kind)
   );
-  const saved = readings.filter((one) => done[keyOf(one)] === "saved").length;
-  const finish = (reading: Reading, how: "saved" | "left") => {
-    settled[keyOf(reading)] = how;
-    setDone((now) => ({ ...now, [keyOf(reading)]: how }));
+  const saved = readings.filter(({ key }) => done[key] === "saved").length;
+  const finish = (item: Item, how: "saved" | "left") => {
+    settled[item.key] = how;
+    setDone((now) => ({ ...now, [item.key]: how }));
     setOpen(null);
-    onDone?.(reading, how);
-    if (left.length === 1) onAllDone?.(reading.draft.kind, how);
+    if (item.change) forget(item.change.id);
+    onDone?.(item.original, how);
+    if (left.length === 1) onAllDone?.(item.draft.kind, how);
   };
+  const ask =
+    ({ key }: Item): AskForChange =>
+    (draft, media, note) => {
+      setOpen(null);
+      start(media, note, { replaces: { key, draft } });
+    };
   const formOf = ({ draft }: Reading) =>
     forms.find(({ id }) => id === draft.fields.form_id) ??
     forms.find(({ archived }) => !archived)!;
@@ -126,7 +157,7 @@ export function Drafts({
       } catch (error) {
         setFailed((now) => ({
           ...now,
-          [keyOf(reading)]: (error as Error).message,
+          [reading.key]: (error as Error).message,
         }));
       }
     }
@@ -155,30 +186,84 @@ export function Drafts({
         )}
       </Row>
       {readings.map((reading) => {
-        const key = keyOf(reading);
+        const { key, change } = reading;
+        const isChanging = change?.state === "reading";
+        // Another one, and not the same with something written
+        const version = `${change?.id}.${change?.state}`;
         return (
           <Reveal key={key} open={!done[key]} gap={12}>
-            {isSetup(reading.draft) ? (
-              <SetupCard
-                draft={reading.draft}
-                onDone={(how) => finish(reading, how)}
-              />
-            ) : (
-              <DraftCard
-                reading={reading}
-                form={formOf(reading)}
-                forms={forms}
-                isOpen={open === key}
-                problem={failed[key]}
-                onToggle={() => setOpen(open === key ? null : key)}
-                onDone={(how) => finish(reading, how)}
-              />
+            {change && (
+              <View style={{ marginBottom: 10 }}>
+                <ChangeState job={change} />
+              </View>
             )}
+            <View
+              pointerEvents={isChanging ? "none" : "auto"}
+              style={{ opacity: isChanging ? 0.5 : 1 }}
+            >
+              {isSetup(reading.draft) ? (
+                <SetupCard
+                  key={version}
+                  draft={reading.draft}
+                  onAsk={ask(reading)}
+                  onDone={(how) => finish(reading, how)}
+                />
+              ) : (
+                <DraftCard
+                  key={version}
+                  onAsk={ask(reading)}
+                  reading={reading}
+                  form={formOf(reading)}
+                  forms={forms}
+                  isOpen={open === key}
+                  problem={failed[key]}
+                  onToggle={() => setOpen(open === key ? null : key)}
+                  onDone={(how) => finish(reading, how)}
+                />
+              )}
+            </View>
           </Reveal>
         );
       })}
     </View>
   );
+}
+
+/** What happened with the change that was asked */
+function ChangeState({ job }: { job: Job }) {
+  const { t } = useTranslation();
+  const theme = useTheme();
+  const { retry, canRetry } = useReadings();
+  if (job.state === "reading") {
+    return (
+      <Row gap={10}>
+        <Pulse color={theme.accent} />
+        <Text kind="strong" accessibilityLiveRegion="polite">
+          {t("adjust.working")}
+        </Text>
+      </Row>
+    );
+  }
+  if (job.state === "failed") {
+    return (
+      <View style={{ gap: 8 }}>
+        <Notice tone="late">{job.problem ?? ""}</Notice>
+        {canRetry(job.id) && (
+          <Row style={{ justifyContent: "flex-end" }}>
+            <Button
+              icon="refresh-cw"
+              label={t("common.tryAgain")}
+              onPress={() => retry(job.id)}
+            />
+          </Row>
+        )}
+      </View>
+    );
+  }
+  const answer = job.found?.drafts.find(({ kind }) => kind === "reply");
+  return answer ? (
+    <Notice tone="late">{answer.fields.text ?? ""}</Notice>
+  ) : null;
 }
 
 function DraftCard({
@@ -188,6 +273,7 @@ function DraftCard({
   isOpen,
   problem,
   onToggle,
+  onAsk,
   onDone,
 }: {
   reading: Reading;
@@ -196,6 +282,7 @@ function DraftCard({
   isOpen: boolean;
   problem?: string;
   onToggle: () => void;
+  onAsk: AskForChange;
   onDone: (how: "saved" | "left") => void;
 }) {
   const { t } = useTranslation();
@@ -235,6 +322,12 @@ function DraftCard({
     partners.find(({ id }) => id === service.partner_id)?.name ??
     draft.partner_name;
   const category = categories.find(({ key }) => key === draft.fields.category);
+  const adjust = (current: () => Draft["fields"]) => (
+    <AdjustDraft
+      onAsk={onAsk}
+      current={() => ({ ...draft, fields: { ...draft.fields, ...current() } })}
+    />
+  );
   const looks = draft.problems.length > 0 || draft.unsure.length > 0;
 
   return (
@@ -383,6 +476,7 @@ function DraftCard({
             expense={toExpense(reading)}
             isSaving={saveExpense.isPending}
             error={saveExpense.error}
+            aside={adjust}
             onSave={(expense) =>
               saveExpense.mutate(
                 { id, expense: { ...expense, capture } },
@@ -399,6 +493,7 @@ function DraftCard({
             capture={capture}
             isSaving={saveService.isPending}
             error={saveService.error}
+            aside={(_, current) => adjust(current)}
             onSave={(body) =>
               saveService.mutate(body, { onSuccess: () => onDone("saved") })
             }

@@ -32,11 +32,10 @@ export function Sparkle({ size = 18 }: { size?: number }) {
   );
 }
 
-/** `floats` is for over the page, and `wide` for the whole width of a sheet. */
+/** `wide` is for the whole width of a sheet. */
 export function AiButton({
   label,
   short,
-  floats,
   wide,
   disabled,
   onPress,
@@ -44,14 +43,13 @@ export function AiButton({
   label: string;
   /** What is written, when the whole label doesn't fit */
   short?: string;
-  floats?: boolean;
   wide?: boolean;
   disabled?: boolean;
   onPress: () => void;
 }) {
   // Beside a big total in a small phone, the star says enough
   const isTiny = useWindowDimensions().width < 360 && !!short;
-  const height = floats ? 50 : wide || short ? 48 : 40;
+  const height = wide || short ? 48 : 40;
   return (
     <Pressable
       accessibilityRole="button"
@@ -61,17 +59,15 @@ export function AiButton({
       style={({ pressed }) => [
         {
           height,
-          paddingHorizontal: floats ? 18 : 14,
+          paddingHorizontal: 14,
           flexDirection: "row",
           alignItems: "center",
           justifyContent: "center",
           gap: 8,
-          borderRadius:
-            floats || (!wide && !short) ? height / 2 : RADIUS.control,
+          borderRadius: !wide && !short ? height / 2 : RADIUS.control,
           backgroundColor: FROM,
           opacity: disabled ? 0.45 : pressed ? 0.85 : 1,
         },
-        floats && { boxShadow: "0 3px 14px rgba(75, 60, 200, 0.4)" },
         gradient,
       ]}
     >
@@ -80,7 +76,7 @@ export function AiButton({
         <Text
           kind="strong"
           numberOfLines={1}
-          style={{ color: "#FFFFFF", fontSize: floats || wide ? 16 : 15 }}
+          style={{ color: "#FFFFFF", fontSize: wide ? 16 : 15 }}
         >
           {short ?? label}
         </Text>

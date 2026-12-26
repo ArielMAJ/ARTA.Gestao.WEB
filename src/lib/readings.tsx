@@ -22,10 +22,16 @@ import { settings } from "./settings-storage";
 import { toast } from "./toasts";
 import type { Capture } from "./types";
 
+/** The address of a service or expense, or something that waits for a yes */
+export interface Target {
+  about?: string;
+  replaces?: Job["replaces"];
+}
+
 interface Readings {
   jobs: Job[];
-  /** `about` is the address of a service or expense, to change only that one */
-  start: (media: Media[], note: string, about?: string) => string[];
+  /** `of` is what changes, when it isn't something new */
+  start: (media: Media[], note: string, of?: Target) => string[];
   /** Who is looking at this one doesn't need to be told that it is ready */
   watch: (id: string | null) => void;
   retry: (id: string) => void;
@@ -42,7 +48,7 @@ interface Readings {
 interface Sent {
   media?: Media;
   note: string;
-  about?: string;
+  of?: Target;
 }
 
 const Context = createContext<Readings | null>(null);
@@ -111,7 +117,10 @@ export function ReadingsProvider({ children }: { children: ReactNode }) {
     (id: string, found: Capture) => {
       update(id, { state: "ready", found });
       sent.current.delete(id);
-      say(id, t("capture.found", { count: found.drafts.length }), "info");
+      // A change shows where it was asked
+      if (!all.current.find((job) => job.id === id)?.replaces) {
+        say(id, t("capture.found", { count: found.drafts.length }), "info");
+      }
       void queries.invalidateQueries({ queryKey: ["company", company] });
     },
     [update, say, t, queries, company]
@@ -153,12 +162,19 @@ export function ReadingsProvider({ children }: { children: ReactNode }) {
   );
 
   const read = useCallback(
-    async (id: string, { media, note, about }: Sent) => {
+    async (id: string, { media, note, of }: Sent) => {
       const body = new FormData();
       body.append("capture_id", id);
       body.append("today", today());
       body.append("note", note);
-      if (about) body.append("about", about);
+      if (of?.about) body.append("about", of.about);
+      if (of?.replaces) {
+        const { kind, fields, changes } = of.replaces.draft;
+        body.append(
+          "draft",
+          JSON.stringify({ kind, fields, changes: changes ?? [] })
+        );
+      }
       if (media) body.append("files", media.part as Blob, "file");
       const began = Date.now();
       try {
@@ -228,8 +244,12 @@ export function ReadingsProvider({ children }: { children: ReactNode }) {
           state: "reading",
           began: Date.now(),
           done: [],
+          replaces: what.of?.replaces,
         },
-        ...jobs,
+        // Only the last change of each one
+        ...jobs.filter(
+          ({ replaces }) => !replaces || replaces.key !== what.of?.replaces?.key
+        ),
       ]);
       void read(id, what);
       return id;
@@ -241,10 +261,10 @@ export function ReadingsProvider({ children }: { children: ReactNode }) {
     return {
       jobs,
       // Each photo goes alone, so that one that fails doesn't lose the others
-      start: (media, note, about) =>
+      start: (media, note, of) =>
         media.length
-          ? media.map((one) => begin({ media: one, note, about }))
-          : [begin({ note, about })],
+          ? media.map((one) => begin({ media: one, note, of }))
+          : [begin({ note, of })],
       watch: (id) => {
         watched.current = id;
       },
@@ -267,9 +287,11 @@ export function ReadingsProvider({ children }: { children: ReactNode }) {
       },
       finish: (id, position) =>
         change((jobs) =>
-          jobs.map((job) =>
-            job.id === id ? { ...job, done: [...job.done, position] } : job
-          )
+          jobs
+            .filter(({ replaces }) => replaces?.key !== `${id}.${position}`)
+            .map((job) =>
+              job.id === id ? { ...job, done: [...job.done, position] } : job
+            )
         ),
       forget,
       tidy: () =>

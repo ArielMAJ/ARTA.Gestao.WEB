@@ -34,7 +34,6 @@ export default function ServicePage() {
   const { t } = useTranslation();
   const { id, edit } = useLocalSearchParams<{ id: string; edit?: string }>();
   const company = useCompany();
-  const wide = useIsWide();
   const service = useService(id);
   const forms = useForms();
   // In the address, so that someone who goes to add a payer comes back to the same place
@@ -46,7 +45,7 @@ export default function ServicePage() {
   const data = service.data;
   const adjusted = (kind: Draft["kind"]) => {
     if (kind === "remove") router.replace("/services");
-    else if (isEditing) setIsEditing(false);
+    else setIsEditing(false);
   };
   return (
     <Screen
@@ -93,16 +92,6 @@ export default function ServicePage() {
               onPress: () => setIsEditing(true),
             }
           : undefined
-      }
-      aside={
-        data?.can_edit &&
-        !isEditing && (
-          <AdjustWithAi
-            floats={!wide}
-            about={`services/${id}`}
-            onSaved={adjusted}
-          />
-        )
       }
     >
       <Fetched query={service} placeholder={<SkeletonList height={150} />}>
