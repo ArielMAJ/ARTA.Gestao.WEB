@@ -307,6 +307,8 @@ export interface Draft {
 export interface Capture {
   capture_id: string;
   drafts: Draft[];
+  /** What was said in an audio */
+  heard?: string;
 }
 
 export interface AssistantAnswer {

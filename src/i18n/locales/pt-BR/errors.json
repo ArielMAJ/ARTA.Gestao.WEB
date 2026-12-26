@@ -68,5 +68,6 @@
   "NO_LABEL": "Informe o pagador, o cliente ou uma descrição do serviço.",
   "NO_PRICE": "Informe o valor.",
   "NO_EMAIL_THERE": "A conta selecionada não compartilha o e-mail. Utilize outra forma de acesso.",
-  "BAD_EMAIL": "E-mail inválido."
+  "BAD_EMAIL": "E-mail inválido.",
+  "READING_LOST": "O processamento não foi concluído. Envie novamente."
 }

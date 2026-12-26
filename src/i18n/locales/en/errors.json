@@ -68,5 +68,6 @@
   "NO_LABEL": "Enter the payer, the customer or a description of the service.",
   "NO_PRICE": "Enter the price.",
   "NO_EMAIL_THERE": "The selected account does not share an email. Use another login method.",
-  "BAD_EMAIL": "Invalid email."
+  "BAD_EMAIL": "Invalid email.",
+  "READING_LOST": "Processing was not completed. Please send it again."
 }

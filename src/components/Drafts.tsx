@@ -11,9 +11,9 @@ import {
 } from "@/lib/data";
 import { useRights } from "@/lib/company";
 import { fullDay, today } from "@/lib/dates";
-import { money } from "@/lib/money";
+import { money, number } from "@/lib/money";
 import { priceOf } from "@/lib/price";
-import { RADIUS, useTheme } from "@/lib/theme";
+import { useTheme } from "@/lib/theme";
 import type { Draft, ExpenseIn, Form, ServiceIn } from "@/lib/types";
 import { ExpenseForm } from "./ExpenseForm";
 import { Plate, StatusMark, aligned } from "./Marks";
@@ -61,9 +61,12 @@ const isSure = ({ draft }: Reading) =>
  */
 export function Drafts({
   readings,
+  onDone,
   onAllDone,
 }: {
   readings: Reading[];
+  /** Of each one that was saved or left out */
+  onDone?: (reading: Reading) => void;
   onAllDone?: (kind: Draft["kind"]) => void;
 }) {
   const { t } = useTranslation();
@@ -82,6 +85,7 @@ export function Drafts({
   const finish = (reading: Reading, how: "saved" | "left") => {
     setDone((now) => ({ ...now, [keyOf(reading)]: how }));
     setOpen(null);
+    onDone?.(reading);
     if (left.length === 1) onAllDone?.(reading.draft.kind);
   };
   const formOf = ({ draft }: Reading) =>
@@ -198,6 +202,17 @@ function DraftCard({
   const values = form.fields.filter(({ key }) => service.values[key]);
   const plate = values.find(({ type }) => type === "plate");
   const places = values.filter(({ type }) => type === "place");
+  const others = values
+    .filter((field) => field !== plate && field.type !== "place")
+    .map(({ key, label, type, unit }) => {
+      const value = service.values[key];
+      if (value === true) return label;
+      if (type === "money") return `${label}: ${money(String(value))}`;
+      if (type === "number") {
+        return `${label}: ${number(String(value))} ${unit}`.trim();
+      }
+      return `${label}: ${value}`;
+    });
   const partner =
     partners.find(({ id }) => id === service.partner_id)?.name ??
     draft.partner_name;
@@ -240,6 +255,11 @@ function DraftCard({
               {plate && <Plate>{String(service.values[plate.key])}</Plate>}
               <StatusMark status={service.status} />
             </Row>
+          )}
+          {!isExpense && others.length > 0 && (
+            <Text kind="small" tone="muted">
+              {others.join(" · ")}
+            </Text>
           )}
         </View>
         <Text kind="figure" style={[{ fontSize: 20 }, aligned]}>
@@ -359,26 +379,5 @@ function DraftCard({
           />
         ))}
     </Panel>
-  );
-}
-
-/** While the model reads, which takes some seconds. */
-export function ReadingNotice() {
-  const { t } = useTranslation();
-  const theme = useTheme();
-  return (
-    <View
-      accessibilityLiveRegion="polite"
-      style={{
-        flexDirection: "row",
-        gap: 10,
-        padding: 14,
-        borderRadius: RADIUS.panel,
-        backgroundColor: theme.accentSoft,
-      }}
-    >
-      <Icon name="book-open" size={18} color={theme.accent} />
-      <Text style={{ flex: 1 }}>{t("capture.reading")}</Text>
-    </View>
   );
 }

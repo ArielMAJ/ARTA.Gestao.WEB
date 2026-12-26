@@ -5,6 +5,7 @@ import { Pressable, View } from "react-native";
 import { Marker, Skeleton, aligned } from "@/components/Marks";
 import { MonthPicker } from "@/components/MonthPicker";
 import { CompanyButton } from "@/components/Navigation";
+import { ReadingsSummary } from "@/components/ReadingCards";
 import { useSmooth } from "@/components/motion";
 import {
   Fetched,
@@ -37,6 +38,7 @@ export default function Home() {
       actions={<MonthPicker month={month} onChange={setMonth} />}
       top={!wide && <CompanyButton />}
     >
+      <ReadingsSummary />
       <Fetched
         query={overview}
         placeholder={

@@ -15,6 +15,7 @@ import { Button, Notice } from "@/components/ui";
 import { useCompanies } from "@/lib/company";
 import { useKeyboardArea } from "@/lib/in-sight";
 import { useMe } from "@/lib/me";
+import { ReadingsProvider } from "@/lib/readings";
 import { returnTo } from "@/lib/return-to";
 import { useSession } from "@/lib/session";
 import { useIsWide, useTheme } from "@/lib/theme";
@@ -63,21 +64,23 @@ function Pages() {
   // The page ends where the keyboard begins, so that all of it can be reached
   const area = useKeyboardArea();
   return (
-    <AddProvider>
-      <View
-        style={[
-          { flexDirection: wide ? "row" : "column-reverse" },
-          area
-            ? { position: "absolute", left: 0, right: 0, ...area }
-            : { flex: 1 },
-        ]}
-      >
-        {(wide || !area) && <Navigation />}
-        <View style={{ flex: 1 }}>
-          <Slot />
+    <ReadingsProvider>
+      <AddProvider>
+        <View
+          style={[
+            { flexDirection: wide ? "row" : "column-reverse" },
+            area
+              ? { position: "absolute", left: 0, right: 0, ...area }
+              : { flex: 1 },
+          ]}
+        >
+          {(wide || !area) && <Navigation />}
+          <View style={{ flex: 1 }}>
+            <Slot />
+          </View>
         </View>
-      </View>
-    </AddProvider>
+      </AddProvider>
+    </ReadingsProvider>
   );
 }
 
