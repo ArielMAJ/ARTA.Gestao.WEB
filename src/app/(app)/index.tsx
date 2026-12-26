@@ -3,7 +3,8 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, View } from "react-native";
 import { AiButton } from "@/components/AiButton";
-import { Marker, Skeleton, aligned } from "@/components/Marks";
+import { CHART, HomeSkeleton } from "@/components/HomeSkeleton";
+import { Marker, aligned } from "@/components/Marks";
 import { MonthPicker } from "@/components/MonthPicker";
 import { CompanyButton } from "@/components/Navigation";
 import { ReadingsSummary } from "@/components/ReadingCards";
@@ -53,16 +54,7 @@ export default function Home() {
       top={!wide && <CompanyButton />}
     >
       <ReadingsSummary />
-      <Fetched
-        query={overview}
-        placeholder={
-          <View style={{ gap: 14 }}>
-            <Skeleton height={138} />
-            <Skeleton height={76} />
-            <Skeleton height={230} />
-          </View>
-        }
-      >
+      <Fetched query={overview} placeholder={<HomeSkeleton />}>
         {(data) => (
           <>
             <Balance data={data} />
@@ -269,8 +261,6 @@ function Waiting({ data }: { data: Overview }) {
     </View>
   );
 }
-
-const CHART = 150;
 
 /** What came in and went out, side by side, in the last six months. */
 function Months({ data }: { data: Overview }) {
