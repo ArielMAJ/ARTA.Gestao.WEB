@@ -34,6 +34,9 @@ Saving something incomplete marks each field with what it needs and moves to the
 is what keeps a field above the keyboard. Services and expenses have a page of their own, whose link can be sent to
 anyone and only opens for who can see it.
 
+What the AI reads goes on in `lib/readings` while the person uses other pages, or closes the app. A toast and the first
+page say when it is ready, and it is there until it is reviewed.
+
 What is deleted goes at once and can be undone in the toast, or later in the history, which only the admins of the
 company see. The status of a service changes on the screen before the answer, and one change goes after the other, so it
 never comes back by itself.
