@@ -37,6 +37,8 @@ anyone and only opens for who can see it.
 Everything that the AI prepares is a card to confirm (`components/Drafts`), also changes in what exists, with what it was
 and what it will be. The ones with many fields are corrected in their own page (`lib/proposed`).
 
+Only what the AI does has the colors of `components/AiButton`.
+
 What the AI reads goes on in `lib/readings` while the person uses other pages, or closes the app. A toast and the first
 page say when it is ready, and it is there until it is reviewed.
 

@@ -27,13 +27,14 @@ import {
 import { dateAndTime, fullDay, longDay } from "@/lib/dates";
 import { money, number } from "@/lib/money";
 import { useIsWide } from "@/lib/theme";
-import type { Form, FormField, Service, Status } from "@/lib/types";
+import type { Draft, Form, FormField, Service, Status } from "@/lib/types";
 import { Failed } from "@/components/Toasts";
 
 export default function ServicePage() {
   const { t } = useTranslation();
   const { id, edit } = useLocalSearchParams<{ id: string; edit?: string }>();
   const company = useCompany();
+  const wide = useIsWide();
   const service = useService(id);
   const forms = useForms();
   // In the address, so that someone who goes to add a payer comes back to the same place
@@ -43,6 +44,10 @@ export default function ServicePage() {
   const save = useSaveService(id);
   const remove = useDelete("services");
   const data = service.data;
+  const adjusted = (kind: Draft["kind"]) => {
+    if (kind === "remove") router.replace("/services");
+    else if (isEditing) setIsEditing(false);
+  };
   return (
     <Screen
       title={t("services.one")}
@@ -89,6 +94,16 @@ export default function ServicePage() {
             }
           : undefined
       }
+      aside={
+        data?.can_edit &&
+        !isEditing && (
+          <AdjustWithAi
+            floats={!wide}
+            about={`services/${id}`}
+            onSaved={adjusted}
+          />
+        )
+      }
     >
       <Fetched query={service} placeholder={<SkeletonList height={150} />}>
         {(one) => (
@@ -101,6 +116,14 @@ export default function ServicePage() {
                   draftId={`service.${id}`}
                   isSaving={save.isPending}
                   error={save.error}
+                  aside={(hasUnsaved) => (
+                    <AdjustWithAi
+                      isShort
+                      hasUnsaved={hasUnsaved}
+                      about={`services/${id}`}
+                      onSaved={adjusted}
+                    />
+                  )}
                   onSave={(body, forget) =>
                     save.mutate(body, {
                       onSuccess: () => {
@@ -155,16 +178,6 @@ function Details({ service, form }: { service: Service; form?: Form }) {
             </Text>
             <StatusMark status={service.status} />
           </Row>
-          {service.can_edit && (
-            <Row>
-              <AdjustWithAi
-                about={`services/${service.id}`}
-                onSaved={(kind) => {
-                  if (kind === "remove") router.replace("/services");
-                }}
-              />
-            </Row>
-          )}
           {service.can_edit && STEPS.includes(service.status) && (
             <Choice
               name={t("service.status")}

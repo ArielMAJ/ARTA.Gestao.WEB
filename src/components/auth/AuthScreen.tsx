@@ -245,7 +245,7 @@ function Showcase({
     >
       {wide && page}
       <View style={{ width: "100%", maxWidth: 460, gap: wide ? 10 : 4 }}>
-        <Swap text={t("auth.pitch")}>
+        <Swap text={t(wide ? "auth.pitch" : "auth.pitchPhone")}>
           {(shown) => (
             <Text
               style={{
@@ -260,7 +260,14 @@ function Showcase({
             </Text>
           )}
         </Swap>
-        <Swap text={t("auth.pitchText", { total: money(1250) })}>
+        <Swap
+          text={
+            // The total is the one of the page, which only the wide one shows
+            wide
+              ? t("auth.pitchText", { total: money(1250) })
+              : t("auth.pitchPhoneText")
+          }
+        >
           {(shown) => (
             <Text
               style={{

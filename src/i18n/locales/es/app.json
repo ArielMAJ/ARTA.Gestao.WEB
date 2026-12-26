@@ -42,7 +42,7 @@
     "expenses": "Gastos",
     "home": "Inicio",
     "logOut": "Cerrar sesión",
-    "more": "Más",
+    "more": "Menú",
     "partners": "Pagadores",
     "platform": "Plataforma",
     "services": "Servicios",
@@ -79,7 +79,8 @@
     "examples": {
       "one": "¿Cuáles son los ingresos de este mes?",
       "two": "¿Qué servicios están pendientes de facturar?",
-      "three": "Registrar un nuevo pagador"
+      "three": "Registrar un nuevo pagador",
+      "four": "¿Cuál fue el servicio de mayor valor de este mes?"
     },
     "tools": {
       "get_overview": "resumen del mes",
@@ -103,12 +104,13 @@
       "list_team": "equipo",
       "invite_person": "invitación",
       "change_access": "nivel de acceso",
-      "remove_person": "retiro del equipo"
+      "remove_person": "retiro del equipo",
+      "show_found": "resultado de la búsqueda"
     }
   },
   "auth": {
     "pitch": "Servicios y finanzas de su empresa bajo control.",
-    "pitchText": "Registre a partir de una foto, con el total de {{total}} calculado automáticamente y revisado por usted.",
+    "pitchText": "Fotografíe la anotación: el total de {{total}} se calcula automáticamente, para su revisión.",
     "pageCar": "Gol plateado",
     "pageRoute": "Feira a Salvador",
     "pageTow": "Grúa",
@@ -153,7 +155,9 @@
       "letter": "1 letra",
       "number": "1 número",
       "symbol": "1 símbolo"
-    }
+    },
+    "pitchPhone": "Su empresa bajo control.",
+    "pitchPhoneText": "Servicios, gastos y cobros en un solo lugar."
   },
   "bill": {
     "agreed": "Precio cerrado",
@@ -162,7 +166,7 @@
   },
   "capture": {
     "title": "Registro automático",
-    "subtitle": "Envíe una foto, un audio o un texto para registrar servicios y gastos, dar de alta o modificar datos, o hacer una consulta. Nada se guarda sin su confirmación.",
+    "subtitle": "Envíe una foto, un audio o un texto para registrar servicios y gastos, dar de alta o modificar datos, localizar algo o hacer una consulta. Nada se guarda sin su confirmación.",
     "takePhoto": "Tomar foto",
     "choosePhotos": "Seleccionar fotos",
     "record": "Grabar audio",
@@ -220,7 +224,9 @@
     "inProgress_one": "{{count}} ítem en proceso",
     "inProgress_other": "{{count}} ítems en proceso",
     "notRead_one": "{{count}} no procesado",
-    "notRead_other": "{{count}} no procesados"
+    "notRead_other": "{{count}} no procesados",
+    "results_one": "{{count}} resultado",
+    "results_other": "{{count}} resultados"
   },
   "colors": {
     "blue": "Azul",
@@ -825,11 +831,11 @@
   "history": {
     "subtitle": "Registro de las acciones de los usuarios de la empresa. Los elementos eliminados se pueden restaurar.",
     "open": "Consultar historial",
-    "where": "Módulo",
+    "where": "Área",
     "what": "Acción",
     "who": "Usuario",
     "everyone": "Todos",
-    "all": "Todos",
+    "all": "Todas",
     "none": "Ningún registro encontrado.",
     "nothing": "en blanco",
     "invitedBy": "invitación de {{name}}",
@@ -937,7 +943,53 @@
       "currency": "Moneda",
       "role": "Nivel de acceso",
       "price": "Ítem del cálculo"
-    }
+    },
+    "whereTip": "Parte del sistema en que ocurrió la acción, como Servicios o Equipo.",
+    "whatTip": "Qué se hizo, como una creación o una eliminación. Las opciones varían según el área seleccionada.",
+    "whoTip": "Quién realizó la acción.",
+    "when": "Período",
+    "whenTip": "Cuándo se realizó la acción en el sistema, y no la fecha del servicio o del gasto.",
+    "filters": "Filtros",
+    "clear": "Limpiar filtros",
+    "show_one": "Mostrar {{count}} registro",
+    "show_other": "Mostrar {{count}} registros",
+    "count_one": "{{count}} registro",
+    "count_other": "{{count}} registros",
+    "remove": "Quitar filtro: {{name}}",
+    "from": "Desde",
+    "to": "Hasta",
+    "modulesHint": {
+      "services": "Servicios prestados: valores, situación y uso compartido.",
+      "expenses": "Gastos de la empresa y sus pagos.",
+      "partners": "Registro de pagadores y precios acordados.",
+      "team": "Invitaciones, niveles de acceso y retiro de usuarios.",
+      "forms": "Campos y cálculo del valor de cada tipo de servicio.",
+      "settings": "Datos de la empresa, categorías y glosario.",
+      "connections": "Aplicaciones autorizadas a acceder a los datos, como Claude.",
+      "logins": "Ingresos de los usuarios al sistema."
+    },
+    "actionsHint": {
+      "created": "Nuevo elemento registrado.",
+      "changed": "Datos modificados, con el valor anterior y el nuevo.",
+      "deleted": "Elemento eliminado o archivado. Se puede restaurar.",
+      "restored": "Elemento eliminado que vuelve a mostrarse.",
+      "invited": "Invitación enviada para acceder a la empresa.",
+      "cancelled": "Invitación anulada antes de ser aceptada.",
+      "joined": "Usuario que aceptó la invitación.",
+      "removed": "Usuario o integración que perdió el acceso.",
+      "left": "Usuario que salió de la empresa por cuenta propia.",
+      "logged_in": "Usuario que ingresó al sistema.",
+      "shared": "Cambio de quién puede ver un servicio.",
+      "exported": "Datos descargados en una hoja de cálculo."
+    },
+    "periods": {
+      "all": "Todo el período",
+      "today": "Hoy",
+      "week": "Últimos 7 días",
+      "month": "Últimos 30 días",
+      "custom": "Personalizado"
+    },
+    "customHint": "Indique las fechas de inicio y de fin."
   },
   "form": {
     "pending_one": "Campo pendiente: {{names}}.",
@@ -953,6 +1005,8 @@
     "text": "Describa la modificación por texto o audio. El resultado se mostrará para su confirmación.",
     "what": "Modificación solicitada",
     "example": "Ej.: fueron 80 km, y ya fue pagado",
-    "send": "Preparar modificación"
+    "send": "Preparar modificación",
+    "short": "IA",
+    "unsaved": "Los cambios no guardados se descartarán cuando se guarde el ajuste."
   }
 }

@@ -236,7 +236,8 @@ export type SetupKind =
   | "uninvite"
   | "role"
   | "leave"
-  | "reply";
+  | "reply"
+  | "found";
 export interface Setup extends PartnerIn {
   /** Of the one that changes. New ones have none */
   id: string;
@@ -281,6 +282,20 @@ export const ACTIONS = [
   "shared",
   "exported",
 ] as const;
+/** What can happen in each part of the app, to not offer a filter that finds nothing */
+export const ACTIONS_OF: Record<
+  (typeof MODULES)[number],
+  readonly (typeof ACTIONS)[number][]
+> = {
+  services: ["created", "changed", "deleted", "restored", "shared", "exported"],
+  expenses: ["created", "changed", "deleted", "restored", "exported"],
+  partners: ["created", "changed", "deleted", "restored"],
+  team: ["invited", "cancelled", "joined", "changed", "removed", "left"],
+  forms: ["created", "changed", "deleted", "restored"],
+  settings: ["created", "changed", "deleted", "restored"],
+  connections: ["created", "removed"],
+  logins: ["logged_in"],
+};
 export type Module = (typeof MODULES)[number];
 export type Action = (typeof ACTIONS)[number];
 

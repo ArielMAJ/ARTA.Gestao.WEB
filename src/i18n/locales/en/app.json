@@ -42,7 +42,7 @@
     "expenses": "Expenses",
     "home": "Home",
     "logOut": "Log out",
-    "more": "More",
+    "more": "Menu",
     "partners": "Payers",
     "platform": "Platform",
     "services": "Services",
@@ -79,7 +79,8 @@
     "examples": {
       "one": "What is this month's revenue?",
       "two": "Which services are pending billing?",
-      "three": "Register a new payer"
+      "three": "Register a new payer",
+      "four": "What was the highest-value service this month?"
     },
     "tools": {
       "get_overview": "monthly summary",
@@ -103,12 +104,13 @@
       "list_team": "team",
       "invite_person": "invitation",
       "change_access": "access level",
-      "remove_person": "removal from team"
+      "remove_person": "removal from team",
+      "show_found": "search result"
     }
   },
   "auth": {
     "pitch": "Your company's services and finances under control.",
-    "pitchText": "Record from a photo, with the total of {{total}} calculated automatically and reviewed by you.",
+    "pitchText": "Photograph your notes: the total of {{total}} is calculated automatically, for your review.",
     "pageCar": "Silver Gol",
     "pageRoute": "Feira to Salvador",
     "pageTow": "Towing",
@@ -153,7 +155,9 @@
       "letter": "1 letter",
       "number": "1 number",
       "symbol": "1 symbol"
-    }
+    },
+    "pitchPhone": "Your company under control.",
+    "pitchPhoneText": "Services, expenses and payments in one place."
   },
   "bill": {
     "agreed": "Closed price",
@@ -162,7 +166,7 @@
   },
   "capture": {
     "title": "Automatic entry",
-    "subtitle": "Send a photo, an audio or a text to record services and expenses, register or change data, or ask a question. Nothing is saved without your confirmation.",
+    "subtitle": "Send a photo, an audio or a text to record services and expenses, register or change data, find something or ask a question. Nothing is saved without your confirmation.",
     "takePhoto": "Take photo",
     "choosePhotos": "Select photos",
     "record": "Record audio",
@@ -220,7 +224,9 @@
     "inProgress_one": "{{count}} item being processed",
     "inProgress_other": "{{count}} items being processed",
     "notRead_one": "{{count}} not processed",
-    "notRead_other": "{{count}} not processed"
+    "notRead_other": "{{count}} not processed",
+    "results_one": "{{count}} result",
+    "results_other": "{{count}} results"
   },
   "colors": {
     "blue": "Blue",
@@ -819,7 +825,7 @@
   "history": {
     "subtitle": "Record of the actions of the company's users. Deleted entries can be restored.",
     "open": "View history",
-    "where": "Module",
+    "where": "Area",
     "what": "Action",
     "who": "User",
     "everyone": "Everyone",
@@ -931,7 +937,53 @@
       "currency": "Currency",
       "role": "Access level",
       "price": "Price item"
-    }
+    },
+    "whereTip": "Part of the system where the action took place, such as Services or Team.",
+    "whatTip": "What was done, such as a creation or a deletion. The options depend on the selected area.",
+    "whoTip": "Who performed the action.",
+    "when": "Period",
+    "whenTip": "When the action was performed in the system, not the date of the service or expense.",
+    "filters": "Filters",
+    "clear": "Clear filters",
+    "show_one": "Show {{count}} entry",
+    "show_other": "Show {{count}} entries",
+    "count_one": "{{count}} entry",
+    "count_other": "{{count}} entries",
+    "remove": "Remove filter: {{name}}",
+    "from": "From",
+    "to": "To",
+    "modulesHint": {
+      "services": "Services provided: amounts, status and sharing.",
+      "expenses": "Company expenses and their payments.",
+      "partners": "Payers and agreed prices.",
+      "team": "Invitations, access levels and removal of users.",
+      "forms": "Fields and price calculation of each service type.",
+      "settings": "Company details, categories and glossary.",
+      "connections": "Applications authorized to access the data, such as Claude.",
+      "logins": "User logins to the system."
+    },
+    "actionsHint": {
+      "created": "New item registered.",
+      "changed": "Data modified, with the previous and the new value.",
+      "deleted": "Item deleted or archived. It can be restored.",
+      "restored": "Deleted item that is displayed again.",
+      "invited": "Invitation sent for access to the company.",
+      "cancelled": "Invitation voided before it was accepted.",
+      "joined": "User who accepted the invitation.",
+      "removed": "User or integration that lost access.",
+      "left": "User who left the company voluntarily.",
+      "logged_in": "User who logged in to the system.",
+      "shared": "Change of who can view a service.",
+      "exported": "Data downloaded as a spreadsheet."
+    },
+    "periods": {
+      "all": "All time",
+      "today": "Today",
+      "week": "Last 7 days",
+      "month": "Last 30 days",
+      "custom": "Custom"
+    },
+    "customHint": "Enter the start and end dates."
   },
   "form": {
     "pending_one": "Pending field: {{names}}.",
@@ -947,6 +999,8 @@
     "text": "Describe the change by text or audio. The result is shown for your confirmation.",
     "what": "Requested change",
     "example": "E.g.: it was 80 km, and it has been paid",
-    "send": "Prepare change"
+    "send": "Prepare change",
+    "short": "AI",
+    "unsaved": "Unsaved changes will be discarded when the adjustment is saved."
   }
 }

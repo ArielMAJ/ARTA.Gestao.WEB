@@ -86,6 +86,10 @@ export function Drafts({
 
   const left = readings.filter((one) => !done[keyOf(one)]);
   const sure = left.filter(isSure);
+  const replies = left.filter(({ draft }) => draft.kind === "reply").length;
+  const isAnswer = left.every(({ draft }) =>
+    ["reply", "found"].includes(draft.kind)
+  );
   const saved = readings.filter((one) => done[keyOf(one)] === "saved").length;
   const finish = (reading: Reading, how: "saved" | "left") => {
     settled[keyOf(reading)] = how;
@@ -134,7 +138,10 @@ export function Drafts({
       <Row wrap style={{ justifyContent: "space-between" }}>
         <Text kind="heading" accessibilityLiveRegion="polite">
           {left.length
-            ? t("capture.found", { count: left.length })
+            ? // An answer has nothing to review
+              t(isAnswer ? "capture.results" : "capture.found", {
+                count: left.length - (isAnswer ? replies : 0) || left.length,
+              })
             : t("capture.saved", { count: saved })}
         </Text>
         {sure.length > 1 && (

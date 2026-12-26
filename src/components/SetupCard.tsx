@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { View } from "react-native";
+import { Pressable, View } from "react-native";
 import { useCompany, useRights } from "@/lib/company";
 import {
   useForms,
@@ -19,6 +19,7 @@ import { useTheme } from "@/lib/theme";
 import { toast } from "@/lib/toasts";
 import type { Draft, Setup, SetupKind } from "@/lib/types";
 import { keyFrom } from "@/lib/values";
+import { StatusMark } from "./Marks";
 import { ShareButton } from "./CopyLink";
 import { RoleSelect } from "./RoleSelect";
 import { Failed } from "./Toasts";
@@ -39,6 +40,7 @@ const ICONS: Record<SetupKind, IconName> = {
   role: "shield",
   leave: "user-minus",
   reply: "message-circle",
+  found: "search",
 };
 const REMOVES: SetupKind[] = ["remove", "uninvite", "leave"];
 
@@ -54,6 +56,22 @@ export function SetupCard({
   onDone,
 }: {
   draft: Draft & { kind: SetupKind };
+  onDone: (how: "saved" | "left") => void;
+}) {
+  const { kind } = draft;
+  if (kind === "found") {
+    return <FoundCard fields={draft.fields} onClose={() => onDone("left")} />;
+  }
+  return <ToConfirm draft={{ ...draft, kind }} onDone={onDone} />;
+}
+
+type Changing = Exclude<SetupKind, "found">;
+
+function ToConfirm({
+  draft,
+  onDone,
+}: {
+  draft: Draft & { kind: Changing };
   onDone: (how: "saved" | "left") => void;
 }) {
   const { t } = useTranslation();
@@ -249,6 +267,63 @@ export function SetupCard({
           />
         </Row>
       )}
+    </Panel>
+  );
+}
+
+const FOUND: Partial<Record<Setup["module"], IconName>> = {
+  services: "clipboard",
+  expenses: "shopping-bag",
+  partners: "briefcase",
+};
+
+/** What someone was looking for. Pressing it opens it. */
+function FoundCard({
+  fields,
+  onClose,
+}: {
+  fields: Draft["fields"];
+  onClose: () => void;
+}) {
+  const { t } = useTranslation();
+  const theme = useTheme();
+  const { module = "services", id, name, date, total, status, paid } = fields;
+  const about = [
+    date && fullDay(date),
+    total && money(total),
+    paid !== undefined && t(paid ? "expense.paid" : "expense.toPay"),
+    fields.contact,
+  ];
+  return (
+    <Panel style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+      <Pressable
+        accessibilityRole="link"
+        onPress={() => router.navigate(`/${module}/${id}` as "/")}
+        style={({ pressed }) => ({
+          flex: 1,
+          flexDirection: "row",
+          alignItems: "center",
+          gap: 12,
+          minHeight: 44,
+          opacity: pressed ? 0.6 : 1,
+        })}
+      >
+        <Icon
+          name={FOUND[module] ?? ICONS.found}
+          size={20}
+          color={theme.accent}
+        />
+        <View style={{ flex: 1, gap: 3 }}>
+          <Text kind="strong" tone="accent">
+            {name}
+          </Text>
+          <Text kind="small" tone="muted">
+            {about.filter(Boolean).join(" · ")}
+          </Text>
+          {status && <StatusMark status={status} />}
+        </View>
+      </Pressable>
+      <Button iconOnly icon="x" label={t("common.close")} onPress={onClose} />
     </Panel>
   );
 }

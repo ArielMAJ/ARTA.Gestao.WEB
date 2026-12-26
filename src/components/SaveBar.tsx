@@ -18,6 +18,7 @@ export function SaveBar({
   disabled,
   onPress,
   notice,
+  aside,
   children,
 }: {
   label: string;
@@ -26,6 +27,8 @@ export function SaveBar({
   onPress: () => void;
   /** What is still missing */
   notice?: ReactNode;
+  /** Another thing to do, before the button */
+  aside?: ReactNode;
   /** Beside the button, such as the total */
   children?: ReactNode;
 }) {
@@ -47,7 +50,10 @@ export function SaveBar({
     return (
       <View style={{ gap: 10 }}>
         {notice}
-        {button}
+        <View style={{ flexDirection: "row", gap: 10 }}>
+          {aside}
+          <View style={{ flex: 1 }}>{button}</View>
+        </View>
       </View>
     );
   }
@@ -71,6 +77,7 @@ export function SaveBar({
       {!isWriting && notice}
       <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
         {children && <View style={{ paddingLeft: 8 }}>{children}</View>}
+        {aside}
         <View style={{ flex: 1 }}>{button}</View>
       </View>
     </View>
