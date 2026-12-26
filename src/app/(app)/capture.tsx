@@ -74,7 +74,7 @@ export default function CapturePage() {
           onAllDone={(kind) => {
             // While something else is read, this is where it shows
             if (others.length) return;
-            if (kind === "reply") return;
+            if (kind === "reply" || kind === "found") return;
             router.navigate(
               kind === "expense"
                 ? "/expenses"

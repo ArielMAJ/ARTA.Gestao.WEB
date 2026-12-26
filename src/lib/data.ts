@@ -244,6 +244,8 @@ export interface HistoryFilters {
   module?: Module;
   action?: Action;
   person_id?: number;
+  start?: string;
+  end?: string;
 }
 export const useHistory = (filters: HistoryFilters) =>
   usePages<HistoryEvent>("history", { ...filters });

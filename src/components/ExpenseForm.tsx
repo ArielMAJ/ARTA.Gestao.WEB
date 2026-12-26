@@ -187,6 +187,14 @@ export function ExpenseSheet({
           open
           title={t(expense ? "expense.one" : "expense.add")}
           onClose={onClose}
+          action={
+            expense && (
+              <AdjustWithAi
+                about={`expenses/${expense.id}`}
+                onSaved={onClose}
+              />
+            )
+          }
           footer={
             <Row>
               {expense && (
@@ -215,14 +223,6 @@ export function ExpenseSheet({
           }
         >
           {fields}
-          {expense && (
-            <Row>
-              <AdjustWithAi
-                about={`expenses/${expense.id}`}
-                onSaved={onClose}
-              />
-            </Row>
-          )}
         </Sheet>
       )}
     </ExpenseForm>
