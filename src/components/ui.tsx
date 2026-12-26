@@ -231,6 +231,7 @@ export interface Brand {
 
 export function Button({
   label,
+  spoken = label,
   icon,
   mark,
   brand,
@@ -243,6 +244,8 @@ export function Button({
   faces,
 }: {
   label: string;
+  /** For screen readers, when many in the same page have the same label */
+  spoken?: string;
   icon?: IconName;
   /** In the place of the icon, such as the one of a company */
   mark?: ReactNode;
@@ -285,7 +288,7 @@ export function Button({
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={label}
+      accessibilityLabel={spoken}
       aria-disabled={inactive}
       aria-busy={busy}
       disabled={inactive}
