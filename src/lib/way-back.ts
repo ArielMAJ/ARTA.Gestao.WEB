@@ -31,6 +31,13 @@ export function useVisits() {
   useEffect(() => () => void (visited = []), []);
 }
 
+/** From something that was opened in this page, and not by the menu. It is asked while the
+ * page opens. */
+export function isComingBack(path: string): boolean {
+  const inside = parentOf(visited.at(-1) ?? "");
+  return visited.at(-2) === path && !!inside && inside !== "/more";
+}
+
 export function goBackTo(parent: string) {
   if (visited.length > 1 && router.canGoBack()) router.back();
   else router.replace(parent as "/");

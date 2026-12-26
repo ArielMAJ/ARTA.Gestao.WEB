@@ -35,6 +35,8 @@ export default function Platform() {
       <FeaturesPanel />
       <CreditsPanel />
       <LimitsPanel />
+      <AiPanel />
+      {/* The last one, as it can go on and on */}
       <Panel>
         <Label
           kind="heading"
@@ -47,7 +49,6 @@ export default function Platform() {
         </Label>
         <AllCompanies />
       </Panel>
-      <AiPanel />
     </Screen>
   );
 }
