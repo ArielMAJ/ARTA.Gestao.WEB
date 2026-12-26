@@ -740,11 +740,23 @@
     "account": "Cuenta {{who}}",
     "isConnected": "Conectada",
     "notConnected": "No conectada",
-    "connect": "Conectar cuenta {{who}}",
     "disconnect": "Desconectar {{who}}",
-    "disconnectText": "El inicio de sesión con {{who}} se desactivará. El acceso con correo y contraseña sigue disponible.",
+    "disconnectText": "El inicio de sesión con {{who}} se desactivará. Los demás métodos de acceso siguen disponibles.",
     "failed": "El inicio de sesión con {{who}} no está disponible. Intente más tarde o utilice otro método.",
     "others": "Métodos de acceso"
+  },
+  "connected": {
+    "text": "Cuentas y contraseña que dan acceso a esta cuenta.",
+    "password": "Correo y contraseña",
+    "noPassword": "Sin contraseña",
+    "connect": "Conectar",
+    "disconnect": "Desconectar",
+    "addPassword": "Crear contraseña",
+    "passwordSent": "Se envió a {{email}} un enlace para definir la contraseña.",
+    "onlyOne": "Este es su único método de acceso. Conecte otra cuenta o cree una contraseña para desconectarlo.",
+    "onlyOnePassword": "Este es su único método de acceso. Cree una contraseña para desconectarlo.",
+    "onlyOneOther": "Este es su único método de acceso. Conecte otra cuenta para desconectarlo.",
+    "onlyOneNow": "Este es su único método de acceso y no puede desconectarse."
   },
   "add": {
     "title": "Nuevo registro",

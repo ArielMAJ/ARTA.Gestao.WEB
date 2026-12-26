@@ -2,13 +2,12 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ConnectedLogins } from "@/components/ConnectedLogins";
+import { useAskPassword, useConnected } from "@/lib/connected";
 import { Preferences } from "@/components/Preferences";
 import { Button, ConfirmSheet, Panel, Screen, Text } from "@/components/ui";
 import { useCompanies } from "@/lib/company";
 import { useFeature, useMe } from "@/lib/me";
-import { call } from "@/lib/api";
 import { useSession } from "@/lib/session";
-import { toast } from "@/lib/toasts";
 import { Failed } from "@/components/Toasts";
 
 export default function Account() {
@@ -20,12 +19,9 @@ export default function Account() {
   const hasEmails = useFeature("emails");
   const [isLeaving, setIsLeaving] = useState(false);
   const isMember = company && company.role !== "platform";
-  const change = useMutation({
-    mutationFn: () =>
-      call("/auth/password-reset", { body: { email: user.email } }),
-    onSuccess: () =>
-      toast.show(t("auth.linkOnWay", { email: user.email }), "info"),
-  });
+  // Who has none adds it with the other ways to log in, and doesn't change it
+  const hasPassword = useConnected().data?.has_password !== false;
+  const change = useAskPassword(user.email);
   const leave = useMutation({
     mutationFn: () =>
       request(`/companies/${company!.id}/team/${user.id}`, {
@@ -42,7 +38,7 @@ export default function Account() {
       <Panel style={{ maxWidth: 560 }}>
         <Text kind="heading">{user.name}</Text>
         <Text tone="muted">{user.email}</Text>
-        {hasEmails && (
+        {hasEmails && hasPassword && (
           <Button
             icon="key"
             label={t("account.changePassword")}
