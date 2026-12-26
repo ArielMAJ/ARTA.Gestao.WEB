@@ -3,7 +3,9 @@ import {
   type ReactNode,
   createContext,
   useContext,
+  useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
 import { useTranslation } from "react-i18next";
@@ -17,7 +19,10 @@ import { toast } from "@/lib/toasts";
 import type { Expense } from "@/lib/types";
 import { ExpenseSheet } from "./ExpenseForm";
 import { Pulse, useMediaInput } from "./MediaButtons";
+import { Appear, Going } from "./motion";
 import { Label, Button, Icon, type IconName, Sheet, Text } from "./ui";
+
+const SENDING_MS = 1000;
 
 interface Add {
   /** Everything that can be written down */
@@ -121,21 +126,66 @@ export function QuickAdd({
 }) {
   const { t } = useTranslation();
   const wide = useIsWide();
+  const theme = useTheme();
   const canRead = useFeature("ai-capture");
   const { openExpense } = useAdd();
   const { start } = useReadings();
   const { files } = useLimits();
+  const [sending, setSending] = useState<Media["kind"] | null>(null);
   const read = (media: Media[]) => {
     if (!media.length) return;
     start(media, "");
+    setSending(media[0].kind);
+  };
+  // Long enough to be read. It is sent meanwhile, also when this is closed
+  const leave = useRef(() => {});
+  leave.current = () => {
     onDone?.();
     router.navigate("/capture");
   };
-  const { pick, record, stop, cancel, isRecording, time } = useMediaInput({
-    room: files,
-    onAdd: read,
-    onProblem: toast.show,
-  });
+  useEffect(() => {
+    if (!sending) return;
+    const timer = setTimeout(() => leave.current(), SENDING_MS);
+    return () => clearTimeout(timer);
+  }, [sending]);
+  const { pick, record, stop, cancel, isRecording, preparing, time } =
+    useMediaInput({
+      room: files,
+      onAdd: read,
+      onProblem: toast.show,
+    });
+  const kind = sending ?? preparing;
+  if (kind) {
+    return (
+      <Appear>
+        <View
+          accessibilityLiveRegion="polite"
+          style={{ alignItems: "center", gap: 14, paddingVertical: 16 }}
+        >
+          <View
+            style={{
+              width: 60,
+              height: 60,
+              borderRadius: 30,
+              alignItems: "center",
+              justifyContent: "center",
+              backgroundColor: theme.accentSoft,
+            }}
+          >
+            <Icon
+              name={kind === "image" ? "image" : "mic"}
+              size={26}
+              color={theme.accent}
+            />
+          </View>
+          <Text kind="heading">{t(`add.sending.${kind}`)}</Text>
+          <View style={{ width: 200, maxWidth: "100%" }}>
+            <Going color={theme.accent} track={theme.edge} />
+          </View>
+        </View>
+      </Appear>
+    );
+  }
   if (isRecording) {
     return (
       <View style={{ gap: 14, alignItems: "center", paddingVertical: 8 }}>
@@ -220,7 +270,7 @@ export function QuickAdd({
                   label={t("add.paste")}
                   onPress={() => {
                     onDone?.();
-                    router.navigate("/capture");
+                    router.navigate("/capture?write=yes" as "/");
                   }}
                 />
               </View>

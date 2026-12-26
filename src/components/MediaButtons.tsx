@@ -30,6 +30,8 @@ export function useMediaInput({
   const { longest_audio: longest, photo_mb } = useLimits();
   const [seconds, setSeconds] = useState<number | null>(null);
   const isRecording = seconds !== null;
+  /** A big photo takes a moment to be made smaller */
+  const [preparing, setPreparing] = useState<Media["kind"] | null>(null);
 
   const pick = async (from: "camera" | "library") => {
     try {
@@ -48,6 +50,7 @@ export function useMediaInput({
           ? await ImagePicker.launchCameraAsync(options)
           : await ImagePicker.launchImageLibraryAsync(options);
       if (chosen.canceled) return;
+      setPreparing("image");
       onAdd(
         await Promise.all(
           chosen.assets.map(({ uri, width, height }) =>
@@ -57,16 +60,21 @@ export function useMediaInput({
       );
     } catch {
       onProblem(t("capture.badPhoto"));
+    } finally {
+      setPreparing(null);
     }
   };
 
   const stop = async () => {
     setSeconds(null);
+    setPreparing("audio");
     try {
       await recorder.stop();
       if (recorder.uri) onAdd([await fromRecording(recorder.uri)]);
     } catch {
       onProblem(t("capture.badAudio"));
+    } finally {
+      setPreparing(null);
     }
   };
   /** Without using what was said */
@@ -106,7 +114,7 @@ export function useMediaInput({
   const clock = (all: number) =>
     `${Math.floor(all / 60)}:${String(all % 60).padStart(2, "0")}`;
   const time = `${clock(seconds ?? 0)} / ${clock(longest)}`;
-  return { pick, record, stop, cancel, isRecording, time };
+  return { pick, record, stop, cancel, isRecording, preparing, time };
 }
 
 /** Photos and recordings, which only go when the person asks to read them. */

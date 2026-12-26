@@ -37,6 +37,8 @@ interface Readings {
   retry: (id: string) => void;
   /** It was sent in this visit, and can be sent again */
   canRetry: (id: string) => boolean;
+  /** The photo, while it is known */
+  photoOf: (id: string) => string | undefined;
   /** One that was prepared somewhere else, such as by an app connected by MCP */
   open: (id: string) => void;
   finish: (id: string, position: number) => void;
@@ -269,6 +271,10 @@ export function ReadingsProvider({ children }: { children: ReactNode }) {
         watched.current = id;
       },
       canRetry: (id) => sent.current.has(id),
+      photoOf: (id) => {
+        const media = sent.current.get(id)?.media;
+        return media?.kind === "image" ? media.uri : undefined;
+      },
       retry: (id) => {
         const again = sent.current.get(id);
         forget(id);

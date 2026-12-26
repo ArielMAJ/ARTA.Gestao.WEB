@@ -237,7 +237,8 @@
     "notRead_one": "{{count}} not processed",
     "notRead_other": "{{count}} not processed",
     "results_one": "{{count}} result",
-    "results_other": "{{count}} results"
+    "results_other": "{{count}} results",
+    "more": "New request"
   },
   "colors": {
     "blue": "Blue",
@@ -793,7 +794,11 @@
     "ready": "Finish",
     "paste": "Text",
     "gallery": "Photos",
-    "ai": "Automatic entry"
+    "ai": "Automatic entry",
+    "sending": {
+      "image": "Sending photo…",
+      "audio": "Sending audio…"
+    }
   },
   "calendar": {
     "title": "Calendar",

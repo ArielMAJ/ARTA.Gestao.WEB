@@ -237,7 +237,8 @@
     "notRead_one": "{{count}} não processado",
     "notRead_other": "{{count}} não processados",
     "results_one": "{{count}} resultado",
-    "results_other": "{{count}} resultados"
+    "results_other": "{{count}} resultados",
+    "more": "Novo envio"
   },
   "colors": {
     "blue": "Azul",
@@ -800,7 +801,11 @@
     "ready": "Concluir",
     "paste": "Texto",
     "gallery": "Galeria",
-    "ai": "Registro automático"
+    "ai": "Registro automático",
+    "sending": {
+      "image": "Enviando foto…",
+      "audio": "Enviando áudio…"
+    }
   },
   "calendar": {
     "title": "Calendário",

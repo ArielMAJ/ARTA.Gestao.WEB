@@ -14,6 +14,7 @@ import { Field, Icon, Text } from "@/components/ui";
 import { Reveal, Swap } from "@/components/motion";
 import { APP_NAME } from "@/lib/about";
 import { font, useIsWide, useTheme } from "@/lib/theme";
+import { AppMark } from "@/components/AppMark";
 import { AboutLink } from "@/components/About";
 import { PreferencesBar } from "@/components/Preferences";
 import { Marker } from "@/components/Marks";
@@ -245,6 +246,30 @@ function Showcase({
     >
       {wide && page}
       <View style={{ width: "100%", maxWidth: 460, gap: wide ? 10 : 4 }}>
+        <View
+          style={{
+            flexDirection: "row",
+            alignItems: "center",
+            gap: 10,
+            marginBottom: 8,
+          }}
+        >
+          <View
+            style={{
+              borderRadius: 11,
+              borderWidth: 1,
+              borderColor: "rgba(255, 255, 255, 0.22)",
+            }}
+          >
+            <AppMark size={42} />
+          </View>
+          <Text
+            kind="strong"
+            style={{ color: theme.onSide, fontSize: 16, lineHeight: 22 }}
+          >
+            {APP_NAME}
+          </Text>
+        </View>
         <Swap text={t(wide ? "auth.pitch" : "auth.pitchPhone")}>
           {(shown) => (
             <Text
@@ -281,11 +306,6 @@ function Showcase({
           )}
         </Swap>
       </View>
-      {!wide && (
-        <Text kind="small" style={{ color: theme.onSideQuiet }}>
-          {APP_NAME}
-        </Text>
-      )}
     </View>
   );
 }

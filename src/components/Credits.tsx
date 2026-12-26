@@ -17,7 +17,14 @@ import { Label, Button, Fetched, Notice, Row, Sheet, Text } from "./ui";
  * What the company can still spend, where it is spent. It shows nothing when there are no
  * credits in this system, or when they can't be seen now.
  */
-export function CreditsLeft({ page }: { page: "capture" | "assistant" }) {
+export function CreditsLeft({
+  page,
+  compact,
+}: {
+  page: "capture" | "assistant";
+  /** Without the prices */
+  compact?: boolean;
+}) {
   const { t } = useTranslation();
   const credits = useCredits();
   const { short_audio, longest_audio } = useLimits();
@@ -35,18 +42,20 @@ export function CreditsLeft({ page }: { page: "capture" | "assistant" }) {
             <Button icon="zap" label={shown} onPress={() => setOpen(true)} />
           )}
         </Swap>
-        <Text kind="small" tone="muted" style={{ flexShrink: 1 }}>
-          {actionsFor(page)
-            .map((action) =>
-              t(`credits.costs.${action}`, {
-                count: data.prices[action],
-                seconds: action === "audio" ? short_audio : longest_audio,
-              })
-            )
-            .join(" · ")}
-        </Text>
+        {!compact && (
+          <Text kind="small" tone="muted" style={{ flexShrink: 1 }}>
+            {actionsFor(page)
+              .map((action) =>
+                t(`credits.costs.${action}`, {
+                  count: data.prices[action],
+                  seconds: action === "audio" ? short_audio : longest_audio,
+                })
+              )
+              .join(" · ")}
+          </Text>
+        )}
       </Row>
-      <Reveal open={isShort(data, page)} gap={10}>
+      <Reveal open={!compact && isShort(data, page)} gap={10}>
         <Notice tone="late">{t("credits.over")}</Notice>
         <GetMore credits={data} />
       </Reveal>
