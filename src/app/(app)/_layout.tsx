@@ -12,6 +12,7 @@ import { FirstCompany } from "@/components/FirstCompany";
 import { Navigation } from "@/components/Navigation";
 import { Opening } from "@/components/Opening";
 import { Button, Notice } from "@/components/ui";
+import { ChatsProvider } from "@/lib/chats";
 import { useCompanies } from "@/lib/company";
 import { useKeyboardArea } from "@/lib/in-sight";
 import { useMe } from "@/lib/me";
@@ -60,21 +61,23 @@ function Pages() {
   const area = useKeyboardArea();
   return (
     <ReadingsProvider>
-      <AddProvider>
-        <View
-          style={[
-            { flexDirection: wide ? "row" : "column-reverse" },
-            area
-              ? { position: "absolute", left: 0, right: 0, ...area }
-              : { flex: 1 },
-          ]}
-        >
-          {(wide || !area) && <Navigation />}
-          <View style={{ flex: 1 }}>
-            <Slot />
+      <ChatsProvider>
+        <AddProvider>
+          <View
+            style={[
+              { flexDirection: wide ? "row" : "column-reverse" },
+              area
+                ? { position: "absolute", left: 0, right: 0, ...area }
+                : { flex: 1 },
+            ]}
+          >
+            {(wide || !area) && <Navigation />}
+            <View style={{ flex: 1 }}>
+              <Slot />
+            </View>
           </View>
-        </View>
-      </AddProvider>
+        </AddProvider>
+      </ChatsProvider>
     </ReadingsProvider>
   );
 }

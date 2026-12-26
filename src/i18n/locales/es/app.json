@@ -118,7 +118,11 @@
       "change_access": "nivel de acceso",
       "remove_person": "retiro del equipo",
       "show_found": "resultado de la búsqueda"
-    }
+    },
+    "looking": "Consultando: {{tools}}…",
+    "arrived": "La respuesta del asistente está lista.",
+    "see": "Ver",
+    "filesAgain": "Adjunte nuevamente los archivos para reenviar."
   },
   "auth": {
     "pitch": "Simplifique la gestión de su empresa",
@@ -1157,5 +1161,23 @@
     "none": "Sin uso en este mes",
     "noneText": "Las lecturas y las preguntas a la IA aparecen aquí.",
     "mcp": "{{price}} cada 10 consultas hechas por aplicaciones conectadas."
+  },
+  "chats": {
+    "title": "Conversaciones",
+    "new": "Nueva conversación",
+    "search": "Buscar conversaciones",
+    "none": "Sus conversaciones aparecen aquí.",
+    "notFound": "No se encontraron conversaciones.",
+    "recent": "Conversaciones recientes",
+    "all": "Ver todas",
+    "today": "Hoy",
+    "yesterday": "Ayer",
+    "week": "Últimos 7 días",
+    "older": "Más antiguas",
+    "writing": "Respondiendo…",
+    "options": "Opciones",
+    "optionsOf": "Opciones de {{title}}",
+    "name": "Nombre de la conversación",
+    "sure": "¿Eliminar esta conversación? No será posible recuperarla. Lo que ya se guardó en la empresa permanece."
   }
 }
