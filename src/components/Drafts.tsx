@@ -20,6 +20,7 @@ import { Plate, StatusMark, aligned } from "./Marks";
 import { Reveal } from "./motion";
 import { ServiceEditor } from "./ServiceEditor";
 import { SetupCard, isSetup } from "./SetupCard";
+import { What } from "./What";
 import { Button, Icon, type IconName, Notice, Panel, Row, Text } from "./ui";
 import { Failed } from "./Toasts";
 
@@ -28,6 +29,10 @@ export interface Reading {
   position: number;
   draft: Draft;
 }
+
+/** What was saved or left out in this visit, for when the person comes back to this page
+ * after correcting one of them in another */
+const settled: Record<string, "saved" | "left"> = {};
 
 const keyOf = ({ captureId, position }: Reading) => `${captureId}.${position}`;
 
@@ -66,12 +71,12 @@ export function Drafts({
 }: {
   readings: Reading[];
   /** Of each one that was saved or left out */
-  onDone?: (reading: Reading) => void;
-  onAllDone?: (kind: Draft["kind"]) => void;
+  onDone?: (reading: Reading, how: "saved" | "left") => void;
+  onAllDone?: (kind: Draft["kind"], how: "saved" | "left") => void;
 }) {
   const { t } = useTranslation();
   const forms = useForms().data;
-  const [done, setDone] = useState<Record<string, "saved" | "left">>({});
+  const [done, setDone] = useState(() => ({ ...settled }));
   const [open, setOpen] = useState<string | null>(null);
   const [failed, setFailed] = useState<Record<string, string>>({});
   const [isSavingAll, setIsSavingAll] = useState(false);
@@ -81,12 +86,13 @@ export function Drafts({
 
   const left = readings.filter((one) => !done[keyOf(one)]);
   const sure = left.filter(isSure);
-  const saved = Object.values(done).filter((how) => how === "saved").length;
+  const saved = readings.filter((one) => done[keyOf(one)] === "saved").length;
   const finish = (reading: Reading, how: "saved" | "left") => {
+    settled[keyOf(reading)] = how;
     setDone((now) => ({ ...now, [keyOf(reading)]: how }));
     setOpen(null);
-    onDone?.(reading);
-    if (left.length === 1) onAllDone?.(reading.draft.kind);
+    onDone?.(reading, how);
+    if (left.length === 1) onAllDone?.(reading.draft.kind, how);
   };
   const formOf = ({ draft }: Reading) =>
     forms.find(({ id }) => id === draft.fields.form_id) ??
@@ -96,14 +102,18 @@ export function Drafts({
     setIsSavingAll(true);
     for (const reading of sure) {
       const { captureId, position, draft } = reading;
-      const capture = { id: captureId, position };
+      const { id } = draft.fields;
+      // What the AI got right is only counted in what is new
+      const capture = id ? undefined : { id: captureId, position };
       try {
         if (draft.kind === "expense") {
           await saveExpense.mutateAsync({
+            id,
             expense: { ...toExpense(reading), capture },
           });
         } else {
           await saveService.mutateAsync({
+            id,
             ...toService(reading, formOf(reading)),
             capture,
           });
@@ -185,10 +195,11 @@ function DraftCard({
   const theme = useTheme();
   const { changesAll } = useRights();
   const { draft, captureId, position } = reading;
-  const capture = { id: captureId, position };
+  const { id } = draft.fields;
+  const capture = id ? undefined : { id: captureId, position };
   const partners = usePartners().data ?? [];
   const categories = useCategories().data ?? [];
-  const saveService = useSaveService();
+  const saveService = useSaveService(id);
   const saveExpense = useSaveExpense();
   const addPartner = useSavePartner();
   const [partnerId, setPartnerId] = useState<string | null>(null);
@@ -233,6 +244,11 @@ function DraftCard({
           color={theme.accent}
         />
         <View style={{ flex: 1, gap: 5 }}>
+          {!!id && (
+            <Text kind="small" tone="muted">
+              {t(isExpense ? "setup.changeExpense" : "setup.changeService")}
+            </Text>
+          )}
           <Text kind="strong">
             {[
               isExpense ? (category?.label ?? t("expense.one")) : form.name,
@@ -256,7 +272,10 @@ function DraftCard({
               <StatusMark status={service.status} />
             </Row>
           )}
-          {!isExpense && others.length > 0 && (
+          {draft.changes?.map((one) => (
+            <What key={one.field + one.label} change={one} />
+          ))}
+          {!id && !isExpense && others.length > 0 && (
             <Text kind="small" tone="muted">
               {others.join(" · ")}
             </Text>
@@ -336,7 +355,7 @@ function DraftCard({
               onPress={() =>
                 isExpense
                   ? saveExpense.mutate(
-                      { expense: { ...toExpense(reading), capture } },
+                      { id, expense: { ...toExpense(reading), capture } },
                       { onSuccess: () => onDone("saved") }
                     )
                   : saveService.mutate(
@@ -359,7 +378,7 @@ function DraftCard({
             error={saveExpense.error}
             onSave={(expense) =>
               saveExpense.mutate(
-                { expense: { ...expense, capture } },
+                { id, expense: { ...expense, capture } },
                 { onSuccess: () => onDone("saved") }
               )
             }

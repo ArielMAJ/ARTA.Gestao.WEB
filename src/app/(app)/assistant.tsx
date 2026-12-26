@@ -5,6 +5,7 @@ import { CreditsLeft } from "@/components/Credits";
 import { Drafts } from "@/components/Drafts";
 import { MediaButtons } from "@/components/MediaButtons";
 import { Button, Chip, Field, Row, Text } from "@/components/ui";
+import { useCompany } from "@/lib/company";
 import { useChange } from "@/lib/data";
 import { today } from "@/lib/dates";
 import type { Media } from "@/lib/media";
@@ -12,6 +13,7 @@ import { RADIUS, useIsWide, useTheme } from "@/lib/theme";
 import type { AssistantAnswer } from "@/lib/types";
 import { useWayBack } from "@/lib/way-back";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useSession } from "@/lib/session";
 import { toast } from "@/lib/toasts";
 
 interface Turn {
@@ -24,14 +26,25 @@ interface Turn {
 /** What goes back to the model, which doesn't need all of a long conversation */
 const REMEMBERED = 20;
 
-/** Questions about the company, and services said in words. */
+/** The conversation goes on after correcting something in another page. Only in the memory,
+ * and of each person in each company */
+const kept = new Map<string, Turn[]>();
+
+/** Questions about the company, and anything to change in it said in words. */
 export default function Assistant() {
   const { t } = useTranslation();
   const theme = useTheme();
   const wide = useIsWide();
   const insets = useSafeAreaInsets();
   const back = useWayBack(wide);
-  const [turns, setTurns] = useState<Turn[]>([]);
+  const { id: company } = useCompany();
+  const { account } = useSession();
+  const place = `${account}.${company}`;
+  const [turns, showTurns] = useState<Turn[]>(() => kept.get(place) ?? []);
+  const setTurns = (next: Turn[]) => {
+    kept.set(place, next);
+    showTurns(next);
+  };
   const [text, setText] = useState("");
   const [media, setMedia] = useState<Media[]>([]);
   const list = useRef<ComponentRef<typeof ScrollView>>(null);

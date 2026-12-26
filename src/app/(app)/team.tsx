@@ -14,10 +14,10 @@ import {
   Panel,
   Row,
   Screen,
-  Select,
   Sheet,
   Text,
 } from "@/components/ui";
+import { type Given, RoleSelect } from "@/components/RoleSelect";
 import { sayError } from "@/lib/api";
 import { useCompany, useRights } from "@/lib/company";
 import { useChange, useTeam } from "@/lib/data";
@@ -28,7 +28,6 @@ import { useTheme } from "@/lib/theme";
 import type { Role, TeamPerson } from "@/lib/types";
 import { Failed } from "@/components/Toasts";
 
-type Given = "admin" | "manager" | "staff";
 interface Invited {
   link: string;
   emailed: boolean;
@@ -203,38 +202,6 @@ export default function Team() {
         onClose={() => setRemoving(null)}
       />
     </Screen>
-  );
-}
-
-function RoleSelect({
-  value,
-  roles,
-  onChange,
-  label,
-}: {
-  value: Given;
-  roles: Given[];
-  onChange: (role: Given) => void;
-  label?: string;
-}) {
-  const { t } = useTranslation();
-  return (
-    <Select
-      label={label ?? t("team.access")}
-      tip={{
-        title: t("team.access"),
-        // What each one can do, to choose without having to try
-        text: roles
-          .map((role) => `${t(`roles.${role}`)}: ${t(`roles.${role}Text`)}`)
-          .join("\n\n"),
-      }}
-      options={roles.map((role) => ({
-        value: role,
-        label: t(`roles.${role}`),
-      }))}
-      value={value}
-      onChange={onChange}
-    />
   );
 }
 
