@@ -53,7 +53,7 @@
   },
   "about": {
     "link": "About this system, by {{maker}}",
-    "headline": "No more copying out your notebook",
+    "headline": "Simplify how you run your company",
     "what": "Services, expenses and your team are in the same place, and you can follow it all from your phone or computer.",
     "aiTitle": "Record it in seconds",
     "ai": "Send a photo of your notes, a recording or a message. Our AI fills in the fields, and you check them before saving.",
@@ -121,8 +121,8 @@
     }
   },
   "auth": {
-    "pitch": "No more copying out your notebook",
-    "pitchText": "Send a photo of your notes or a recording about the job, and our AI fills in the record and works out how much you are owed.",
+    "pitch": "Simplify how you run your company",
+    "pitchText": "A voice message or a photo is all our AI needs to organize services, expenses and payments. Everything in the palm of your hand, simply and securely.",
     "pageCar": "Silver Gol",
     "pageRoute": "Feira to Salvador",
     "pageTow": "Towing",
@@ -168,8 +168,8 @@
       "number": "1 number",
       "symbol": "1 symbol"
     },
-    "pitchPhone": "Record it by photo or voice",
-    "pitchPhoneText": "Our AI fills it in and works out the price for you.",
+    "pitchPhone": "Simplify how you run your company",
+    "pitchPhoneText": "With a voice message or a photo, everything stays under control in the palm of your hand, simply and securely.",
     "full": "Registration is unavailable: the account limit has been reached.",
     "invited": "Registration is restricted to authorized email addresses.",
     "closed": "New registrations are currently unavailable.",

@@ -53,7 +53,7 @@
   },
   "about": {
     "link": "Acerca de este sistema, por {{maker}}",
-    "headline": "Basta de pasar el cuaderno en limpio",
+    "headline": "Simplifique la gestión de su empresa",
     "what": "Los servicios, los gastos y el equipo están en el mismo lugar, y usted sigue todo desde el celular o la computadora.",
     "aiTitle": "Registre en segundos",
     "ai": "Envíe una foto de la anotación, un audio o un mensaje. Nuestra IA completa los campos, y usted los revisa antes de guardar.",
@@ -121,8 +121,8 @@
     }
   },
   "auth": {
-    "pitch": "Basta de pasar el cuaderno en limpio",
-    "pitchText": "Envíe una foto de la anotación o un audio contando el servicio, y nuestra IA completa el registro y calcula cuánto tiene por cobrar.",
+    "pitch": "Simplifique la gestión de su empresa",
+    "pitchText": "Basta un audio o una foto para que nuestra IA organice servicios, gastos y cobros. Todo en la palma de su mano, de forma simple y segura.",
     "pageCar": "Gol plateado",
     "pageRoute": "Feira a Salvador",
     "pageTow": "Grúa",
@@ -168,8 +168,8 @@
       "number": "1 número",
       "symbol": "1 símbolo"
     },
-    "pitchPhone": "Registre por foto o audio",
-    "pitchPhoneText": "Nuestra IA completa y calcula el valor por usted.",
+    "pitchPhone": "Simplifique la gestión de su empresa",
+    "pitchPhoneText": "Con un audio o una foto, todo queda bajo control en la palma de su mano, de forma simple y segura.",
     "full": "Registro no disponible: se alcanzó el límite de cuentas.",
     "invited": "El registro está restringido a correos autorizados.",
     "closed": "Los nuevos registros no están disponibles en este momento.",

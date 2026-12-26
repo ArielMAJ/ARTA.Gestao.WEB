@@ -53,7 +53,7 @@
   },
   "about": {
     "link": "Sobre este sistema, por {{maker}}",
-    "headline": "Chega de passar o caderno a limpo",
+    "headline": "Simplifique a gestão da sua empresa",
     "what": "Serviços, despesas e equipe ficam no mesmo lugar, e você acompanha tudo pelo celular ou pelo computador.",
     "aiTitle": "Registre em segundos",
     "ai": "Mande uma foto da anotação, um áudio ou uma mensagem. A nossa IA preenche os campos, e você confere antes de salvar.",
@@ -121,8 +121,8 @@
     }
   },
   "auth": {
-    "pitch": "Chega de passar o caderno a limpo",
-    "pitchText": "Mande uma foto da anotação ou um áudio contando o serviço, e a nossa IA preenche o registro e calcula quanto você tem a receber.",
+    "pitch": "Simplifique a gestão da sua empresa",
+    "pitchText": "Basta um áudio ou uma foto para a nossa IA organizar serviços, despesas e recebimentos. Tudo na palma da sua mão, de forma simples e segura.",
     "pageCar": "Gol prata",
     "pageRoute": "Feira p/ Salvador",
     "pageTow": "Reboque",
@@ -168,8 +168,8 @@
       "number": "1 número",
       "symbol": "1 símbolo"
     },
-    "pitchPhone": "Registre por foto ou áudio",
-    "pitchPhoneText": "A nossa IA preenche e calcula o valor para você.",
+    "pitchPhone": "Simplifique a gestão da sua empresa",
+    "pitchPhoneText": "Com um áudio ou uma foto, tudo fica sob controle na palma da sua mão, de forma simples e segura.",
     "full": "Cadastro indisponível: o limite de contas foi atingido.",
     "invited": "O cadastro é restrito a e-mails autorizados.",
     "closed": "Novos cadastros não estão disponíveis no momento.",
