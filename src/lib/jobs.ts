@@ -7,6 +7,8 @@ const KEEP_MS = 7 * 24 * 3600_000;
 export interface Job {
   id: string;
   kind: Media["kind"] | "text";
+  /** Files that were sent together */
+  count?: number;
   state: "reading" | "ready" | "failed";
   began: number;
   /** What was found, when it is ready */

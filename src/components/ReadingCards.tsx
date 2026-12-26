@@ -1,10 +1,11 @@
 import { router } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Pressable, View } from "react-native";
+import { Image, Pressable, View } from "react-native";
 import { type Job, leftOf, ownJobs } from "@/lib/jobs";
 import { useReadings } from "@/lib/readings";
 import { RADIUS, useTheme } from "@/lib/theme";
+import { Going } from "./motion";
 import { Pulse } from "./MediaButtons";
 import { Button, Icon, Panel, Row, Text } from "./ui";
 
@@ -12,30 +13,49 @@ import { Button, Icon, Panel, Row, Text } from "./ui";
 export function ReadingCard({ job }: { job: Job }) {
   const { t } = useTranslation();
   const theme = useTheme();
-  const { retry, canRetry, forget } = useReadings();
+  const { retry, canRetry, forget, photoOf } = useReadings();
   const isFailed = job.state === "failed";
+  const photo = photoOf(job.id);
   return (
     <Panel>
       <View
         accessibilityLiveRegion="polite"
         style={{ flexDirection: "row", gap: 12 }}
       >
-        <View style={{ width: 20, paddingTop: 3, alignItems: "center" }}>
-          {isFailed ? (
-            <Icon name="alert-triangle" size={18} color={theme.danger} />
-          ) : (
-            <Pulse color={theme.accent} />
-          )}
-        </View>
+        {photo ? (
+          <Image
+            source={{ uri: photo }}
+            aria-hidden
+            style={{
+              width: 54,
+              height: 72,
+              borderRadius: RADIUS.control,
+              backgroundColor: theme.sunken,
+            }}
+          />
+        ) : (
+          <View style={{ width: 20, paddingTop: 3, alignItems: "center" }}>
+            {isFailed ? (
+              <Icon name="alert-triangle" size={18} color={theme.danger} />
+            ) : (
+              <Pulse color={theme.accent} />
+            )}
+          </View>
+        )}
         <View style={{ flex: 1, gap: 3 }}>
           <Text kind="strong">
-            {t(`capture.${isFailed ? "failed" : "reading"}.${job.kind}`)}
+            {(job.count ?? 0) > 1
+              ? t(isFailed ? "capture.failedMany" : "capture.readingMany", {
+                  count: job.count,
+                })
+              : t(`capture.${isFailed ? "failed" : "reading"}.${job.kind}`)}
           </Text>
           <Text kind="small" tone="muted">
             {isFailed ? job.problem : t("capture.readingText")}
           </Text>
         </View>
       </View>
+      {!isFailed && <Going color={theme.accent} track={theme.edge} />}
       {isFailed && (
         <Row wrap style={{ justifyContent: "flex-end" }}>
           <Button

@@ -48,20 +48,21 @@
     "services": "Services",
     "settings": "Settings",
     "team": "Team",
-    "history": "History"
+    "history": "History",
+    "usage": "AI usage"
   },
   "about": {
     "link": "About this system, by {{maker}}",
-    "headline": "Less paperwork. More control of your business.",
-    "what": "From the note to the amount you are owed: services, expenses and team in one place, on your phone or computer.",
+    "headline": "No more copying out your notebook",
+    "what": "Services, expenses and your team are in the same place, and you can follow it all from your phone or computer.",
     "aiTitle": "Record it in seconds",
-    "ai": "Send a photo, an audio recording or a message. Artificial intelligence fills everything in, and you just confirm.",
-    "priceTitle": "Always charge the right amount",
-    "price": "Totals are calculated with your company's rules and the prices agreed with each payer.",
+    "ai": "Send a photo of your notes, a recording or a message. Our AI fills in the fields, and you check them before saving.",
+    "priceTitle": "Charge the right amount",
+    "price": "The total follows your company's rules and the price you agreed with each payer.",
     "moneyTitle": "Know what you are still owed",
-    "money": "Income, expenses and the balance of the month always up to date, without spreadsheets.",
+    "money": "The summary of the month shows what came in, what went out and who hasn't paid yet.",
     "fitTitle": "Shaped to your company",
-    "fit": "Types of service, fields, prices and team access, defined by you.",
+    "fit": "You choose the types of service, the fields, the prices and what each person on the team can do.",
     "contact": "Talk to the developer",
     "contactText": "Found a problem or need a new feature? Write to {{email}}.",
     "bug": "Report a problem",
@@ -120,14 +121,8 @@
     }
   },
   "auth": {
-    "full": "Registration is unavailable: the account limit has been reached.",
-    "invited": "Registration is restricted to authorized email addresses.",
-    "closed": "New registrations are currently unavailable.",
-    "ask": "Request an account",
-    "askText": "Contact us and state the email address you wish to use.",
-    "askSubject": "account request",
-    "pitch": "Your company's services and finances under control.",
-    "pitchText": "Photograph your notes: the total of {{total}} is calculated automatically, for your review.",
+    "pitch": "No more copying out your notebook",
+    "pitchText": "Send a photo of your notes or a recording about the job, and our AI fills in the record and works out how much you are owed.",
     "pageCar": "Silver Gol",
     "pageRoute": "Feira to Salvador",
     "pageTow": "Towing",
@@ -173,8 +168,14 @@
       "number": "1 number",
       "symbol": "1 symbol"
     },
-    "pitchPhone": "Your company under control.",
-    "pitchPhoneText": "Services, expenses and payments in one place."
+    "pitchPhone": "Record it by photo or voice",
+    "pitchPhoneText": "Our AI fills it in and works out the price for you.",
+    "full": "Registration is unavailable: the account limit has been reached.",
+    "invited": "Registration is restricted to authorized email addresses.",
+    "closed": "New registrations are currently unavailable.",
+    "ask": "Request an account",
+    "askText": "Contact us and state the email address you wish to use.",
+    "askSubject": "account request"
   },
   "bill": {
     "agreed": "Closed price",
@@ -243,7 +244,13 @@
     "notRead_one": "{{count}} not processed",
     "notRead_other": "{{count}} not processed",
     "results_one": "{{count}} result",
-    "results_other": "{{count}} results"
+    "results_other": "{{count}} results",
+    "more": "New request",
+    "readingMany_one": "Processing {{count}} file",
+    "readingMany_other": "Processing {{count}} files together",
+    "failedMany_one": "{{count}} file not processed",
+    "failedMany_other": "{{count}} files not processed",
+    "together": "Everything in this request is analyzed together: an audio recording can explain a photo."
   },
   "colors": {
     "blue": "Blue",
@@ -618,8 +625,25 @@
       "short_audio": "Short audio, up to (seconds)",
       "longest_audio": "Maximum audio length (seconds)",
       "photo_mb": "Maximum photo size (MB)",
-      "files": "Files per upload"
-    }
+      "files": "Files per upload",
+      "mcp_daily": "Integration calls per day, per company"
+    },
+    "usedMoney": "Used today: {{amount}}.",
+    "wrongMoney": "Enter an amount of up to 10,000.00.",
+    "holds": "Amount held before each use (approximate, shown to companies)",
+    "hasMoney": "Balance of {{credits}}, plus {{free}} free. Used today: {{today}}.",
+    "amountMoney": "Amount",
+    "metered": "Charge by consumption",
+    "meteredText": "Price charged: minimum + model cost × dollar rate × multiplier, rounded up. Only platform administrators see these numbers.",
+    "meter": {
+      "rate": "Dollar rate",
+      "times": "Cost multiplier",
+      "minimum": "Minimum per use",
+      "step": "Round up to multiples of",
+      "most": "Maximum per use"
+    },
+    "meterExample": "A use that costs {{cost}} is charged {{price}}.",
+    "meterWrong": "Check the values of the charge by consumption."
   },
   "preferences": {
     "title": "Language and appearance",
@@ -725,7 +749,9 @@
       "text_one": "text: {{count}} credit",
       "text_other": "text: {{count}} credits",
       "question_one": "question: {{count}} credit",
-      "question_other": "question: {{count}} credits"
+      "question_other": "question: {{count}} credits",
+      "mcp_one": "integrations: {{count}} credit every 10 calls",
+      "mcp_other": "integrations: {{count}} credits every 10 calls"
     },
     "what": "Each AI reading or question uses credits, refunded in case of failure. Manual entries are free.",
     "own": "Credits",
@@ -746,13 +772,26 @@
       "audio": "Audio",
       "audio_long": "Long audio",
       "text": "Text",
-      "question": "Question"
+      "question": "Question",
+      "mcp": "Integrations (every 10 calls)"
     },
     "reasons": {
       "welcome": "Initial credits",
       "gift": "Platform adjustment",
       "use": "Use",
       "refund": "Refund"
+    },
+    "near": "{{what}}: about {{price}}",
+    "money": {
+      "title": "AI balance",
+      "own": "Balance",
+      "what": "Each reading or question is charged according to the content analyzed: the prices shown are approximate, and the exact one is in the history. Nothing is charged when it fails, and entries made by hand are free.",
+      "today": "Used today",
+      "over": "Insufficient balance. You can still add entries by hand.",
+      "getMore": "To add to your balance, contact support or sponsor the project on GitHub.",
+      "ask": "Request balance",
+      "welcome": "Initial balance",
+      "subject": "Balance request: {{name}}"
     }
   },
   "arta": {
@@ -805,7 +844,12 @@
     "ready": "Finish",
     "paste": "Text",
     "gallery": "Photos",
-    "ai": "Automatic entry"
+    "ai": "Automatic entry",
+    "sending": {
+      "image": "Sending photo…",
+      "audio": "Sending audio…",
+      "images": "Sending photos…"
+    }
   },
   "calendar": {
     "title": "Calendar",
@@ -1084,5 +1128,22 @@
       "team": "E.g.: invite ana@example.com as a manager",
       "history": "E.g.: restore the expense deleted yesterday"
     }
+  },
+  "usage": {
+    "see": "See usage",
+    "title": "AI usage",
+    "text": "How much the company used on AI readings and questions each month. Uses that failed are not charged and don't show here.",
+    "used": "Used this month",
+    "left": "Available",
+    "uses": "Uses",
+    "each": "Average per use",
+    "byDay": "By day",
+    "most": "Highest usage on {{day}}: {{amount}}",
+    "byAction": "By type of use",
+    "count_one": "{{count}} use",
+    "count_other": "{{count}} uses",
+    "none": "No usage this month",
+    "noneText": "AI readings and questions show here.",
+    "mcp": "{{price}} for every 10 calls made by connected apps."
   }
 }

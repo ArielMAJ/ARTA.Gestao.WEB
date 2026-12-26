@@ -8,8 +8,10 @@ import {
   useAdminChange,
   useAiQuality,
   useAllCompanies,
+  useCreditRules,
   useTotals,
 } from "@/lib/data";
+import { worth } from "@/lib/credits";
 import { number } from "@/lib/money";
 import { useTheme } from "@/lib/theme";
 import type { AdminCompany } from "@/lib/types";
@@ -177,6 +179,7 @@ function OneCompany({ company }: { company: AdminCompany }) {
   const { t } = useTranslation();
   const theme = useTheme();
   const { visit } = useCompanies();
+  const currency = useCreditRules().data?.rules.metered?.currency;
   const [isOpen, setIsOpen] = useState(false);
   const [limit, setLimit] = useState(String(company.ai_daily_limit ?? ""));
   const change = useAdminChange<{ suspended: boolean }>(({ suspended }) => [
@@ -224,7 +227,9 @@ function OneCompany({ company }: { company: AdminCompany }) {
                 cost: dollars(company.ai_cost_usd),
               }),
               company.credits != null &&
-                t("credits.left", { count: company.credits }),
+                (currency
+                  ? worth(company.credits, currency)
+                  : t("credits.left", { count: company.credits })),
               company.suspended && t("platform.suspended"),
             ]
               .filter(Boolean)

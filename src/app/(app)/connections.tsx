@@ -16,7 +16,8 @@ import {
   Text,
   Toggle,
 } from "@/components/ui";
-import { useChange, useConnections } from "@/lib/data";
+import { worth } from "@/lib/credits";
+import { useChange, useConnections, useCredits } from "@/lib/data";
 import { dateAndTime } from "@/lib/dates";
 import { useTheme } from "@/lib/theme";
 import { Failed } from "@/components/Toasts";
@@ -26,6 +27,8 @@ export default function Connections() {
   const { t } = useTranslation();
   const theme = useTheme();
   const connections = useConnections();
+  const credits = useCredits().data;
+  const price = credits?.prices.mcp;
   const [adding, setAdding] = useState(false);
   const end = useChange<string>((id) => [
     `connections/${id}`,
@@ -65,6 +68,15 @@ export default function Connections() {
                 </Text>
                 <CopyButton text={address} label={t("common.copy")} />
               </Row>
+              {price !== undefined && price > 0 && (
+                <Text kind="small" tone="muted">
+                  {t("usage.mcp", {
+                    price: credits?.currency
+                      ? worth(price, credits.currency)
+                      : t("credits.left", { count: price }),
+                  })}
+                </Text>
+              )}
               <Text kind="strong">Claude</Text>
               <Text tone="muted">{t("connections.claude")}</Text>
               <Text kind="strong">Gemini CLI</Text>

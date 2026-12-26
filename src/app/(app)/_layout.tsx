@@ -9,8 +9,8 @@ import { View } from "react-native";
 import { AddProvider } from "@/components/Add";
 import { ConfirmEmail } from "@/components/ConfirmEmail";
 import { FirstCompany } from "@/components/FirstCompany";
-import { SkeletonList } from "@/components/Marks";
 import { Navigation } from "@/components/Navigation";
+import { Opening } from "@/components/Opening";
 import { Button, Notice } from "@/components/ui";
 import { useCompanies } from "@/lib/company";
 import { useKeyboardArea } from "@/lib/in-sight";
@@ -18,7 +18,7 @@ import { useMe } from "@/lib/me";
 import { ReadingsProvider } from "@/lib/readings";
 import { returnTo } from "@/lib/return-to";
 import { useSession } from "@/lib/session";
-import { useIsWide, useTheme } from "@/lib/theme";
+import { useIsWide } from "@/lib/theme";
 import { useVisits } from "@/lib/way-back";
 import { useTranslation } from "react-i18next";
 
@@ -26,10 +26,9 @@ export default function AppLayout() {
   const { t } = useTranslation();
   const { token } = useSession();
   const me = useMe();
-  const theme = useTheme();
   const { company, isReady } = useCompanies();
   const path = usePathname();
-  if (token === undefined) return null;
+  if (token === undefined) return <Opening />;
   if (token === null) return <LogInFirst />;
   if (me.error && !me.data) {
     return (
@@ -40,11 +39,7 @@ export default function AppLayout() {
     );
   }
   if (!isReady || !me.data) {
-    return (
-      <View style={{ flex: 1, padding: 24, backgroundColor: theme.ground }}>
-        <SkeletonList />
-      </View>
-    );
+    return <Opening />;
   }
   if (me.data.must_confirm_email) return <ConfirmEmail user={me.data} />;
   if (!company) {
@@ -104,5 +99,5 @@ function LogInFirst() {
     else returnTo.save(address, left);
     setSaved(true);
   }, [address, ended, left]);
-  return saved ? <Redirect href="/login" /> : null;
+  return saved ? <Redirect href="/login" /> : <Opening />;
 }

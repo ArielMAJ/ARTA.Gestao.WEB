@@ -1,7 +1,7 @@
 import { type ReactNode, useEffect, useState } from "react";
 import { Animated, Platform, View } from "react-native";
 import { useTranslation } from "react-i18next";
-import { font, useTheme } from "@/lib/theme";
+import { RADIUS, font, useTheme } from "@/lib/theme";
 import type { Status } from "@/lib/types";
 import { go, useSmooth } from "./motion";
 import { Icon, type IconName, Text } from "./ui";
@@ -209,13 +209,50 @@ export function Skeleton({
   );
 }
 
+/** With the parts that a row or a panel has, and not only a box. */
+function SkeletonCard({ height, index }: { height: number; index: number }) {
+  const theme = useTheme();
+  if (height < 60) return <Skeleton height={height} />;
+  // Not all of them with the same length, as texts never have
+  const long = `${[62, 48, 56][index % 3]}%` as const;
+  const short = `${[34, 42, 28][index % 3]}%` as const;
+  return (
+    <View
+      style={{
+        minHeight: height,
+        padding: 14,
+        gap: 12,
+        justifyContent: "center",
+        borderRadius: RADIUS.panel,
+        borderWidth: 1,
+        borderColor: theme.edge,
+        backgroundColor: theme.surface,
+      }}
+    >
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+        <View style={{ flex: 1 }}>
+          <Skeleton height={14} width={short} />
+        </View>
+        <Skeleton height={16} width={76} />
+      </View>
+      <Skeleton height={12} width={long} />
+      {height > 120 && (
+        <>
+          <Skeleton height={12} width="80%" />
+          <Skeleton height={12} width={short} />
+        </>
+      )}
+    </View>
+  );
+}
+
 /** Rows of a list that is still coming. */
 export function SkeletonList({ rows = 5, height = 76 }) {
   const { t } = useTranslation();
   return (
     <View accessibilityLabel={t("common.loading")} style={{ gap: 10 }}>
       {Array.from({ length: rows }, (_, index) => (
-        <Skeleton key={index} height={height} />
+        <SkeletonCard key={index} height={height} index={index} />
       ))}
     </View>
   );
