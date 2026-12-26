@@ -55,6 +55,71 @@ export function useSmooth(target: number, duration = MOVE_MS): Animated.Value {
   return value;
 }
 
+/** What just arrived comes up a little, instead of being there at once. */
+export function Appear({ children }: { children: ReactNode }) {
+  const [progress] = useState(() => new Animated.Value(0));
+  useEffect(() => {
+    const animation = go(progress, 1, MOVE_MS);
+    animation.start();
+    return () => animation.stop();
+  }, [progress]);
+  return (
+    <Animated.View
+      style={{
+        opacity: progress,
+        transform: [
+          {
+            translateY: progress.interpolate({
+              inputRange: [0, 1],
+              outputRange: [12, 0],
+            }),
+          },
+        ],
+      }}
+    >
+      {children}
+    </Animated.View>
+  );
+}
+
+/** For how long it takes is not known: a light goes from one side to the other. */
+export function Going({ color, track }: { color: string; track: string }) {
+  const [at] = useState(() => new Animated.Value(0));
+  useEffect(() => {
+    const pass = Animated.loop(
+      Animated.sequence([go(at, 1, 1300), go(at, 0, 0)])
+    );
+    pass.start();
+    return () => pass.stop();
+  }, [at]);
+  return (
+    <View
+      aria-hidden
+      style={{
+        height: 4,
+        borderRadius: 2,
+        overflow: "hidden",
+        backgroundColor: track,
+      }}
+    >
+      <Animated.View
+        style={{
+          position: "absolute",
+          top: 0,
+          bottom: 0,
+          width: "40%",
+          borderRadius: 2,
+          backgroundColor: color,
+          left: at.interpolate({
+            inputRange: [0, 1],
+            outputRange: ["-40%", "100%"],
+          }),
+        }}
+      />
+    </View>
+  );
+}
+
 /**
  * Opens and closes what is inside, and moves what is below little by little. While it
  * closes, it shows the last thing it had.

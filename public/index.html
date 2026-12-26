@@ -23,6 +23,81 @@
         color-scheme: dark;
         background-color: #10151b;
       }
+      /* The mark of the app, from the first moment until there is something to show.
+         src/components/Opening.web.tsx takes it away */
+      #opening {
+        position: fixed;
+        inset: 0;
+        z-index: 10;
+        display: grid;
+        place-items: center;
+        background-color: #eff2f5;
+        transition:
+          opacity 260ms ease,
+          visibility 0s;
+      }
+      html[data-mode="dark"] #opening {
+        background-color: #10151b;
+      }
+      #opening.gone {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transition:
+          opacity 260ms ease,
+          visibility 0s 260ms;
+      }
+      #opening svg {
+        width: 84px;
+        height: 84px;
+      }
+      #opening .line,
+      #opening .check {
+        stroke-dasharray: 1;
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        #opening:not(.gone) .line,
+        #opening:not(.gone) .check {
+          animation: 2400ms cubic-bezier(0.4, 0, 0.2, 1) infinite both;
+        }
+        #opening:not(.gone) .one {
+          animation-name: write-one;
+        }
+        #opening:not(.gone) .two {
+          animation-name: write-two;
+        }
+        #opening:not(.gone) .marker {
+          animation-name: write-marker;
+        }
+        #opening:not(.gone) .check {
+          animation-name: write-check;
+        }
+      }
+      /* It is written, highlighted and checked, and begins again */
+      @keyframes write-one {
+        0% { stroke-dashoffset: 1; opacity: 0; }
+        2% { opacity: 1; }
+        18%, 88% { stroke-dashoffset: 0; opacity: 1; }
+        100% { stroke-dashoffset: 0; opacity: 0; }
+      }
+      @keyframes write-two {
+        0%, 14% { stroke-dashoffset: 1; opacity: 0; }
+        16% { opacity: 1; }
+        32%, 88% { stroke-dashoffset: 0; opacity: 1; }
+        100% { stroke-dashoffset: 0; opacity: 0; }
+      }
+      @keyframes write-marker {
+        0%, 30% { stroke-dashoffset: 1; opacity: 0; }
+        32% { opacity: 1; }
+        54%, 88% { stroke-dashoffset: 0; opacity: 1; }
+        100% { stroke-dashoffset: 0; opacity: 0; }
+      }
+      @keyframes write-check {
+        0%, 52% { stroke-dashoffset: 1; opacity: 0; }
+        54% { opacity: 1; }
+        68%, 88% { stroke-dashoffset: 0; opacity: 1; }
+        100% { stroke-dashoffset: 0; opacity: 0; }
+      }
       /* While someone changes between light and dark */
       @media (prefers-reduced-motion: no-preference) {
         html.changing,
@@ -93,6 +168,15 @@
   <body>
     <!-- Use static rendering with Expo Router to support running without JavaScript. -->
     <noscript> You need to enable JavaScript to run this app. </noscript>
+    <div id="opening" role="img" aria-label="ARTA Gestão de Empresas">
+      <svg viewBox="0 0 1024 1024" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect width="1024" height="1024" rx="236" fill="#10243F" />
+        <path class="line one" pathLength="1" d="M252 330H772" stroke="#F1F5FA" stroke-width="64" />
+        <path class="line two" pathLength="1" d="M252 500H620" stroke="#F1F5FA" stroke-width="64" />
+        <path class="line marker" pathLength="1" d="M232 694 792 676" stroke="#E8F364" stroke-width="150" />
+        <path class="check" pathLength="1" d="m300 690 62 60 118-130" stroke="#10243F" stroke-width="52" />
+      </svg>
+    </div>
     <!-- The root element for your Expo app. -->
     <div id="root"></div>
 </body>

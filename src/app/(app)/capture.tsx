@@ -7,6 +7,7 @@ import { CreditsLeft } from "@/components/Credits";
 import { Drafts, type Reading } from "@/components/Drafts";
 import { MediaButtons } from "@/components/MediaButtons";
 import { Heard, ReadingCard } from "@/components/ReadingCards";
+import { Appear, Reveal } from "@/components/motion";
 import { Button, Field, Panel, Row, Screen, Text } from "@/components/ui";
 import { useFeature } from "@/lib/me";
 import type { Media } from "@/lib/media";
@@ -23,7 +24,10 @@ export default function CapturePage() {
   const [note, setNote] = useState("");
   const { jobs: all, start, finish, tidy, open } = useReadings();
   const jobs = ownJobs(all);
-  const { open: asked } = useLocalSearchParams<{ open?: string }>();
+  const { open: asked, write } = useLocalSearchParams<{
+    open?: string;
+    write?: string;
+  }>();
   // What was finished before this visit doesn't show again
   useEffect(tidy, []); // eslint-disable-line
   useEffect(() => {
@@ -43,8 +47,13 @@ export default function CapturePage() {
       .map((draft, position) => ({ captureId: id, position, draft }))
       .filter(({ position }) => !before.has(`${id}.${position}`))
   );
+  // With something to look at, asking for more waits behind a button
+  const isBusy = readings.length > 0 || others.length > 0;
+  const [isAdding, setIsAdding] = useState(write === "yes");
+  const showsForm = canRead && (!isBusy || isAdding);
   const send = () => {
     toast.clear();
+    setIsAdding(false);
     start(media, note.trim());
     setMedia([]);
     setNote("");
@@ -61,7 +70,9 @@ export default function CapturePage() {
     >
       {/* What was read comes first, and what else to send stays below */}
       {others.map((job) => (
-        <ReadingCard key={job.id} job={job} />
+        <Appear key={job.id}>
+          <ReadingCard job={job} />
+        </Appear>
       ))}
       {ready.map(
         (job) =>
@@ -86,7 +97,17 @@ export default function CapturePage() {
           }}
         />
       )}
-      {canRead && (
+      {canRead && !showsForm && (
+        <Row wrap style={{ justifyContent: "space-between" }}>
+          <Button
+            icon="plus"
+            label={t("capture.more")}
+            onPress={() => setIsAdding(true)}
+          />
+          <CreditsLeft page="capture" compact />
+        </Row>
+      )}
+      <Reveal open={showsForm} gap={14}>
         <Panel>
           <CreditsLeft page="capture" />
           <MediaButtons
@@ -103,6 +124,11 @@ export default function CapturePage() {
             onChangeText={setNote}
             style={{ minHeight: 96, textAlignVertical: "top" }}
           />
+          <Reveal open={media.length + (note.trim() ? 1 : 0) > 1} gap={14}>
+            <Text kind="small" tone="muted">
+              {t("capture.together")}
+            </Text>
+          </Reveal>
           <Button
             kind="main"
             roomy
@@ -112,7 +138,7 @@ export default function CapturePage() {
             onPress={send}
           />
         </Panel>
-      )}
+      </Reveal>
       {!readings.length && !others.some(({ state }) => state === "reading") && (
         <View style={{ gap: 10 }}>
           <Text tone="muted">

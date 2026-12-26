@@ -1,7 +1,13 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
-import { CREDIT_ACTIONS, readAmount } from "@/lib/credits";
+import {
+  CREDIT_ACTIONS,
+  meteredPrice,
+  readAmount,
+  worth,
+  writeAmount,
+} from "@/lib/credits";
 import { useAdminChange, useCompanyCredits, useCreditRules } from "@/lib/data";
 import { number } from "@/lib/money";
 import { useFollow } from "@/lib/follow";
@@ -12,6 +18,7 @@ import type {
   CreditAction,
   CreditRules,
   Limits,
+  Metered,
   OwnCreditRules,
 } from "@/lib/types";
 import { CreditLines } from "./Credits";
@@ -29,11 +36,6 @@ import {
   Toggle,
 } from "./ui";
 import { Failed } from "./Toasts";
-
-const text = (amount: number | null) => (amount === null ? "" : String(amount));
-
-/** Of a number that has to be there: empty is zero */
-const amountOf = (written: string) => readAmount(written) ?? 0;
 
 function Amounts({ children }: { children: React.ReactNode }) {
   return (
@@ -54,8 +56,10 @@ function Amount({
   label,
   tip,
   value,
+  currency,
   onChange,
 }: {
+  currency?: string | null;
   label: string;
   tip?: Term;
   value: string;
@@ -68,11 +72,11 @@ function Amount({
         label={label}
         tip={tip}
         error={
-          readAmount(value) === undefined
-            ? t("platform.wrongAmount")
+          readAmount(value, currency) === undefined
+            ? t(currency ? "platform.wrongMoney" : "platform.wrongAmount")
             : undefined
         }
-        keyboardType="number-pad"
+        keyboardType={currency ? "decimal-pad" : "number-pad"}
         value={value}
         onChangeText={onChange}
       />
@@ -95,7 +99,13 @@ export function CreditsPanel() {
       <Fetched query={rules} placeholder={<SkeletonList rows={2} />}>
         {(data) => (
           <>
-            <Text>{t("platform.usedToday", { count: data.used_today })}</Text>
+            <Text>
+              {data.rules.metered
+                ? t("platform.usedMoney", {
+                    amount: worth(data.used_today, data.rules.metered.currency),
+                  })
+                : t("platform.usedToday", { count: data.used_today })}
+            </Text>
             <RulesForm key={JSON.stringify(data.rules)} rules={data.rules} />
           </>
         )}
@@ -106,6 +116,13 @@ export function CreditsPanel() {
 
 function RulesForm({ rules }: { rules: CreditRules }) {
   const { t } = useTranslation();
+  const currency = rules.metered?.currency;
+  // Only the ones that the server knows
+  const actions = CREDIT_ACTIONS.filter((action) => action in rules.prices);
+  const text = (amount: number | null) => writeAmount(amount, currency);
+  /** Of a number that has to be there: empty is zero */
+  const amountOf = (written: string) => readAmount(written, currency) ?? 0;
+  const [metered, setMetered] = useState(rules.metered ?? null);
   const [starting, setStarting] = useState(text(rules.starting_credits));
   const [allowance, setAllowance] = useState(text(rules.allowance));
   const [period, setPeriod] = useState(rules.allowance_period);
@@ -114,7 +131,7 @@ function RulesForm({ rules }: { rules: CreditRules }) {
   const [prices, setPrices] = useState(
     () =>
       Object.fromEntries(
-        CREDIT_ACTIONS.map((action) => [action, text(rules.prices[action])])
+        actions.map((action) => [action, text(rules.prices[action])])
       ) as Record<CreditAction, string>
   );
   const save = useAdminChange<CreditRules>((body) => [
@@ -128,22 +145,26 @@ function RulesForm({ rules }: { rules: CreditRules }) {
     allLimit,
     ...Object.values(prices),
   ];
-  const isWrong = written.some((value) => readAmount(value) === undefined);
+  const isWrong = written.some(
+    (value) => readAmount(value, currency) === undefined
+  );
   const send = () =>
     save.mutate({
       starting_credits: amountOf(starting),
       allowance: amountOf(allowance),
       allowance_period: period,
-      owner_daily_limit: readAmount(ownerLimit) ?? null,
-      project_daily_limit: readAmount(allLimit) ?? null,
+      owner_daily_limit: readAmount(ownerLimit, currency) ?? null,
+      project_daily_limit: readAmount(allLimit, currency) ?? null,
       prices: Object.fromEntries(
-        CREDIT_ACTIONS.map((action) => [action, amountOf(prices[action])])
+        actions.map((action) => [action, amountOf(prices[action])])
       ) as CreditRules["prices"],
+      metered,
     });
   return (
     <View style={{ gap: 14 }}>
       <Amounts>
         <Amount
+          currency={currency}
           label={t("platform.starting")}
           tip={{
             title: t("platform.starting"),
@@ -153,6 +174,7 @@ function RulesForm({ rules }: { rules: CreditRules }) {
           onChange={setStarting}
         />
         <Amount
+          currency={currency}
           label={t("platform.allowance")}
           tip={{
             title: t("platform.allowance"),
@@ -173,6 +195,7 @@ function RulesForm({ rules }: { rules: CreditRules }) {
       />
       <Amounts>
         <Amount
+          currency={currency}
           label={t("platform.ownerLimit")}
           tip={{
             title: t("platform.ownerLimit"),
@@ -182,6 +205,7 @@ function RulesForm({ rules }: { rules: CreditRules }) {
           onChange={setOwnerLimit}
         />
         <Amount
+          currency={currency}
           label={t("platform.allLimit")}
           tip={{
             title: t("platform.allLimit"),
@@ -191,10 +215,13 @@ function RulesForm({ rules }: { rules: CreditRules }) {
           onChange={setAllLimit}
         />
       </Amounts>
-      <Text kind="strong">{t("platform.prices")}</Text>
+      <Text kind="strong">
+        {t(currency ? "platform.holds" : "platform.prices")}
+      </Text>
       <Amounts>
-        {CREDIT_ACTIONS.map((action) => (
+        {actions.map((action) => (
           <Amount
+            currency={currency}
             key={action}
             label={t(`credits.actions.${action}`)}
             value={prices[action]}
@@ -202,16 +229,94 @@ function RulesForm({ rules }: { rules: CreditRules }) {
           />
         ))}
       </Amounts>
+      {rules.metered && (
+        <MeteredForm rules={rules.metered} onChange={setMetered} />
+      )}
       <Failed error={save.error} />
       <Row>
         <Button
           kind="main"
           label={t("common.save")}
-          disabled={isWrong}
+          disabled={isWrong || (!!rules.metered && !metered)}
           busy={save.isPending}
           onPress={send}
         />
       </Row>
+    </View>
+  );
+}
+
+const METER = ["rate", "times", "minimum", "step", "most"] as const;
+
+/** How the price follows what each use cost. Null while something is wrong. */
+function MeteredForm({
+  rules,
+  onChange,
+}: {
+  rules: Metered;
+  onChange: (rules: Metered | null) => void;
+}) {
+  const { t } = useTranslation();
+  const { currency } = rules;
+  const isMoney = (name: string) => name !== "rate" && name !== "times";
+  const [written, setWritten] = useState(
+    () =>
+      Object.fromEntries(
+        METER.map((name) => [
+          name,
+          isMoney(name)
+            ? writeAmount(rules[name], currency)
+            : String(rules[name]).replace(".", ","),
+        ])
+      ) as Record<(typeof METER)[number], string>
+  );
+  const read = (all: typeof written): Metered | null => {
+    const next = { currency } as Metered;
+    for (const name of METER) {
+      const value = isMoney(name)
+        ? (readAmount(all[name], currency) ?? NaN)
+        : Number(all[name].replace(",", ".") || NaN);
+      const least = name === "minimum" ? 0 : name === "rate" ? 0.01 : 1;
+      if (!(value >= least && (name !== "times" || value <= 1000))) return null;
+      next[name] = value;
+    }
+    return next.step <= 1000 ? next : null;
+  };
+  const now = read(written);
+  return (
+    <View style={{ gap: 12 }}>
+      <Label
+        tip={{ title: t("platform.metered"), text: t("platform.meteredText") }}
+      >
+        {t("platform.metered")}
+      </Label>
+      <Amounts>
+        {METER.map((name) => (
+          <View
+            key={name}
+            style={{ flexGrow: 1, flexBasis: 200, maxWidth: 320 }}
+          >
+            <Field
+              label={t(`platform.meter.${name}`)}
+              keyboardType="decimal-pad"
+              value={written[name]}
+              onChangeText={(text) => {
+                const next = { ...written, [name]: text };
+                setWritten(next);
+                onChange(read(next));
+              }}
+            />
+          </View>
+        ))}
+      </Amounts>
+      <Text kind="small" tone={now ? "muted" : "danger"}>
+        {now
+          ? t("platform.meterExample", {
+              cost: "US$ 0.01",
+              price: worth(meteredPrice(now, 0.01), currency),
+            })
+          : t("platform.meterWrong")}
+      </Text>
     </View>
   );
 }
@@ -221,6 +326,7 @@ const LIMITS = [
   ["longest_audio", 5, 120],
   ["photo_mb", 0.5, 4],
   ["files", 1, 4],
+  ["mcp_daily", 10, 100_000],
 ] as const;
 
 /** Of what is sent to the AI, for every company. */
@@ -317,8 +423,12 @@ export function CompanyCredits({ id }: { id: string }) {
             key={JSON.stringify(data.own_rules)}
             id={id}
             rules={data.own_rules}
+            currency={data.currency}
           />
-          <CreditLines lines={data.history.slice(0, 8)} />
+          <CreditLines
+            lines={data.history.slice(0, 8)}
+            currency={data.currency}
+          />
         </>
       )}
     </Fetched>
@@ -326,29 +436,33 @@ export function CompanyCredits({ id }: { id: string }) {
 }
 
 const GIFTS = [10, 50, 200];
+/** In cents */
+const MONEY_GIFTS = [500, 2000, 5000];
 
 function Give({ id, credits }: { id: string; credits: AdminCredits }) {
   const { t } = useTranslation();
-  const [amount, setAmount] = useState("50");
+  const { currency } = credits;
+  const gifts = currency ? MONEY_GIFTS : GIFTS;
+  const [amount, setAmount] = useState(writeAmount(gifts[1], currency));
   const give = useAdminChange<number>((amount) => [
     `companies/${id}/credits`,
     { body: { amount } },
   ]);
-  const chosen = readAmount(amount);
+  const chosen = readAmount(amount, currency);
   return (
     <View style={{ gap: 10 }}>
       <Text>
-        {t("platform.has", {
-          credits: number(credits.credits),
-          free: number(credits.allowance_left),
-          today: number(credits.used_today),
+        {t(currency ? "platform.hasMoney" : "platform.has", {
+          credits: worth(credits.credits, currency),
+          free: worth(credits.allowance_left, currency),
+          today: worth(credits.used_today, currency),
         })}
       </Text>
       <Row wrap style={{ alignItems: "flex-end" }}>
         <View style={{ width: 120 }}>
           <Field
-            label={t("platform.amount")}
-            keyboardType="number-pad"
+            label={t(currency ? "platform.amountMoney" : "platform.amount")}
+            keyboardType={currency ? "decimal-pad" : "number-pad"}
             value={amount}
             onChangeText={setAmount}
           />
@@ -369,11 +483,11 @@ function Give({ id, credits }: { id: string; credits: AdminCredits }) {
         />
       </Row>
       <Row wrap>
-        {GIFTS.map((gift) => (
+        {gifts.map((gift) => (
           <Button
             key={gift}
-            label={number(gift)}
-            onPress={() => setAmount(String(gift))}
+            label={worth(gift, currency)}
+            onPress={() => setAmount(writeAmount(gift, currency))}
           />
         ))}
       </Row>
@@ -382,8 +496,17 @@ function Give({ id, credits }: { id: string; credits: AdminCredits }) {
   );
 }
 
-function OwnRules({ id, rules }: { id: string; rules: OwnCreditRules }) {
+function OwnRules({
+  id,
+  rules,
+  currency,
+}: {
+  id: string;
+  rules: OwnCreditRules;
+  currency?: string | null;
+}) {
   const { t } = useTranslation();
+  const text = (amount: number | null) => writeAmount(amount, currency);
   const [allowance, setAllowance] = useState(text(rules.allowance));
   const [limit, setLimit] = useState(text(rules.daily_limit));
   const [unlimited, setUnlimited] = useState(rules.unlimited);
@@ -391,11 +514,15 @@ function OwnRules({ id, rules }: { id: string; rules: OwnCreditRules }) {
     `companies/${id}/credits`,
     { method: "PUT", body },
   ]);
-  const [free, most] = [readAmount(allowance), readAmount(limit)];
+  const [free, most] = [
+    readAmount(allowance, currency),
+    readAmount(limit, currency),
+  ];
   return (
     <View style={{ gap: 12 }}>
       <Amounts>
         <Amount
+          currency={currency}
           label={t("platform.ownAllowance")}
           tip={{
             title: t("platform.ownAllowance"),
@@ -405,6 +532,7 @@ function OwnRules({ id, rules }: { id: string; rules: OwnCreditRules }) {
           onChange={setAllowance}
         />
         <Amount
+          currency={currency}
           label={t("platform.ownLimit")}
           tip={{ title: t("platform.ownLimit"), text: t("platform.usualHint") }}
           value={limit}

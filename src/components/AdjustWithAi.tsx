@@ -223,7 +223,7 @@ function AdjustSheet({
     onClose();
   }, [isReady]); // eslint-disable-line
   const send = (media: Media[], note: string) => {
-    const [first] = start(media, note, target());
+    const first = start(media, note, target());
     watch(first);
     setId(first);
   };
@@ -286,8 +286,7 @@ function AskSheet({
           disabled={!media.length && !note.trim()}
           onPress={() => {
             toast.clear();
-            // One recording is one request
-            onSend(media.slice(-1), note.trim());
+            onSend(media, note.trim());
           }}
         />
       }

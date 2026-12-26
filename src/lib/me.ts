@@ -23,8 +23,12 @@ const USUAL: Limits = {
   longest_audio: 60,
   photo_mb: 2,
   files: 4,
+  mcp_daily: 2000,
 };
-export const useLimits = (): Limits => useMe().data?.limits ?? USUAL;
+export const useLimits = (): Limits => ({
+  ...USUAL,
+  ...useMe().data?.limits,
+});
 
 /** For who didn't log in: whether at least some people have it. Undefined until known */
 export function useSomeHave(key: FeatureKey): boolean | undefined {

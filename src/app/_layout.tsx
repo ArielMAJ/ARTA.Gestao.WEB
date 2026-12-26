@@ -9,6 +9,7 @@ import { DefaultTheme, Stack, ThemeProvider } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useState } from "react";
 import { SafeAreaProvider } from "react-native-safe-area-context";
+import { Opening } from "@/components/Opening";
 import { Toasts } from "@/components/Toasts";
 import { languagePreference } from "@/i18n/language";
 import { ApiError } from "@/lib/api";
@@ -43,7 +44,9 @@ export default function RootLayout() {
   const mode = useMode();
   useFocusInSight();
   useEffect(() => paintBrowser(mode), [mode]);
-  if ((!fontsLoaded && !fontsError) || !language || !theme) return null;
+  if ((!fontsLoaded && !fontsError) || !language || !theme) {
+    return <Opening />;
+  }
   return (
     <SafeAreaProvider>
       <QueryClientProvider client={queryClient}>
