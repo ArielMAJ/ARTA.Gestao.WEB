@@ -117,6 +117,8 @@ export function CreditsPanel() {
 function RulesForm({ rules }: { rules: CreditRules }) {
   const { t } = useTranslation();
   const currency = rules.metered?.currency;
+  // Only the ones that the server knows
+  const actions = CREDIT_ACTIONS.filter((action) => action in rules.prices);
   const text = (amount: number | null) => writeAmount(amount, currency);
   /** Of a number that has to be there: empty is zero */
   const amountOf = (written: string) => readAmount(written, currency) ?? 0;
@@ -129,7 +131,7 @@ function RulesForm({ rules }: { rules: CreditRules }) {
   const [prices, setPrices] = useState(
     () =>
       Object.fromEntries(
-        CREDIT_ACTIONS.map((action) => [action, text(rules.prices[action])])
+        actions.map((action) => [action, text(rules.prices[action])])
       ) as Record<CreditAction, string>
   );
   const save = useAdminChange<CreditRules>((body) => [
@@ -154,7 +156,7 @@ function RulesForm({ rules }: { rules: CreditRules }) {
       owner_daily_limit: readAmount(ownerLimit, currency) ?? null,
       project_daily_limit: readAmount(allLimit, currency) ?? null,
       prices: Object.fromEntries(
-        CREDIT_ACTIONS.map((action) => [action, amountOf(prices[action])])
+        actions.map((action) => [action, amountOf(prices[action])])
       ) as CreditRules["prices"],
       metered,
     });
@@ -217,7 +219,7 @@ function RulesForm({ rules }: { rules: CreditRules }) {
         {t(currency ? "platform.holds" : "platform.prices")}
       </Text>
       <Amounts>
-        {CREDIT_ACTIONS.map((action) => (
+        {actions.map((action) => (
           <Amount
             currency={currency}
             key={action}
