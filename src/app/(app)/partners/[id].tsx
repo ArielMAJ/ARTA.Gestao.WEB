@@ -150,9 +150,10 @@ function PartnerForm({
   const submit = () => {
     setShows(true);
     if (!isRight) return showFirstProblem();
-    save.mutate(current(), {
+    const partner = current();
+    save.mutate(partner, {
       onSuccess: ({ id }) => {
-        if (savedProposed(page)) return goBackTo("/capture");
+        if (savedProposed(page, partner)) return goBackTo("/capture");
         if (then !== "back") return leaveTo("/partners");
         pick("partner", id);
         goBackTo("/services/new");
