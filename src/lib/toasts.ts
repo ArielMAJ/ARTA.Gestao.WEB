@@ -8,6 +8,8 @@ export interface Toast {
   text: string;
   /** How many times it was shown, as the same text doesn't appear twice */
   times: number;
+  /** One thing to do about it, such as undoing */
+  action?: { label: string; onPress: () => void };
   /** Going away before its time */
   leaving?: boolean;
 }
@@ -32,18 +34,20 @@ export const timeToRead = (text: string): number =>
 
 /** Short messages that appear over any page and go away by themselves. */
 export const toast = {
-  show(text: string, tone: ToastTone = "danger") {
+  show(text: string, tone: ToastTone = "danger", action?: Toast["action"]) {
     if (toasts.some((one) => one.text === text)) {
       change(
         toasts.map((one) =>
           one.text === text
-            ? { ...one, tone, times: one.times + 1, leaving: false }
+            ? { ...one, tone, action, times: one.times + 1, leaving: false }
             : one
         )
       );
       return;
     }
-    change([...toasts, { id: ++lastId, tone, text, times: 1 }].slice(-MOST));
+    change(
+      [...toasts, { id: ++lastId, tone, text, action, times: 1 }].slice(-MOST)
+    );
   },
   /** When it isn't true anymore, such as when someone tries again. */
   hide(text?: string) {

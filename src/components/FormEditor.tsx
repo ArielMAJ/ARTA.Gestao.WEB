@@ -16,6 +16,7 @@ import { type Written, isNumeric, keyFrom, readWritten } from "@/lib/values";
 import { Bill } from "./Bill";
 import { DraftNotice } from "./DraftNotice";
 import { FieldInput } from "./FieldInput";
+import { SaveBar } from "./SaveBar";
 import { Reveal } from "./motion";
 import {
   Button,
@@ -479,10 +480,7 @@ function Editor({
           <Failed error={error} />
           {canEdit && (
             <>
-              <Button
-                kind="main"
-                roomy
-                icon="check"
+              <SaveBar
                 label={t("common.save")}
                 disabled={!isRight || !isChanged}
                 busy={isSaving}

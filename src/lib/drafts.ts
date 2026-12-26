@@ -3,8 +3,10 @@ import { Platform } from "react-native";
 import { useSession } from "./session";
 import { settings } from "./settings-storage";
 
-/** Of each account, as others can use the same browser */
-const keyOf = (account: string, id: string) => `gestao.draft.${account}.${id}`;
+/** Of each account, as others can use the same browser. The number changes when old ones
+ * would be read in another way */
+const keyOf = (account: string, id: string) =>
+  `gestao.draft.2.${account}.${id}`;
 // What phones have for this is only for small things
 const CAN_KEEP = Platform.OS === "web";
 const KEEP_AFTER_MS = 500;

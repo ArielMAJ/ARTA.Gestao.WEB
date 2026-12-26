@@ -3,16 +3,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, View } from "react-native";
 import { SkeletonList } from "@/components/Marks";
-import {
-  Button,
-  Chip,
-  Empty,
-  Fetched,
-  Icon,
-  Row,
-  Screen,
-  Text,
-} from "@/components/ui";
+import { Chip, Empty, Fetched, Icon, Row, Screen, Text } from "@/components/ui";
 import { useRights } from "@/lib/company";
 import { useForms, usePartners } from "@/lib/data";
 import { money, number } from "@/lib/money";
@@ -44,15 +35,14 @@ export default function Partners() {
     <Screen
       title={t("nav.partners")}
       subtitle={t("partners.subtitle")}
-      actions={
-        changesAll && (
-          <Button
-            kind="main"
-            icon="plus"
-            label={t("partners.add")}
-            onPress={() => router.navigate("/partners/new")}
-          />
-        )
+      main={
+        changesAll
+          ? {
+              icon: "plus",
+              label: t("partners.add"),
+              onPress: () => router.navigate("/partners/new"),
+            }
+          : undefined
       }
     >
       {hasOld && (

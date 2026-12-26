@@ -17,31 +17,21 @@ import { Button, Icon, Row, Text } from "./ui";
 const MAX_SECONDS = 120;
 export const MAX_FILES = 4;
 
-/** Photos and recordings, which only go when the person asks to read them. */
-export function MediaButtons({
-  media,
-  onChange,
+/** Photos of the camera or of the phone, and what someone says. */
+export function useMediaInput({
+  room,
+  onAdd,
   onProblem,
-  compact,
 }: {
-  media: Media[];
-  onChange: (media: Media[]) => void;
+  /** How many more can be added */
+  room: number;
+  onAdd: (media: Media[]) => void;
   onProblem: (message: string) => void;
-  /** Beside a field, only with the icons */
-  compact?: boolean;
 }) {
   const { t } = useTranslation();
-  const theme = useTheme();
-  const wide = useIsWide();
   const recorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
   const [seconds, setSeconds] = useState<number | null>(null);
   const isRecording = seconds !== null;
-  const latest = useRef(media);
-  latest.current = media;
-  const isFull = media.length >= MAX_FILES;
-
-  const add = (more: Media[]) =>
-    onChange([...latest.current, ...more].slice(0, MAX_FILES));
 
   const pick = async (from: "camera" | "library") => {
     try {
@@ -53,14 +43,14 @@ export function MediaButtons({
         mediaTypes: ["images"],
         quality: 1,
         allowsMultipleSelection: from === "library",
-        selectionLimit: MAX_FILES - media.length,
+        selectionLimit: room,
       };
       const chosen =
         from === "camera"
           ? await ImagePicker.launchCameraAsync(options)
           : await ImagePicker.launchImageLibraryAsync(options);
       if (chosen.canceled) return;
-      add(
+      onAdd(
         await Promise.all(
           chosen.assets.map(({ uri, width, height }) =>
             fromPhoto(uri, width, height)
@@ -76,10 +66,15 @@ export function MediaButtons({
     setSeconds(null);
     try {
       await recorder.stop();
-      if (recorder.uri) add([await fromRecording(recorder.uri)]);
+      if (recorder.uri) onAdd([await fromRecording(recorder.uri)]);
     } catch {
       onProblem(t("capture.badAudio"));
     }
+  };
+  /** Without using what was said */
+  const cancel = async () => {
+    setSeconds(null);
+    await recorder.stop().catch(() => null);
   };
   const record = async () => {
     try {
@@ -111,6 +106,33 @@ export function MediaButtons({
   }, [seconds]);
 
   const time = `${Math.floor((seconds ?? 0) / 60)}:${String((seconds ?? 0) % 60).padStart(2, "0")}`;
+  return { pick, record, stop, cancel, isRecording, time };
+}
+
+/** Photos and recordings, which only go when the person asks to read them. */
+export function MediaButtons({
+  media,
+  onChange,
+  onProblem,
+  compact,
+}: {
+  media: Media[];
+  onChange: (media: Media[]) => void;
+  onProblem: (message: string) => void;
+  /** Beside a field, only with the icons */
+  compact?: boolean;
+}) {
+  const { t } = useTranslation();
+  const theme = useTheme();
+  const wide = useIsWide();
+  const latest = useRef(media);
+  latest.current = media;
+  const isFull = media.length >= MAX_FILES;
+  const { pick, record, stop, isRecording, time } = useMediaInput({
+    room: MAX_FILES - media.length,
+    onAdd: (more) => onChange([...latest.current, ...more].slice(0, MAX_FILES)),
+    onProblem,
+  });
   return (
     <View style={{ gap: 12 }}>
       {media.length > 0 && (
@@ -222,7 +244,7 @@ export function MediaButtons({
 }
 
 /** Says that the microphone is on. */
-function Pulse() {
+export function Pulse() {
   const theme = useTheme();
   const [isBig, setIsBig] = useState(true);
   useEffect(() => {

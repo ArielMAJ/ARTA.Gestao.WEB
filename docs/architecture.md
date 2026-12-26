@@ -24,6 +24,16 @@ What fails after a press, and passing news such as a login that ended, show in a
 that leaves by itself. `<Failed error={...} />` does it for a mutation. What people need in order to go on stays in the page,
 in a `Notice`: a page that didn't load, a link that doesn't work, or what to fix.
 
+**Most people use it on a phone, with one hand.** What each page is for (`main` of `Screen`) floats by the thumb, `SaveBar`
+follows a form to its end with the total beside the button, and a `Sheet` only uses what the keyboard and the bars of the
+browser leave to see (`lib/visible-area`). The "+" opens over any page (`components/Add`): with the AI, one press takes a
+picture or records, and the page that reads it (`lib/pending`) finds out if it is a service, an expense or something to
+register.
+
+What is deleted goes at once and can be undone in the toast, or later in the history, which only the admins of the
+company see. The status of a service changes on the screen before the answer, and one change goes after the other, so it
+never comes back by itself.
+
 ## 2. A service from a photo
 
 ```mermaid

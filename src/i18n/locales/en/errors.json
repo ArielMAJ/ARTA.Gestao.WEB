@@ -64,5 +64,7 @@
   "ARTA_EXPIRED": "This login took too long or was already used. Begin again.",
   "ARTA_OFF": "The login with ARTA is off now.",
   "ARTA_CONNECTED": "This ARTA account is already connected to another account here.",
-  "ONLY_LOGIN": "Choose a password first, or you can't log in anymore."
+  "ONLY_LOGIN": "Choose a password first, or you can't log in anymore.",
+  "NO_LABEL": "Say who pays, the customer or what it was.",
+  "NO_PRICE": "Fill in the price."
 }

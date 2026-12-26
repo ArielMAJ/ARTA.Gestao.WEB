@@ -1,34 +1,62 @@
 import i18n from "@/i18n";
 
-/** Everything here is in Brazil, also for who reads the app in English */
-const CURRENCY = "BRL";
+/** Of the company that is open. The page begins again when it changes */
+let currency: string = "BRL";
+export const setCurrency = (next: string) => void (currency = next);
 
-export const money = (value: string | number): string =>
-  Number(value).toLocaleString(i18n.language, {
+const inCurrency = (digits?: number) =>
+  new Intl.NumberFormat(i18n.language, {
     style: "currency",
-    currency: CURRENCY,
+    currency,
     // Spanish would write BRL
     currencyDisplay: "narrowSymbol",
+    maximumFractionDigits: digits,
   });
+
+/** Some have no cents, such as the guarani */
+const placesOf = () => inCurrency().resolvedOptions().maximumFractionDigits!;
+
+export const symbol = (): string =>
+  inCurrency()
+    .formatToParts(0)
+    .find(({ type }) => type === "currency")?.value ?? currency;
+
+export const money = (value: string | number): string =>
+  inCurrency().format(Number(value));
 
 /** Without the cents, for big numbers in small places */
 export const shortMoney = (value: string | number): string =>
-  Number(value).toLocaleString(i18n.language, {
-    style: "currency",
-    currency: CURRENCY,
-    currencyDisplay: "narrowSymbol",
-    maximumFractionDigits: 0,
-  });
+  inCurrency(0).format(Number(value));
 
 export const number = (value: string | number): string =>
   Number(value).toLocaleString(i18n.language, { maximumFractionDigits: 3 });
 
 /** Money as it is written by hand, without the symbol */
-export const figure = (value: number): string =>
+export const figure = (value: number, places = 2): string =>
   value.toLocaleString(i18n.language, {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
+    minimumFractionDigits: places,
+    maximumFractionDigits: places,
+    // Spanish leaves it out of 1.250
+    useGrouping: "always" as unknown as boolean,
   });
+
+/** More than this isn't a price */
+const MOST_DIGITS = 9;
+const digitsOf = (text: string) =>
+  text.replace(/\D/g, "").replace(/^0+/, "").slice(0, MOST_DIGITS);
+
+/** While it is written, the numbers come in from the right: 1, 12, 125 is 1,25. */
+export function maskMoney(text: string): string {
+  const digits = digitsOf(text);
+  const places = placesOf();
+  return digits ? figure(Number(digits) / 10 ** places, places) : "";
+}
+
+/** What `maskMoney` wrote, as the API wants it. */
+export function readMoney(text: string): string {
+  const digits = digitsOf(text);
+  return digits ? (Number(digits) / 10 ** placesOf()).toFixed(2) : "";
+}
 
 /**
  * What someone wrote, as the API wants it: "1.250,50", "1250,5" and "1,250.50" are all
@@ -63,7 +91,8 @@ export function writeNumber(
   isMoney = false
 ): string {
   if (typeof written !== "string" || !written) return "";
-  const value = isMoney ? Number(written).toFixed(2) : written;
+  if (isMoney) return figure(Number(written), placesOf());
+  const value = written;
   const usesComma = i18n.language !== "en";
   return usesComma ? value.replace(".", ",") : value;
 }

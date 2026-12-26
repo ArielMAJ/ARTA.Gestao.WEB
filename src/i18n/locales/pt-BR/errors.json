@@ -64,5 +64,7 @@
   "ARTA_EXPIRED": "Este login demorou demais ou já foi usado. Comece de novo.",
   "ARTA_OFF": "O login com a ARTA está desligado agora.",
   "ARTA_CONNECTED": "Esta conta ARTA já está conectada a outra conta daqui.",
-  "ONLY_LOGIN": "Escolha uma senha antes, ou você não consegue mais entrar."
+  "ONLY_LOGIN": "Escolha uma senha antes, ou você não consegue mais entrar.",
+  "NO_LABEL": "Diga quem paga, o cliente ou o que foi.",
+  "NO_PRICE": "Preencha o valor."
 }

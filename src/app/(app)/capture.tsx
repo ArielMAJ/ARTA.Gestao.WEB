@@ -1,7 +1,8 @@
 import { router } from "expo-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
+import { useAdd } from "@/components/Add";
 import { CreditsLeft } from "@/components/Credits";
 import { Drafts, type Reading, ReadingNotice } from "@/components/Drafts";
 import { MediaButtons } from "@/components/MediaButtons";
@@ -11,12 +12,14 @@ import { useChange } from "@/lib/data";
 import { today } from "@/lib/dates";
 import { useFeature } from "@/lib/me";
 import type { Media } from "@/lib/media";
+import { readingBegan, useWaitingToBeRead } from "@/lib/pending";
 import type { Capture } from "@/lib/types";
 import { toast } from "@/lib/toasts";
 
 /** From a photo, an audio or a text to services and expenses. */
 export default function CapturePage() {
   const { t } = useTranslation();
+  const { openExpense } = useAdd();
   const canRead = useFeature("ai-capture");
   const [media, setMedia] = useState<Media[]>([]);
   const [note, setNote] = useState("");
@@ -25,10 +28,10 @@ export default function CapturePage() {
   const read = useChange<FormData, Capture>((body) => ["captures", { body }]);
 
   /** Each photo goes alone, so that one that fails doesn't lose the others */
-  const start = async () => {
+  const start = async (files = media) => {
     toast.clear();
     setIsReading(true);
-    const parts: { one?: Media; text: string }[] = media.map((one) => ({
+    const parts: { one?: Media; text: string }[] = files.map((one) => ({
       one,
       text: note.trim(),
     }));
@@ -62,11 +65,37 @@ export default function CapturePage() {
     setIsReading(false);
   };
 
+  // It came from the "+", and there is nothing else to press
+  const waiting = useWaitingToBeRead();
+  useEffect(() => {
+    if (!waiting) return;
+    readingBegan();
+    void start(waiting);
+    // Only when there is something new
+    // eslint-disable-next-line
+  }, [waiting]);
+
   return (
     <Screen
       title={t("capture.title")}
       subtitle={canRead ? t("capture.subtitle") : undefined}
     >
+      {/* What was read comes first, and what else to send stays below */}
+      {isReading && (
+        <>
+          <ReadingNotice />
+          <SkeletonList rows={2} height={110} />
+        </>
+      )}
+      {readings.length > 0 && (
+        <Drafts
+          key={readings[0].captureId}
+          readings={readings}
+          onAllDone={(kind) =>
+            router.navigate(kind === "expense" ? "/expenses" : "/services")
+          }
+        />
+      )}
       {canRead && (
         <Panel>
           <CreditsLeft page="capture" />
@@ -91,22 +120,9 @@ export default function CapturePage() {
             label={t("capture.read")}
             disabled={!media.length && !note.trim()}
             busy={isReading}
-            onPress={start}
+            onPress={() => start()}
           />
         </Panel>
-      )}
-      {isReading && (
-        <>
-          <ReadingNotice />
-          <SkeletonList rows={2} height={110} />
-        </>
-      )}
-      {readings.length > 0 && (
-        <Drafts
-          key={readings[0].captureId}
-          readings={readings}
-          onAllDone={() => router.navigate("/services")}
-        />
       )}
       {!readings.length && !isReading && (
         <View style={{ gap: 10 }}>
@@ -123,7 +139,7 @@ export default function CapturePage() {
             <Button
               icon="shopping-bag"
               label={t("expense.add")}
-              onPress={() => router.navigate("/expenses")}
+              onPress={() => openExpense(null)}
             />
           </Row>
         </View>

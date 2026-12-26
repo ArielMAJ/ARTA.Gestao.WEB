@@ -74,7 +74,7 @@ function useIsLooking(): boolean {
 }
 
 function One({ shown }: { shown: Toast }) {
-  const { id, text, tone, times, leaving } = shown;
+  const { id, text, tone, times, leaving, action } = shown;
   const { t } = useTranslation();
   const theme = useTheme();
   const size = useControlHeight();
@@ -209,6 +209,25 @@ function One({ shown }: { shown: Toast }) {
             <Icon name={ICONS[tone]} color={color} size={18} />
           </View>
           <Text style={{ flex: 1, lineHeight: 20 }}>{text}</Text>
+          {action && (
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => {
+                setClosed(true);
+                action.onPress();
+              }}
+              style={({ pressed }) => ({
+                minHeight: size,
+                paddingHorizontal: 8,
+                justifyContent: "center",
+                opacity: pressed ? 0.6 : 1,
+              })}
+            >
+              <Text kind="strong" tone="accent">
+                {action.label}
+              </Text>
+            </Pressable>
+          )}
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={t("common.close")}

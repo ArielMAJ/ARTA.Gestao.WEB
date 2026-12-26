@@ -1,5 +1,5 @@
 import { readDay } from "./dates";
-import { readNumber } from "./money";
+import { readMoney, readNumber } from "./money";
 import type { Form, FormField, Partner, Values } from "./types";
 
 export const isNumeric = ({ type }: Pick<FormField, "type">): boolean =>
@@ -20,7 +20,7 @@ export function readWritten(
     let value: string | boolean | null = text ?? "";
     if (typeof text === "string") {
       if (isNumeric(field)) {
-        value = readNumber(text, field.type === "money" ? 2 : 3);
+        value = field.type === "money" ? readMoney(text) : readNumber(text, 3);
         if (value === null) problems[field.key] = "BAD_NUMBER";
       } else if (field.type === "date" && text.trim()) {
         value = readDay(text);

@@ -36,6 +36,7 @@ import {
   useTheme,
 } from "@/lib/theme";
 import { Toasts } from "./Toasts";
+import { useVisibleArea } from "@/lib/visible-area";
 import { useWayBack } from "@/lib/way-back";
 import {
   Morph,
@@ -51,6 +52,17 @@ import {
 export interface Term {
   title: string;
   text: string;
+}
+
+/** The words that the app explains, in the language of the person. */
+export function useTerm() {
+  const { t } = useTranslation();
+  return (
+    name: "form" | "partner" | "status" | "price" | "agreed" | "extra"
+  ): Term => ({
+    title: t(`terms.${name}.title`),
+    text: t(`terms.${name}.text`),
+  });
 }
 
 export type IconName = ComponentProps<typeof Feather>["name"];
@@ -333,6 +345,8 @@ export function Field({
   tip,
   hint,
   error,
+  before,
+  after,
   style,
   ...props
 }: TextInputProps & {
@@ -342,9 +356,14 @@ export function Field({
   tip?: Term;
   hint?: string;
   error?: string;
+  /** Inside, at the beginning, such as "R$" */
+  before?: string;
+  /** Inside, at the end: a button */
+  after?: ReactNode;
 }) {
   const theme = useTheme();
   const height = useControlHeight();
+  const [beforeWidth, setBeforeWidth] = useState(0);
   const fontSize = useIsWide() ? 15 : 16;
   const [focused, setFocused] = useState(false);
   return (
@@ -354,39 +373,57 @@ export function Field({
           {label}
         </Label>
       )}
-      <TextInput
-        accessibilityLabel={name}
-        placeholderTextColor={theme.muted}
-        {...props}
-        onFocus={(event) => {
-          setFocused(true);
-          props.onFocus?.(event);
-        }}
-        onBlur={(event) => {
-          setFocused(false);
-          props.onBlur?.(event);
-        }}
-        style={[
-          TEXT_STYLES.body,
-          {
-            // With less, phones bring the page closer when it is pressed
-            fontSize,
-            color: theme.ink,
-            backgroundColor: theme.sunken,
-            borderWidth: 1,
-            borderColor: error
-              ? theme.danger
-              : focused
-                ? theme.accent
-                : theme.line,
-            borderRadius: RADIUS.control,
-            minHeight: height,
-            paddingHorizontal: 10,
-            paddingVertical: 6,
-          },
-          style,
-        ]}
-      />
+      <View style={{ justifyContent: "center" }}>
+        <TextInput
+          accessibilityLabel={name}
+          placeholderTextColor={theme.muted}
+          {...props}
+          onFocus={(event) => {
+            setFocused(true);
+            props.onFocus?.(event);
+          }}
+          onBlur={(event) => {
+            setFocused(false);
+            props.onBlur?.(event);
+          }}
+          style={[
+            TEXT_STYLES.body,
+            {
+              // With less, phones bring the page closer when it is pressed
+              fontSize,
+              color: theme.ink,
+              backgroundColor: theme.sunken,
+              borderWidth: 1,
+              borderColor: error
+                ? theme.danger
+                : focused
+                  ? theme.accent
+                  : theme.line,
+              borderRadius: RADIUS.control,
+              minHeight: height,
+              paddingLeft: before ? 16 + beforeWidth : 10,
+              paddingRight: after ? 36 : 10,
+              paddingVertical: 6,
+            },
+            style,
+          ]}
+        />
+        {before && (
+          <Text
+            aria-hidden
+            tone="muted"
+            onLayout={({ nativeEvent }) =>
+              setBeforeWidth(nativeEvent.layout.width)
+            }
+            style={{ position: "absolute", left: 11, pointerEvents: "none" }}
+          >
+            {before}
+          </Text>
+        )}
+        {after && (
+          <View style={{ position: "absolute", right: 0 }}>{after}</View>
+        )}
+      </View>
       <Reveal open={!!(error || hint)} gap={4}>
         <Text kind="small" tone={error ? "danger" : "muted"}>
           {error ?? hint}
@@ -645,6 +682,7 @@ export function Select<T extends string | number>({
   value,
   onChange,
   placeholder,
+  addNew,
 }: {
   label: string;
   tip?: Term;
@@ -652,6 +690,8 @@ export function Select<T extends string | number>({
   value: T | null | undefined;
   onChange: (value: T) => void;
   placeholder?: string;
+  /** The last option, for what isn't there yet */
+  addNew?: { label: string; onPress: () => void };
 }) {
   const { t } = useTranslation();
   const theme = useTheme();
@@ -720,6 +760,27 @@ export function Select<T extends string | number>({
             </Pressable>
           )}
         />
+        {addNew && (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={addNew.label}
+            onPress={() => {
+              setOpen(false);
+              addNew.onPress();
+            }}
+            style={{
+              minHeight: height + 4,
+              flexDirection: "row",
+              alignItems: "center",
+              gap: 10,
+            }}
+          >
+            <Icon name="plus" color={theme.accent} />
+            <Text kind="strong" tone="accent">
+              {addNew.label}
+            </Text>
+          </Pressable>
+        )}
       </Sheet>
     </View>
   );
@@ -904,6 +965,7 @@ export function Sheet({
   const theme = useTheme();
   const wide = useIsWide();
   const insets = useSafeAreaInsets();
+  const area = useVisibleArea(open);
   return (
     <Modal
       visible={open}
@@ -912,11 +974,16 @@ export function Sheet({
       onRequestClose={onClose}
     >
       <View
-        style={{
-          flex: 1,
-          justifyContent: wide ? "center" : "flex-end",
-          alignItems: "center",
-        }}
+        style={[
+          // Only what the keyboard and the bars of the browser leave to see
+          area
+            ? { position: "absolute", left: 0, right: 0, ...area }
+            : { flex: 1 },
+          {
+            justifyContent: wide ? "center" : "flex-end",
+            alignItems: "center",
+          },
+        ]}
       >
         <Pressable
           accessibilityLabel={t("common.close")}
@@ -935,15 +1002,15 @@ export function Sheet({
           style={{
             width: "100%",
             maxWidth: 560,
-            maxHeight: "88%",
+            maxHeight: "94%",
             backgroundColor: theme.surface,
             borderTopLeftRadius: 18,
             borderTopRightRadius: 18,
             borderBottomLeftRadius: wide ? 18 : 0,
             borderBottomRightRadius: wide ? 18 : 0,
-            padding: 20,
-            paddingBottom: 20 + insets.bottom,
-            gap: 14,
+            padding: wide ? 20 : 16,
+            paddingBottom: (wide ? 20 : 14) + insets.bottom,
+            gap: wide ? 14 : 12,
           }}
         >
           <Row style={{ justifyContent: "space-between" }}>
@@ -960,7 +1027,7 @@ export function Sheet({
           {scrolls ? (
             <ScrollView
               keyboardShouldPersistTaps="handled"
-              style={{ flexGrow: 0 }}
+              style={{ flexGrow: 0, flexShrink: 1 }}
               contentContainerStyle={{ gap: 12 }}
             >
               {children}
@@ -1140,6 +1207,7 @@ export function Screen({
   tip,
   subtitle,
   actions,
+  main,
   children,
   footer,
   full,
@@ -1152,6 +1220,8 @@ export function Screen({
   tip?: Term;
   subtitle?: string;
   actions?: ReactNode;
+  /** What people come here to do. On a phone it stays by the thumb */
+  main?: { icon: IconName; label: string; onPress: () => void };
   children: ReactNode;
   /** Stays visible below the content */
   footer?: ReactNode;
@@ -1170,6 +1240,7 @@ export function Screen({
   const around = wide ? (full ? 16 : 28) : 14;
   /** The buttons take the room of the text */
   const isTight = !wide && !!actions;
+  const floats = !!main && !wide;
   return (
     <View style={{ flex: 1, backgroundColor: theme.ground }}>
       <ScrollView
@@ -1185,7 +1256,7 @@ export function Screen({
         contentContainerStyle={{
           padding: around,
           paddingTop: around + insets.top,
-          paddingBottom: upTo ? 74 : 28,
+          paddingBottom: upTo || floats ? 84 : 28,
           alignItems: "center",
         }}
       >
@@ -1213,9 +1284,10 @@ export function Screen({
               </Label>
               {subtitle && !isTight && <Text tone="muted">{subtitle}</Text>}
             </View>
-            {actions && (
+            {(actions || (main && wide)) && (
               <Row wrap gap={6}>
                 {actions}
+                {main && wide && <Button kind="main" {...main} />}
               </Row>
             )}
           </Row>
@@ -1232,8 +1304,49 @@ export function Screen({
           }
         />
       )}
+      {floats && <MainButton {...main} />}
       {footer}
     </View>
+  );
+}
+
+/** Over the page, where the thumb is. */
+function MainButton({
+  icon,
+  label,
+  onPress,
+}: {
+  icon: IconName;
+  label: string;
+  onPress: () => void;
+}) {
+  const theme = useTheme();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={onPress}
+      style={({ pressed }) => ({
+        position: "absolute",
+        right: 14,
+        bottom: 16,
+        height: 50,
+        paddingLeft: 16,
+        paddingRight: 20,
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 8,
+        borderRadius: 25,
+        backgroundColor: theme.fill,
+        opacity: pressed ? 0.85 : 1,
+        boxShadow: "0 3px 12px rgba(12, 18, 24, 0.28)",
+      })}
+    >
+      <Icon name={icon} size={19} color={theme.onFill} />
+      <Text kind="strong" tone="onFill" style={{ fontSize: 16 }}>
+        {label}
+      </Text>
+    </Pressable>
   );
 }
 

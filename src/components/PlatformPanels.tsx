@@ -197,6 +197,7 @@ function OneCompany({ company }: { company: AdminCompany }) {
       phone: "",
       city: "",
       color: "graphite",
+      currency: company.currency,
       role: "platform",
       suspended: company.suspended,
     });

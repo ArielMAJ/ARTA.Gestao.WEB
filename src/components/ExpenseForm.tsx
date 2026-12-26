@@ -1,16 +1,18 @@
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { sayError } from "@/lib/api";
-import { useCategories } from "@/lib/data";
+import { useCategories, useDelete, useSaveExpense } from "@/lib/data";
 import { fullDay, readDay, today } from "@/lib/dates";
-import { readNumber, writeNumber } from "@/lib/money";
-import type { ExpenseIn } from "@/lib/types";
-import { Reveal } from "./motion";
-import { Button, Field, Notice, Select, Toggle } from "./ui";
+import { readMoney, writeNumber } from "@/lib/money";
+import { toast } from "@/lib/toasts";
+import type { Expense, ExpenseIn } from "@/lib/types";
+import { DateField } from "./DateField";
+import { MoneyField } from "./MoneyField";
 import { Failed } from "./Toasts";
+import { Button, Field, Row, Select, Sheet, Text, Toggle } from "./ui";
 
-export const NEW_EXPENSE: ExpenseIn = {
+const NEW_EXPENSE: ExpenseIn = {
   category: "",
   date: "",
   amount: "",
@@ -19,17 +21,19 @@ export const NEW_EXPENSE: ExpenseIn = {
   paid: true,
 };
 
-/** Creates and changes an expense. */
+/** Creates and changes an expense. Where the button goes is of who uses it. */
 export function ExpenseForm({
   expense,
   isSaving,
   error,
   onSave,
+  children,
 }: {
   expense: ExpenseIn;
   isSaving: boolean;
   error: Error | null;
   onSave: (expense: ExpenseIn) => void;
+  children?: (fields: ReactNode, button: ReactNode) => ReactNode;
 }) {
   const { t } = useTranslation();
   const categories = useCategories().data ?? [];
@@ -41,28 +45,40 @@ export function ExpenseForm({
   const [shows, setShows] = useState(false);
   const set = (next: Partial<ExpenseIn>) => setPage({ ...page, ...next });
   const day = readDay(page.date);
-  const amount = readNumber(page.amount);
+  const amount = readMoney(page.amount);
   const save = () => {
     setShows(true);
-    if (!day || !Number(amount) || !page.category || isSaving) return;
+    if (!day || !amount || !page.category || isSaving) return;
     onSave({
       ...page,
       date: day,
-      amount: amount!,
+      amount,
       description: page.description.trim(),
       supplier: page.supplier.trim(),
     });
   };
-  return (
-    <View style={{ gap: 12 }}>
-      <Field
-        label={t("expense.amount")}
-        keyboardType="decimal-pad"
-        placeholder={t("fields.moneyExample")}
-        value={page.amount}
-        onChangeText={(text) => set({ amount: text })}
-        error={shows && !Number(amount) ? sayError("BAD_NUMBER") : undefined}
-      />
+  const half = { flex: 1, flexBasis: 0 };
+  // Two in each line, so that all of it is seen at once, also on a small phone
+  const fields = (
+    <View style={{ gap: 10 }}>
+      <View style={{ flexDirection: "row", gap: 10 }}>
+        <View style={half}>
+          <MoneyField
+            label={t("expense.amount")}
+            value={page.amount}
+            onChange={(text) => set({ amount: text })}
+            error={shows && !amount ? sayError("MISSING") : undefined}
+          />
+        </View>
+        <View style={half}>
+          <DateField
+            label={t("service.date")}
+            value={page.date}
+            onChange={(date) => set({ date })}
+            error={day ? undefined : sayError("BAD_DATE")}
+          />
+        </View>
+      </View>
       <Select
         label={t("expense.category")}
         options={categories
@@ -71,40 +87,124 @@ export function ExpenseForm({
         value={page.category}
         onChange={(category) => set({ category })}
       />
-      <Reveal open={shows && !page.category} gap={12}>
-        <Notice>{t("expense.chooseCategory")}</Notice>
-      </Reveal>
-      <Field
-        label={t("service.date")}
-        placeholder={t("fields.dateExample")}
-        value={page.date}
-        onChangeText={(date) => set({ date })}
-        error={day ? undefined : sayError("BAD_DATE")}
-      />
-      <Field
-        label={t("expense.description")}
-        value={page.description}
-        onChangeText={(description) => set({ description })}
-      />
-      <Field
-        label={t("expense.supplier")}
-        value={page.supplier}
-        onChangeText={(supplier) => set({ supplier })}
-      />
+      {shows && !page.category && (
+        <Text kind="small" tone="danger">
+          {t("expense.chooseCategory")}
+        </Text>
+      )}
+      <View style={{ flexDirection: "row", gap: 10 }}>
+        <View style={half}>
+          <Field
+            label={t("expense.supplier")}
+            value={page.supplier}
+            maxLength={120}
+            onChangeText={(supplier) => set({ supplier })}
+          />
+        </View>
+        <View style={half}>
+          <Field
+            label={t("expense.description")}
+            value={page.description}
+            maxLength={200}
+            onChangeText={(description) => set({ description })}
+          />
+        </View>
+      </View>
       <Toggle
         label={t("expense.isPaid")}
         value={page.paid}
         onChange={(paid) => set({ paid })}
       />
       <Failed error={error} />
-      <Button
-        kind="main"
-        roomy
-        icon="check"
-        label={t("common.save")}
-        busy={isSaving}
-        onPress={save}
-      />
     </View>
+  );
+  const button = (
+    <Button
+      kind="main"
+      roomy
+      icon="check"
+      label={t("common.save")}
+      busy={isSaving}
+      onPress={save}
+    />
+  );
+  return children ? (
+    children(fields, button)
+  ) : (
+    <View style={{ gap: 12 }}>
+      {fields}
+      {button}
+    </View>
+  );
+}
+
+/** Over any page, so that nobody has to go to the expenses to write one. */
+export function ExpenseSheet({
+  expense,
+  onClose,
+}: {
+  /** Null for a new one */
+  expense: Expense | null;
+  onClose: () => void;
+}) {
+  const { t } = useTranslation();
+  const save = useSaveExpense();
+  const remove = useDelete("expenses");
+  return (
+    <ExpenseForm
+      expense={
+        expense
+          ? {
+              category: expense.category,
+              date: expense.date,
+              amount: expense.amount,
+              description: expense.description,
+              supplier: expense.supplier,
+              paid: expense.paid,
+            }
+          : NEW_EXPENSE
+      }
+      isSaving={save.isPending}
+      error={save.error ?? remove.error}
+      onSave={(body) =>
+        save.mutate(
+          { id: expense?.id, expense: body },
+          {
+            onSuccess: () => {
+              if (!expense) toast.show(t("expense.saved"), "info");
+              onClose();
+            },
+          }
+        )
+      }
+    >
+      {(fields, button) => (
+        <Sheet
+          open
+          title={t(expense ? "expense.one" : "expense.add")}
+          onClose={onClose}
+          footer={
+            <Row>
+              {expense && (
+                <Button
+                  roomy
+                  iconOnly
+                  kind="danger"
+                  icon="trash-2"
+                  label={t("common.delete")}
+                  busy={remove.isPending}
+                  onPress={() =>
+                    remove.mutate(expense.id, { onSuccess: onClose })
+                  }
+                />
+              )}
+              <View style={{ flex: 1 }}>{button}</View>
+            </Row>
+          }
+        >
+          {fields}
+        </Sheet>
+      )}
+    </ExpenseForm>
   );
 }

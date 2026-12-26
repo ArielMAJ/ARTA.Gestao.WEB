@@ -1,16 +1,14 @@
 import { router, useLocalSearchParams } from "expo-router";
-import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Linking, View } from "react-native";
 import { Bill } from "@/components/Bill";
-import { CopyLink } from "@/components/CopyLink";
+import { ShareButton } from "@/components/CopyLink";
 import { Plate, SkeletonList, StatusMark } from "@/components/Marks";
 import { ServiceEditor } from "@/components/ServiceEditor";
-import { ShareService } from "@/components/ShareService";
+import { WhoSees } from "@/components/ShareService";
 import {
   Button,
   Choice,
-  ConfirmSheet,
   Fetched,
   Panel,
   Row,
@@ -33,49 +31,61 @@ import { Failed } from "@/components/Toasts";
 
 export default function ServicePage() {
   const { t } = useTranslation();
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, edit } = useLocalSearchParams<{ id: string; edit?: string }>();
   const service = useService(id);
   const forms = useForms();
-  const [isEditing, setIsEditing] = useState(false);
-  const [isDeleting, setIsDeleting] = useState(false);
+  // In the address, so that someone who goes to add a payer comes back to the same place
+  const isEditing = edit === "yes";
+  const setIsEditing = (on: boolean) =>
+    router.setParams({ edit: on ? "yes" : undefined });
   const save = useSaveService(id);
   const remove = useDelete("services");
-  const { changesAll } = useRights();
   const data = service.data;
   return (
     <Screen
       title={data?.form_name || t("services.one")}
       subtitle={data && longDay(data.date)}
       actions={
-        data && (
+        data &&
+        (isEditing ? (
+          <Button
+            label={t("common.cancel")}
+            onPress={() => setIsEditing(false)}
+          />
+        ) : (
           <>
-            <CopyLink path={`/services/${id}`} />
-            {changesAll && <ShareService service={data} />}
-            {data.can_edit && !isEditing && (
-              <>
-                <Button
-                  iconOnly
-                  icon="trash-2"
-                  kind="danger"
-                  label={t("common.delete")}
-                  onPress={() => setIsDeleting(true)}
-                />
-                <Button
-                  kind="main"
-                  icon="edit-2"
-                  label={t("common.edit")}
-                  onPress={() => setIsEditing(true)}
-                />
-              </>
-            )}
-            {isEditing && (
+            <ShareButton
+              iconOnly
+              path={`/services/${id}`}
+              text={[data.form_name, data.partner_name]
+                .filter(Boolean)
+                .join(" · ")}
+            />
+            {data.can_edit && (
               <Button
-                label={t("common.cancel")}
-                onPress={() => setIsEditing(false)}
+                iconOnly
+                icon="trash-2"
+                kind="danger"
+                label={t("common.delete")}
+                busy={remove.isPending}
+                onPress={() =>
+                  remove.mutate(id, {
+                    onSuccess: () => router.replace("/services"),
+                  })
+                }
               />
             )}
           </>
-        )
+        ))
+      }
+      main={
+        data?.can_edit && !isEditing
+          ? {
+              icon: "edit-2",
+              label: t("common.edit"),
+              onPress: () => setIsEditing(true),
+            }
+          : undefined
       }
     >
       <Fetched query={service} placeholder={<SkeletonList height={150} />}>
@@ -108,17 +118,7 @@ export default function ServicePage() {
           </Fetched>
         )}
       </Fetched>
-      <ConfirmSheet
-        open={isDeleting}
-        title={t("services.deleteOne")}
-        message={t("services.deleteText")}
-        action={t("common.delete")}
-        busy={remove.isPending}
-        onConfirm={() =>
-          remove.mutate(id, { onSuccess: () => router.replace("/services") })
-        }
-        onClose={() => setIsDeleting(false)}
-      />
+      <Failed error={remove.error} />
     </Screen>
   );
 }
@@ -129,6 +129,7 @@ function Details({ service, form }: { service: Service; form?: Form }) {
   const { t } = useTranslation();
   const wide = useIsWide();
   const change = useChangeStatus();
+  const { changesAll } = useRights();
   const fields = (form?.fields ?? []).filter(
     ({ key }) => service.values[key] !== undefined
   );
@@ -159,9 +160,7 @@ function Details({ service, form }: { service: Service; form?: Form }) {
                 value,
                 label: t(`status.${value}`),
               }))}
-              value={
-                change.isPending ? change.variables.status : service.status
-              }
+              value={service.status}
               onChange={(status) => change.mutate({ id: service.id, status })}
             />
           )}
@@ -209,6 +208,7 @@ function Details({ service, form }: { service: Service; form?: Form }) {
           <Text kind="heading">{t("service.price")}</Text>
           <Bill lines={service.lines} total={service.total} />
         </Panel>
+        {changesAll && <WhoSees service={service} />}
         <Text kind="small" tone="muted">
           {t(`services.from.${service.source}`, {
             name: service.created_by_name,
