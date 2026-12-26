@@ -1,5 +1,5 @@
 /** The product. Inside of the app, the name that people see is the one of their company */
-export const APP_NAME = "ARTA Gestão de Serviços";
+export const APP_NAME = "ARTA Gestão de Empresas";
 export const MAKER = "ARTA";
 
 export const AUTHOR = {

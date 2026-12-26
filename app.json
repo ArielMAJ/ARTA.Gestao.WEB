@@ -1,9 +1,9 @@
 {
   "expo": {
-    "name": "ARTA Gestão de Serviços",
+    "name": "ARTA Gestão de Empresas",
     "slug": "arta-gestao",
     "scheme": "artagestao",
-    "version": "0.19.1",
+    "version": "0.20.0",
     "orientation": "default",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",

@@ -1,6 +1,6 @@
 # ARTA.Gestao.WEB
 
-The app of ARTA Gestão de Serviços: services and expenses of small companies, with forms and prices that each one chooses.
+The app of ARTA Gestão de Empresas: services and expenses of small companies, with forms and prices that each one chooses.
 It is made with React Native (Expo), and works in browsers, Android and iOS with the same code.
 
 Inside, people are in their company: its name and its color are the ones that show. The system is only in "About".

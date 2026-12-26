@@ -120,6 +120,12 @@
     }
   },
   "auth": {
+    "full": "Registro no disponible: se alcanzó el límite de cuentas.",
+    "invited": "El registro está restringido a correos autorizados.",
+    "closed": "Los nuevos registros no están disponibles en este momento.",
+    "ask": "Solicitar una cuenta",
+    "askText": "Contáctenos e indique el correo que desea usar.",
+    "askSubject": "solicitud de cuenta",
     "pitch": "Servicios y finanzas de su empresa bajo control.",
     "pitchText": "Fotografíe la anotación: el total de {{total}} se calcula automáticamente, para su revisión.",
     "pageCar": "Gol plateado",
