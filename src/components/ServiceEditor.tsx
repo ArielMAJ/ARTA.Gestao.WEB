@@ -7,7 +7,8 @@ import { useRights } from "@/lib/company";
 import { usePartners } from "@/lib/data";
 import { fullDay, readDay, today } from "@/lib/dates";
 import { useDraft, useKeepDraft } from "@/lib/drafts";
-import { whatIsMissing } from "@/lib/enough";
+import { priceFields, whatIsMissing, whoField } from "@/lib/enough";
+import { showFirstProblem } from "@/lib/in-sight";
 import { money, readMoney, writeNumber } from "@/lib/money";
 import { takePicked } from "@/lib/picked";
 import { priceOf } from "@/lib/price";
@@ -195,10 +196,6 @@ function Editor({
     agreed || null
   );
   const fromServer = error instanceof ApiError ? error.fields : {};
-  const problems: Record<string, string> = {
-    ...fromServer,
-    ...(showsProblems ? read.problems : {}),
-  };
   const missing = whatIsMissing(
     form,
     {
@@ -210,6 +207,43 @@ function Editor({
     },
     bill.total
   );
+  // Each one by its field, so that nobody has to look for what is missing
+  const noLabel = missing.includes("NO_LABEL");
+  const noPrice = missing.includes("NO_PRICE") && !page.isAgreed;
+  const who = noLabel ? whoField(form) : undefined;
+  const forPrice = noPrice ? priceFields(form, read.values) : [];
+  const said: Record<string, string> = Object.fromEntries([
+    ...forPrice.map((key) => [key, t("form.forPrice")]),
+    ...(who ? [[who.key, t("form.orPayer")]] : []),
+    ...Object.entries(read.problems).map(([key, code]) => [
+      key,
+      sayError(code),
+    ]),
+  ]);
+  const problems: Record<string, string> = {
+    ...Object.fromEntries(
+      Object.entries(fromServer).map(([key, code]) => [key, sayError(code)])
+    ),
+    ...(showsProblems ? said : {}),
+  };
+  const nameOf = (key: string) =>
+    active.find((field) => field.key === key)?.label ?? key;
+  const pending = [
+    ...(day ? [] : [t("service.date")]),
+    ...(noLabel
+      ? [
+          who
+            ? t("form.either", { one: t("service.partner"), other: who.label })
+            : t("service.partner"),
+        ]
+      : []),
+    ...(page.isAgreed && !agreed ? [t("service.agreedTotal")] : []),
+    ...[...new Set([...forPrice, ...Object.keys(read.problems)])].map(nameOf),
+    ...(noPrice && !forPrice.length ? [t("service.price")] : []),
+    ...(extras.every(({ name, amount }) => name && amount)
+      ? []
+      : [t("service.extra")]),
+  ];
   const isRight =
     !missing.length &&
     !Object.keys(read.problems).length &&
@@ -243,6 +277,11 @@ function Editor({
     });
   };
 
+  const wrongThere = Object.keys(fromServer).length > 0;
+  useEffect(() => {
+    if (wrongThere) showFirstProblem();
+  }, [error, wrongThere]);
+
   // What was missing, and was registered in its own page
   useEffect(() => {
     const newForm = takePicked("form");
@@ -258,7 +297,8 @@ function Editor({
 
   const save = () => {
     setShowsProblems(true);
-    if (!isRight || isSaving) return;
+    if (isSaving) return;
+    if (!isRight) return showFirstProblem();
     onSave(
       {
         form_id: form.id,
@@ -329,7 +369,7 @@ function Editor({
           label={t("service.agreedTotal")}
           value={page.agreed}
           onChange={(text) => set({ agreed: text })}
-          error={showsProblems && !agreed ? sayError("NO_PRICE") : undefined}
+          error={showsProblems && !agreed ? sayError("MISSING") : undefined}
         />
       </Reveal>
       <Reveal open={!page.isAgreed && prices.length > 0} gap={12}>
@@ -343,13 +383,18 @@ function Editor({
             ),
           });
         return (
-          <Row key={index} style={{ alignItems: "flex-end" }}>
+          <Row key={index} style={{ alignItems: "flex-start" }}>
             <View style={{ flex: 1 }}>
               <Field
                 label={index ? undefined : t("service.extra")}
                 placeholder={t("service.extraExample")}
                 name={t("service.extra")}
                 value={extra.name}
+                error={
+                  showsProblems && !extra.name.trim()
+                    ? sayError("MISSING")
+                    : undefined
+                }
                 onChangeText={(name) => change({ name })}
               />
             </View>
@@ -358,6 +403,11 @@ function Editor({
                 label={index ? undefined : t("service.amount")}
                 name={t("service.amount")}
                 value={extra.amount}
+                error={
+                  showsProblems && !readMoney(extra.amount)
+                    ? sayError("MISSING")
+                    : undefined
+                }
                 onChange={(amount) => change({ amount })}
               />
             </View>
@@ -398,9 +448,10 @@ function Editor({
           <Failed error={error} />
           <Reveal open={showsProblems && !isRight && !error} gap={8}>
             <Notice>
-              {missing.length
-                ? missing.map((code) => sayError(code)).join(" ")
-                : t("service.check")}
+              {t("form.pending", {
+                count: pending.length,
+                names: pending.join(", "),
+              })}
             </Notice>
           </Reveal>
         </>
@@ -486,6 +537,13 @@ function Editor({
                   ]}
                   value={page.partner_id}
                   onChange={choosePartner}
+                  error={
+                    showsProblems && noLabel
+                      ? who
+                        ? t("form.payerOr", { field: who.label })
+                        : sayError("NO_LABEL")
+                      : undefined
+                  }
                 />
               </Half>
               <Half wide={wide}>

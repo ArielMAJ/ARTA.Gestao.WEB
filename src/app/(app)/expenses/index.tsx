@@ -1,4 +1,4 @@
-import { useLocalSearchParams } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, View } from "react-native";
@@ -85,8 +85,11 @@ export default function Expenses() {
                 <Pressable
                   key={one.id}
                   accessibilityRole="button"
-                  disabled={!one.can_edit}
-                  onPress={() => openExpense(one)}
+                  onPress={() =>
+                    one.can_edit
+                      ? openExpense(one)
+                      : router.navigate(`/expenses/${one.id}`)
+                  }
                   style={({ pressed }) => ({
                     flexDirection: "row",
                     alignItems: "center",

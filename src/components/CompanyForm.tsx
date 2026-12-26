@@ -8,10 +8,11 @@ import { cleanCnpj, isCnpj, showCnpj } from "@/lib/cnpj";
 import { COLOR_NAMES, type Color, THEMES } from "@/lib/colors";
 import { useCompanies } from "@/lib/company";
 import { CURRENCIES, detectCurrency } from "@/lib/currencies";
+import { showFirstProblem } from "@/lib/in-sight";
 import { useSession } from "@/lib/session";
 import { useTheme } from "@/lib/theme";
 import type { Company } from "@/lib/types";
-import { Button, Field, Icon, Select, Text } from "./ui";
+import { Label, Button, Field, Icon, Select, Text } from "./ui";
 import { Failed } from "./Toasts";
 
 /** The app takes the color of the company. */
@@ -134,6 +135,7 @@ export function CompanyForm() {
   const [currency, setCurrency] = useState<string>(() => detectCurrency());
   const [template, setTemplate] =
     useState<(typeof TEMPLATES)[number]>("towing");
+  const [shows, setShows] = useState(false);
   const isWhole = cleanCnpj(cnpj).length === 14;
   const isRight = isCnpj(cnpj);
   const create = useMutation({
@@ -162,19 +164,31 @@ export function CompanyForm() {
         autoCorrect={false}
         value={showCnpj(cnpj)}
         onChangeText={setCnpj}
-        error={isWhole && !isRight ? sayError("BAD_CNPJ") : undefined}
+        error={
+          !isRight && (isWhole || shows)
+            ? sayError(cnpj ? "BAD_CNPJ" : "MISSING")
+            : undefined
+        }
       />
       <Field
         label={t("company.name")}
-        hint={t("company.nameHint")}
+        tip={{ title: t("company.name"), text: t("company.nameHint") }}
         value={name}
         maxLength={120}
+        error={
+          shows && name.trim().length < 2 ? sayError("MISSING") : undefined
+        }
         onChangeText={setName}
       />
       <ColorPicker value={color} onChange={setColor} />
       <CurrencySelect value={currency} onChange={setCurrency} />
       <View style={{ gap: 6 }}>
-        <Text kind="strong">{t("company.beginWith")}</Text>
+        <Label
+          kind="strong"
+          tip={{ title: t("company.beginWith"), text: t("company.beginHint") }}
+        >
+          {t("company.beginWith")}
+        </Label>
         {TEMPLATES.map((one) => (
           <Pressable
             key={one}
@@ -201,18 +215,18 @@ export function CompanyForm() {
             </View>
           </Pressable>
         ))}
-        <Text kind="small" tone="muted">
-          {t("company.beginHint")}
-        </Text>
       </View>
       <Failed error={create.error} />
       <Button
         kind="main"
         roomy
         label={t("company.create")}
-        disabled={!isRight || name.trim().length < 2}
         busy={create.isPending}
-        onPress={() => create.mutate()}
+        onPress={() => {
+          setShows(true);
+          if (isRight && name.trim().length >= 2) create.mutate();
+          else showFirstProblem();
+        }}
       />
     </View>
   );

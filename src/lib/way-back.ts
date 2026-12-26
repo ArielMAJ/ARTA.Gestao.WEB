@@ -6,6 +6,7 @@ let visited: string[] = [];
 
 const PARENTS: [RegExp, string][] = [
   [/^\/services\/./, "/services"],
+  [/^\/expenses\/./, "/expenses"],
   [/^\/partners\/./, "/partners"],
   [/^\/settings\/forms\/./, "/settings"],
   [/^\/about(\/|$)/, "/more"],

@@ -2,15 +2,18 @@ import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { sayError } from "@/lib/api";
+import { useCompany } from "@/lib/company";
 import { useCategories, useDelete, useSaveExpense } from "@/lib/data";
 import { fullDay, readDay, today } from "@/lib/dates";
+import { showFirstProblem } from "@/lib/in-sight";
 import { readMoney, writeNumber } from "@/lib/money";
 import { toast } from "@/lib/toasts";
 import type { Expense, ExpenseIn } from "@/lib/types";
+import { ShareButton } from "./CopyLink";
 import { DateField } from "./DateField";
 import { MoneyField } from "./MoneyField";
 import { Failed } from "./Toasts";
-import { Button, Field, Row, Select, Sheet, Text, Toggle } from "./ui";
+import { Button, Field, Row, Select, Sheet, Toggle } from "./ui";
 
 const NEW_EXPENSE: ExpenseIn = {
   category: "",
@@ -48,7 +51,8 @@ export function ExpenseForm({
   const amount = readMoney(page.amount);
   const save = () => {
     setShows(true);
-    if (!day || !amount || !page.category || isSaving) return;
+    if (isSaving) return;
+    if (!day || !amount || !page.category) return showFirstProblem();
     onSave({
       ...page,
       date: day,
@@ -86,12 +90,10 @@ export function ExpenseForm({
           .map(({ key, label }) => ({ value: key, label }))}
         value={page.category}
         onChange={(category) => set({ category })}
+        error={
+          shows && !page.category ? t("expense.chooseCategory") : undefined
+        }
       />
-      {shows && !page.category && (
-        <Text kind="small" tone="danger">
-          {t("expense.chooseCategory")}
-        </Text>
-      )}
       <View style={{ flexDirection: "row", gap: 10 }}>
         <View style={half}>
           <Field
@@ -142,12 +144,15 @@ export function ExpenseForm({
 export function ExpenseSheet({
   expense,
   onClose,
+  onDeleted = onClose,
 }: {
   /** Null for a new one */
   expense: Expense | null;
   onClose: () => void;
+  onDeleted?: () => void;
 }) {
   const { t } = useTranslation();
+  const company = useCompany();
   const save = useSaveExpense();
   const remove = useDelete("expenses");
   return (
@@ -194,8 +199,16 @@ export function ExpenseSheet({
                   label={t("common.delete")}
                   busy={remove.isPending}
                   onPress={() =>
-                    remove.mutate(expense.id, { onSuccess: onClose })
+                    remove.mutate(expense.id, { onSuccess: onDeleted })
                   }
+                />
+              )}
+              {expense && (
+                <ShareButton
+                  roomy
+                  iconOnly
+                  path={`/expenses/${expense.id}`}
+                  text={t("share.seeExpense", { company: company.name })}
                 />
               )}
               <View style={{ flex: 1 }}>{button}</View>

@@ -1,6 +1,5 @@
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
-import { sayError } from "@/lib/api";
 import type { FormField } from "@/lib/types";
 import { isNumeric } from "@/lib/values";
 import { DateField } from "./DateField";
@@ -18,7 +17,7 @@ export function FieldInput({
 }: {
   field: FormField;
   value: string | boolean | undefined;
-  /** The code of what is wrong with it */
+  /** What is wrong with it, in words */
   problem?: string;
   /** The AI wasn't sure of what it read */
   unsure?: boolean;
@@ -34,7 +33,7 @@ export function FieldInput({
   const unit = field.unit && !isSaid ? ` (${field.unit})` : "";
   const label = `${field.label}${unit}${field.required ? " *" : ""}`;
   const text = typeof value === "string" ? value : "";
-  const error = problem && sayError(problem);
+  const error = problem;
   const tip = field.help ? { title: field.label, text: field.help } : undefined;
 
   const input = () => {
@@ -63,6 +62,7 @@ export function FieldInput({
       ) : (
         <Select
           label={label}
+          error={error}
           tip={tip}
           options={[{ value: "", label: t("common.none") }, ...options]}
           value={text}

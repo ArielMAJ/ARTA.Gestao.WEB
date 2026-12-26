@@ -2,7 +2,6 @@ import { router } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, View } from "react-native";
-import { QuickAdd } from "@/components/Add";
 import { Marker, Skeleton, aligned } from "@/components/Marks";
 import { MonthPicker } from "@/components/MonthPicker";
 import { CompanyButton } from "@/components/Navigation";
@@ -26,7 +25,7 @@ import { Animated } from "react-native";
 export default function Home() {
   const { t } = useTranslation();
   const wide = useIsWide();
-  const { seesAll, canWrite } = useRights();
+  const { seesAll } = useRights();
   const [month, setMonth] = useState(thisMonth());
   const overview = useOverview(month);
   const categories = useCategories().data ?? [];
@@ -38,7 +37,6 @@ export default function Home() {
       actions={<MonthPicker month={month} onChange={setMonth} />}
       top={!wide && <CompanyButton />}
     >
-      {canWrite && <QuickAdd />}
       <Fetched
         query={overview}
         placeholder={
@@ -136,6 +134,9 @@ function Balance({ data }: { data: Overview }) {
   const theme = useTheme();
   const wide = useIsWide();
   const left = Number(data.income) - Number(data.expenses);
+  const before = data.history[data.history.length - 2];
+  const hadBefore =
+    before && (Number(before.income) > 0 || Number(before.expenses) > 0);
   const side = (label: string, value: string, tone: "income" | "ink") => (
     <View style={{ gap: 2 }}>
       <Text tone="muted">{label}</Text>
@@ -166,6 +167,14 @@ function Balance({ data }: { data: Overview }) {
         >
           {money(left)}
         </Text>
+        {hadBefore && (
+          <Text kind="small" tone="muted">
+            {t("home.before", {
+              month: shortMonth(before.month),
+              amount: money(Number(before.income) - Number(before.expenses)),
+            })}
+          </Text>
+        )}
       </View>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 28 }}>
         {side(t("home.in"), data.income, "income")}

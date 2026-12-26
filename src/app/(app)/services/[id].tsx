@@ -15,7 +15,7 @@ import {
   Screen,
   Text,
 } from "@/components/ui";
-import { useRights } from "@/lib/company";
+import { useCompany, useRights } from "@/lib/company";
 import {
   useChangeStatus,
   useDelete,
@@ -32,6 +32,7 @@ import { Failed } from "@/components/Toasts";
 export default function ServicePage() {
   const { t } = useTranslation();
   const { id, edit } = useLocalSearchParams<{ id: string; edit?: string }>();
+  const company = useCompany();
   const service = useService(id);
   const forms = useForms();
   // In the address, so that someone who goes to add a payer comes back to the same place
@@ -43,8 +44,10 @@ export default function ServicePage() {
   const data = service.data;
   return (
     <Screen
-      title={data?.form_name || t("services.one")}
-      subtitle={data && longDay(data.date)}
+      title={t("services.one")}
+      subtitle={
+        data && [data.form_name, longDay(data.date)].filter(Boolean).join(" · ")
+      }
       actions={
         data &&
         (isEditing ? (
@@ -57,9 +60,7 @@ export default function ServicePage() {
             <ShareButton
               iconOnly
               path={`/services/${id}`}
-              text={[data.form_name, data.partner_name]
-                .filter(Boolean)
-                .join(" · ")}
+              text={t("share.seeService", { company: company.name })}
             />
             {data.can_edit && (
               <Button

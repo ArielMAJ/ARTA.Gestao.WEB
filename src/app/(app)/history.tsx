@@ -48,7 +48,10 @@ export default function History() {
   const days = [...new Set(items.map(dayOf))];
   if (!seesSettings) return <Redirect href="/" />;
   return (
-    <Screen title={t("nav.history")} subtitle={t("history.subtitle")}>
+    <Screen
+      title={t("nav.history")}
+      tip={{ title: t("nav.history"), text: t("history.subtitle") }}
+    >
       <Chips
         label={t("history.where")}
         all={MODULES.map((one) => [one, t(`history.modules.${one}`)])}
@@ -157,6 +160,7 @@ function Chips<T extends string>({
 
 const PAGES: Partial<Record<Module, string>> = {
   services: "/services/",
+  expenses: "/expenses/",
   partners: "/partners/",
   forms: "/settings/forms/",
 };

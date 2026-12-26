@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Platform, View, type ViewStyle } from "react-native";
+import { useKeyboardArea } from "@/lib/in-sight";
 import { RADIUS, useIsWide, useTheme } from "@/lib/theme";
 import { Button } from "./ui";
 
@@ -7,6 +8,9 @@ import { Button } from "./ui";
 const sticky = Platform.select({
   web: { position: "sticky", bottom: 10, zIndex: 1 } as unknown as ViewStyle,
 });
+
+/** What scrolls to a field has to leave it above this */
+const bar = { dataSet: { bar: "yes" } } as object;
 
 export function SaveBar({
   label,
@@ -27,6 +31,7 @@ export function SaveBar({
 }) {
   const theme = useTheme();
   const wide = useIsWide();
+  const isWriting = !!useKeyboardArea();
   const button = (
     <Button
       kind="main"
@@ -48,6 +53,7 @@ export function SaveBar({
   }
   return (
     <View
+      {...bar}
       style={[
         {
           gap: 8,
@@ -61,7 +67,8 @@ export function SaveBar({
         sticky,
       ]}
     >
-      {notice}
+      {/* With the keyboard open there is only room for what is being written */}
+      {!isWriting && notice}
       <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
         {children && <View style={{ paddingLeft: 8 }}>{children}</View>}
         <View style={{ flex: 1 }}>{button}</View>
