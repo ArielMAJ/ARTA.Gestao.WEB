@@ -1,5 +1,8 @@
 import { router } from "expo-router";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { type Filled, FillWithAi } from "@/components/AdjustWithAi";
+import { toService } from "@/components/Drafts";
 import { SkeletonList } from "@/components/Marks";
 import { ServiceEditor } from "@/components/ServiceEditor";
 import { Fetched, Screen } from "@/components/ui";
@@ -13,6 +16,7 @@ export default function NewService() {
   // Their prices fill the form in
   const partners = usePartners();
   const save = useSaveService();
+  const [filled, setFilled] = useState<Filled | null>(null);
   return (
     <Screen title={t("services.add")}>
       <Fetched query={forms} placeholder={<SkeletonList height={150} />}>
@@ -21,8 +25,34 @@ export default function NewService() {
             <SkeletonList height={150} />
           ) : (
             <ServiceEditor
+              key={filled?.capture.id}
               forms={all}
               service={NOTHING}
+              filled={
+                filled
+                  ? toService(
+                      filled,
+                      all.find(
+                        ({ id }) => id === filled.draft.fields.form_id
+                      ) ?? all[0]
+                    )
+                  : undefined
+              }
+              unsure={filled?.draft.unsure}
+              capture={filled?.capture}
+              aside={(_, current) => (
+                <FillWithAi
+                  isShort
+                  kind="service"
+                  current={current}
+                  onFill={setFilled}
+                  onSaved={(kind) =>
+                    router.replace(
+                      kind === "expense" ? "/expenses" : "/services"
+                    )
+                  }
+                />
+              )}
               draftId="new-service"
               isSaving={save.isPending}
               error={save.error}

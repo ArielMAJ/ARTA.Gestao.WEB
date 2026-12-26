@@ -3,6 +3,7 @@ import { Redirect, router } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, View } from "react-native";
+import { AskAi } from "@/components/AdjustWithAi";
 import { ColorPicker, CurrencySelect } from "@/components/CompanyForm";
 import { SkeletonList } from "@/components/Marks";
 import { Reveal } from "@/components/motion";
@@ -34,6 +35,7 @@ export default function SettingsPage() {
   const { seesSettings } = useRights();
   const wide = useIsWide();
   const settings = useSettings();
+  const company = useCompany();
   if (!seesSettings) return <Redirect href="/" />;
   return (
     <Screen
@@ -52,14 +54,15 @@ export default function SettingsPage() {
           <Fetched query={settings} placeholder={<SkeletonList height={150} />}>
             {(data) => (
               <>
-                <VocabularyPanel settings={data} />
+                {/* What is written in them begins again when it was changed by the AI */}
+                <VocabularyPanel key={data.vocabulary} settings={data} />
                 <CategoriesPanel settings={data} />
               </>
             )}
           </Fetched>
         </View>
         <View style={{ flex: wide ? 1 : undefined, gap: 14 }}>
-          <CompanyPanel />
+          <CompanyPanel key={JSON.stringify(company)} />
           <Button
             icon="clock"
             label={t("history.open")}
@@ -165,15 +168,24 @@ function VocabularyPanel({ settings }: { settings: Settings }) {
   const save = useSaveSettings();
   return (
     <Panel>
-      <Label
-        kind="heading"
-        tip={{
-          title: t("settings.vocabulary"),
-          text: t("settings.vocabularyText"),
-        }}
-      >
-        {t("settings.vocabulary")}
-      </Label>
+      <Row style={{ justifyContent: "space-between" }}>
+        <Label
+          kind="heading"
+          tip={{
+            title: t("settings.vocabulary"),
+            text: t("settings.vocabularyText"),
+          }}
+        >
+          {t("settings.vocabulary")}
+        </Label>
+        {isAdmin && (
+          <AskAi
+            isShort
+            about="vocabulary"
+            hasUnsaved={text.trim() !== settings.vocabulary}
+          />
+        )}
+      </Row>
       <Field
         name={t("settings.vocabulary")}
         multiline
@@ -230,7 +242,10 @@ function CategoriesPanel({ settings }: { settings: Settings }) {
   };
   return (
     <Panel>
-      <Text kind="heading">{t("settings.categories")}</Text>
+      <Row style={{ justifyContent: "space-between" }}>
+        <Text kind="heading">{t("settings.categories")}</Text>
+        {isAdmin && <AskAi isShort about="categories" />}
+      </Row>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
         {shown.map((category) => (
           <View
@@ -325,7 +340,10 @@ function CompanyPanel() {
   ).some((key) => page[key] !== company[key]);
   return (
     <Panel>
-      <Text kind="heading">{t("settings.company")}</Text>
+      <Row style={{ justifyContent: "space-between" }}>
+        <Text kind="heading">{t("settings.company")}</Text>
+        {isAdmin && <AskAi isShort about="company" hasUnsaved={isChanged} />}
+      </Row>
       <Text tone="muted">{`CNPJ ${showCnpj(company.cnpj)}`}</Text>
       <Field
         label={t("company.name")}

@@ -59,7 +59,7 @@ export function AiButton({
       style={({ pressed }) => [
         {
           height,
-          paddingHorizontal: 14,
+          paddingHorizontal: isTiny ? 10 : 14,
           flexDirection: "row",
           alignItems: "center",
           justifyContent: "center",

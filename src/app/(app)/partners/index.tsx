@@ -2,6 +2,7 @@ import { router } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, View } from "react-native";
+import { AskAi } from "@/components/AdjustWithAi";
 import { SkeletonList } from "@/components/Marks";
 import { Chip, Empty, Fetched, Icon, Row, Screen, Text } from "@/components/ui";
 import { useRights } from "@/lib/company";
@@ -35,6 +36,7 @@ export default function Partners() {
     <Screen
       title={t("nav.partners")}
       tip={{ title: t("nav.partners"), text: t("partners.subtitle") }}
+      actions={changesAll && <AskAi isShort about="partners" />}
       main={
         changesAll
           ? {
