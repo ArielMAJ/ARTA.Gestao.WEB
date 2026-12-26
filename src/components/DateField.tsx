@@ -15,7 +15,7 @@ import {
   weeksOf,
 } from "@/lib/dates";
 import { useControlHeight, useTheme } from "@/lib/theme";
-import { Swap } from "./motion";
+import { Swap, Leaving } from "./motion";
 import { Button, Field, Icon, Row, Sheet, Text } from "./ui";
 
 /** A date that can be written, or chosen in a calendar. */
@@ -60,17 +60,19 @@ export function DateField({
           </Pressable>
         }
       />
-      {open && (
-        <Calendar
-          title={props.label ?? t("calendar.title")}
-          day={readDay(value) ?? today()}
-          onChoose={(day) => {
-            onChange(fullDay(day));
-            setOpen(false);
-          }}
-          onClose={() => setOpen(false)}
-        />
-      )}
+      <Leaving>
+        {open && (
+          <Calendar
+            title={props.label ?? t("calendar.title")}
+            day={readDay(value) ?? today()}
+            onChoose={(day) => {
+              onChange(fullDay(day));
+              setOpen(false);
+            }}
+            onClose={() => setOpen(false)}
+          />
+        )}
+      </Leaving>
     </>
   );
 }

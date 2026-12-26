@@ -6,7 +6,7 @@ import type { Feature, FeatureRules } from "@/lib/types";
 import { useChangeFeature, useFeatureChanges, useFeatures } from "@/lib/data";
 import { dateAndTime } from "@/lib/dates";
 import { rulesOf, whoHas } from "@/lib/features";
-import { Reveal } from "./motion";
+import { Reveal, Leaving } from "./motion";
 import { useTheme } from "@/lib/theme";
 import {
   Button,
@@ -74,13 +74,15 @@ export function FeaturesPanel() {
           </View>
         )}
       </Fetched>
-      {open && (
-        <FeatureSheet
-          key={open.key}
-          feature={open}
-          onClose={() => setOpenKey(null)}
-        />
-      )}
+      <Leaving>
+        {open && (
+          <FeatureSheet
+            key={open.key}
+            feature={open}
+            onClose={() => setOpenKey(null)}
+          />
+        )}
+      </Leaving>
     </Panel>
   );
 }

@@ -19,7 +19,7 @@ import { toast } from "@/lib/toasts";
 import type { Expense } from "@/lib/types";
 import { ExpenseSheet } from "./ExpenseForm";
 import { Pulse, useMediaInput } from "./MediaButtons";
-import { Appear, Going } from "./motion";
+import { Appear, Going, Leaving } from "./motion";
 import { Label, Button, Icon, type IconName, Sheet, Text } from "./ui";
 
 const SENDING_MS = 1000;
@@ -56,14 +56,16 @@ export function AddProvider({ children }: { children: ReactNode }) {
   return (
     <AddContext.Provider value={add}>
       {children}
-      {menu && <AddMenu onClose={() => setMenu(false)} />}
-      {expense && (
-        <ExpenseSheet
-          key={expense === "new" ? "new" : expense.id}
-          expense={expense === "new" ? null : expense}
-          onClose={() => setExpense(null)}
-        />
-      )}
+      <Leaving>{menu && <AddMenu onClose={() => setMenu(false)} />}</Leaving>
+      <Leaving>
+        {expense && (
+          <ExpenseSheet
+            key={expense === "new" ? "new" : expense.id}
+            expense={expense === "new" ? null : expense}
+            onClose={() => setExpense(null)}
+          />
+        )}
+      </Leaving>
     </AddContext.Provider>
   );
 }
