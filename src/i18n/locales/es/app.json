@@ -129,6 +129,8 @@
     "getAnotherAfter": "Inicie sesión para solicitar un nuevo enlace.",
     "openApp": "Continuar",
     "confirmText": "Se envió un enlace de confirmación a {{email}}.",
+    "confirmToGoOn": "Para continuar, confirme el correo {{email}} con el enlace recibido. Si es necesario, solicite uno nuevo.",
+    "confirmUnsent": "No se pudo enviar el enlace de confirmación a {{email}}. Solicite un nuevo envío.",
     "iConfirmed": "Ya confirmé",
     "sendAgain": "Reenviar",
     "sentAgain": "Nuevo enlace enviado. El anterior ya no es válido.",
