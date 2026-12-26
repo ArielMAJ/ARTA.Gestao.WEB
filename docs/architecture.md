@@ -84,7 +84,8 @@ flowchart TD
 Continuing with Google, Apple, GitHub or ARTA opens the same account of here. `/auth/methods` says which ones are on. All of them go through
 ARTA and come back to the same page, so this app never talks to Google, Apple or GitHub. `lib/arta.web.ts` keeps
 `state` and the PKCE verifier in the tab, goes to ARTA, and `/login/arta` sends what comes back to the API. If there is
-already an account with that email, it asks for its password once, and then both are connected. It isn't offered in a frame
+already an account with that email, `components/auth/ProveIt` asks once to show that it is theirs, with its password, a code
+sent to its email or another login that already opens it, and then both are connected. It isn't offered in a frame
 of another site, where the page of ARTA doesn't open, or in the phone apps yet.
 
 On the web the token is in `localStorage`, and in the phone in its secure storage. The Content Security Policy only lets
