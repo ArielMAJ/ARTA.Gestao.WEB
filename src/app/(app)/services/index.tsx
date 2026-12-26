@@ -3,6 +3,7 @@ import { useDeferredValue, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ScrollView, View } from "react-native";
 import { QuickAdd } from "@/components/Add";
+import { AskAi } from "@/components/AdjustWithAi";
 import { SkeletonList, aligned } from "@/components/Marks";
 import { MonthPicker } from "@/components/MonthPicker";
 import { ServiceCard } from "@/components/ServiceCard";
@@ -56,6 +57,7 @@ export default function Services() {
   return (
     <Screen
       title={t("nav.services")}
+      actions={canWrite && <AskAi isShort about="services" />}
       main={
         canWrite
           ? {

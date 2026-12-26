@@ -98,6 +98,7 @@ function toPage(form: Form, service: Partial<ServiceIn>): Page {
 export function ServiceEditor({
   forms,
   service = {},
+  filled,
   draftId,
   capture,
   unsure = [],
@@ -109,6 +110,8 @@ export function ServiceEditor({
 }: {
   forms: Form[];
   service?: Partial<ServiceIn>;
+  /** What the AI filled in, which wins over what wasn't saved, and isn't saved either */
+  filled?: Partial<ServiceIn>;
   /** Where what wasn't saved is kept. Without it, it isn't */
   draftId?: string;
   capture?: CaptureRef;
@@ -123,11 +126,13 @@ export function ServiceEditor({
   const base = JSON.stringify(service);
   const kept = useDraft<Page>(draftId ?? "none", base);
   if (kept === undefined) return null;
+  const form = filled && forms.find(({ id }) => id === filled.form_id);
   return (
     <Editor
       {...{ forms, service, draftId, capture, unsure }}
       {...{ isSaving, error, onSave, saveLabel, aside, base }}
-      kept={draftId ? kept : null}
+      kept={form ? toPage(form, filled) : draftId ? kept : null}
+      isFilled={!!form}
     />
   );
 }
@@ -138,6 +143,7 @@ function Editor({
   draftId,
   base,
   kept,
+  isFilled,
   capture,
   unsure,
   isSaving,
@@ -151,6 +157,7 @@ function Editor({
   draftId?: string;
   base: string;
   kept: Page | null;
+  isFilled: boolean;
   capture?: CaptureRef;
   unsure: string[];
   isSaving: boolean;
@@ -170,7 +177,7 @@ function Editor({
   const first = usable.find(({ id }) => id === service.form_id) ?? usable[0];
   const [start] = useState(() => toPage(first, service));
   const [page, setPage] = useState(kept ?? start);
-  const [wasKept, setWasKept] = useState(!!kept);
+  const [wasKept, setWasKept] = useState(!!kept && !isFilled);
   const [showsProblems, setShowsProblems] = useState(false);
   const set = (next: Partial<Page>) => setPage((now) => ({ ...now, ...next }));
   const isChanged = JSON.stringify(page) !== JSON.stringify(start);

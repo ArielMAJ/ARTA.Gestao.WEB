@@ -39,6 +39,10 @@ and what it will be. The ones with many fields are corrected in their own page (
 
 Only what the AI does has the colors of `components/AiButton`.
 
+The AI has the same button in every page (`components/AdjustWithAi`): it fills in what is being created (`FillWithAi`),
+changes what is open (`AdjustWithAi`), or is asked for anything about a page (`AskAi`). Only a yes, or the button to save,
+saves something.
+
 What the AI reads goes on in `lib/readings` while the person uses other pages, or closes the app. A toast and the first
 page say when it is ready, and it is there until it is reviewed.
 

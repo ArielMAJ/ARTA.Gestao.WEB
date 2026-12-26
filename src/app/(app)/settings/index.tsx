@@ -3,6 +3,7 @@ import { Redirect, router } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, View } from "react-native";
+import { AskAi } from "@/components/AdjustWithAi";
 import { ColorPicker, CurrencySelect } from "@/components/CompanyForm";
 import { SkeletonList } from "@/components/Marks";
 import { Reveal } from "@/components/motion";
@@ -22,6 +23,7 @@ import {
 import { cleanCnpj, showCnpj } from "@/lib/cnpj";
 import { useCompanies, useCompany, useRights } from "@/lib/company";
 import { useArchive, useForms, useSaveSettings, useSettings } from "@/lib/data";
+import { useFollow } from "@/lib/follow";
 import { useSession } from "@/lib/session";
 import { useIsWide, useTheme } from "@/lib/theme";
 import type { Company, Settings } from "@/lib/types";
@@ -161,19 +163,29 @@ function FormsPanel() {
 function VocabularyPanel({ settings }: { settings: Settings }) {
   const { t } = useTranslation();
   const { isAdmin } = useRights();
-  const [text, setText] = useState(settings.vocabulary);
+  const [text, setText, settle] = useFollow(settings.vocabulary);
   const save = useSaveSettings();
   return (
     <Panel>
-      <Label
-        kind="heading"
-        tip={{
-          title: t("settings.vocabulary"),
-          text: t("settings.vocabularyText"),
-        }}
-      >
-        {t("settings.vocabulary")}
-      </Label>
+      <Row style={{ justifyContent: "space-between" }}>
+        <Label
+          kind="heading"
+          tip={{
+            title: t("settings.vocabulary"),
+            text: t("settings.vocabularyText"),
+          }}
+        >
+          {t("settings.vocabulary")}
+        </Label>
+        {isAdmin && (
+          <AskAi
+            isShort
+            about="vocabulary"
+            onSaved={() => settle()}
+            hasUnsaved={text.trim() !== settings.vocabulary}
+          />
+        )}
+      </Row>
       <Field
         name={t("settings.vocabulary")}
         multiline
@@ -189,7 +201,12 @@ function VocabularyPanel({ settings }: { settings: Settings }) {
           kind="main"
           label={t("common.save")}
           busy={save.isPending}
-          onPress={() => save.mutate({ ...settings, vocabulary: text.trim() })}
+          onPress={() =>
+            save.mutate(
+              { ...settings, vocabulary: text.trim() },
+              { onSuccess: () => settle(text) }
+            )
+          }
         />
       </Reveal>
     </Panel>
@@ -230,7 +247,10 @@ function CategoriesPanel({ settings }: { settings: Settings }) {
   };
   return (
     <Panel>
-      <Text kind="heading">{t("settings.categories")}</Text>
+      <Row style={{ justifyContent: "space-between" }}>
+        <Text kind="heading">{t("settings.categories")}</Text>
+        {isAdmin && <AskAi isShort about="categories" />}
+      </Row>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
         {shown.map((category) => (
           <View
@@ -305,7 +325,7 @@ function CompanyPanel() {
   const { isAdmin } = useRights();
   const { request } = useSession();
   const queries = useQueryClient();
-  const [page, setPage] = useState({
+  const [page, setPage, settle] = useFollow({
     name: company.name,
     phone: company.phone,
     city: company.city,
@@ -313,19 +333,29 @@ function CompanyPanel() {
     currency: company.currency,
   });
   const save = useMutation({
-    mutationFn: () =>
-      request<Company>(`/companies/${company.id}`, {
-        method: "PUT",
-        body: page,
-      }),
-    onSuccess: () => queries.invalidateQueries({ queryKey: ["me"] }),
+    mutationFn: (body: typeof page) =>
+      request<Company>(`/companies/${company.id}`, { method: "PUT", body }),
+    onSuccess: (_, sent) => {
+      settle(sent);
+      return queries.invalidateQueries({ queryKey: ["me"] });
+    },
   });
   const isChanged = (
     ["name", "phone", "city", "color", "currency"] as const
   ).some((key) => page[key] !== company[key]);
   return (
     <Panel>
-      <Text kind="heading">{t("settings.company")}</Text>
+      <Row style={{ justifyContent: "space-between" }}>
+        <Text kind="heading">{t("settings.company")}</Text>
+        {isAdmin && (
+          <AskAi
+            isShort
+            about="company"
+            hasUnsaved={isChanged}
+            onSaved={() => settle()}
+          />
+        )}
+      </Row>
       <Text tone="muted">{`CNPJ ${showCnpj(company.cnpj)}`}</Text>
       <Field
         label={t("company.name")}
@@ -369,7 +399,7 @@ function CompanyPanel() {
           label={t("common.save")}
           disabled={page.name.trim().length < 2}
           busy={save.isPending}
-          onPress={() => save.mutate()}
+          onPress={() => save.mutate(page)}
         />
       </Reveal>
     </Panel>

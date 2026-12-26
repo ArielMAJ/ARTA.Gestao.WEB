@@ -1,6 +1,7 @@
 import { Redirect, router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { AdjustWithAi, FillWithAi } from "@/components/AdjustWithAi";
 import { FormEditor } from "@/components/FormEditor";
 import { SkeletonList } from "@/components/Marks";
 import { Empty, Fetched, Screen } from "@/components/ui";
@@ -24,7 +25,13 @@ export default function FormPage() {
   const form = forms.data?.find((one) => one.id === id);
   const page = `forms/${id}`;
   // What an assistant prepared, to be corrected here
-  const [proposed] = useState(() => proposedFor<FormIn>(page));
+  const [proposed, setProposed] = useState(() => proposedFor<FormIn>(page));
+  /** What the AI filled in, or saved, is another beginning of the page */
+  const [count, setCount] = useState(0);
+  const begin = (value?: FormIn) => {
+    setProposed(value);
+    setCount(count + 1);
+  };
   useEffect(() => () => void forgetProposed(page), [page]);
   if (!seesSettings) return <Redirect href="/" />;
   return (
@@ -36,13 +43,34 @@ export default function FormPage() {
         {() =>
           isNew || form ? (
             <FormEditor
-              key={id}
+              key={`${id}.${count}`}
               form={form ?? EMPTY}
               proposed={proposed}
               draftId={`form.${id}`}
               canEdit={isAdmin}
               isSaving={save.isPending}
               error={save.error}
+              aside={(hasUnsaved, current) =>
+                form ? (
+                  <AdjustWithAi
+                    isShort
+                    about={`forms/${form.id}`}
+                    hasUnsaved={hasUnsaved}
+                    onReview={({ fields }) => begin(fields.form)}
+                    onSaved={(kind) =>
+                      kind === "remove" ? router.replace("/settings") : begin()
+                    }
+                  />
+                ) : (
+                  <FillWithAi
+                    isShort
+                    kind="form"
+                    current={() => ({ form: current() })}
+                    onFill={({ draft }) => begin(draft.fields.form)}
+                    onSaved={() => router.replace("/settings")}
+                  />
+                )
+              }
               onSave={(body, forget) =>
                 save.mutate(body, {
                   onSuccess: (saved) => {

@@ -2,7 +2,9 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
+import { AdjustWithAi, FillWithAi } from "@/components/AdjustWithAi";
 import { FieldInput } from "@/components/FieldInput";
+import { partnerOf } from "@/components/SetupCard";
 import { SkeletonList } from "@/components/Marks";
 import { SaveBar } from "@/components/SaveBar";
 import {
@@ -35,6 +37,14 @@ export default function PartnerPage() {
   const forms = useForms();
   const isNew = id === "new";
   const partner = partners.data?.find((one) => one.id === id);
+  const page = `partners/${id}`;
+  useEffect(() => () => void forgetProposed(page), [page]);
+  // What the AI filled in, or saved, is another beginning of the page
+  const [filled, setFilled] = useState<{ value?: PartnerIn; count: number }>({
+    count: 0,
+  });
+  const begin = (value?: PartnerIn) =>
+    setFilled(({ count }) => ({ value, count: count + 1 }));
   return (
     <Screen
       title={isNew ? t("partners.add") : (partner?.name ?? t("nav.partners"))}
@@ -45,8 +55,10 @@ export default function PartnerPage() {
             {(all) =>
               isNew || partner ? (
                 <PartnerForm
-                  key={id}
+                  key={`${id}.${filled.count}`}
                   partner={partner}
+                  filled={filled.value}
+                  onBegin={begin}
                   forms={all.filter(({ archived }) => !archived)}
                 />
               ) : (
@@ -60,15 +72,26 @@ export default function PartnerPage() {
   );
 }
 
-function PartnerForm({ partner, forms }: { partner?: Partner; forms: Form[] }) {
+function PartnerForm({
+  partner,
+  filled,
+  forms,
+  onBegin,
+}: {
+  partner?: Partner;
+  filled?: PartnerIn;
+  forms: Form[];
+  onBegin: (value?: PartnerIn) => void;
+}) {
   const { t } = useTranslation();
   const wide = useIsWide();
   const { changesAll } = useRights();
   const { then } = useLocalSearchParams<{ then?: string }>();
   const page = `partners/${partner?.id ?? "new"}`;
   // What an assistant prepared, to be corrected here
-  const [start] = useState(() => proposedFor<PartnerIn>(page) ?? partner);
-  useEffect(() => () => void forgetProposed(page), [page]);
+  const [start] = useState(
+    () => filled ?? proposedFor<PartnerIn>(page) ?? partner
+  );
   const [name, setName] = useState(start?.name ?? "");
   const [contact, setContact] = useState(start?.contact ?? "");
   const [notes, setNotes] = useState(start?.notes ?? "");
@@ -100,27 +123,29 @@ function PartnerForm({ partner, forms }: { partner?: Partner; forms: Form[] }) {
     !!name.trim() &&
     agreed.every(({ problems }) => !Object.keys(problems).length);
   const [shows, setShows] = useState(false);
+  /** What is written now, also when something is missing */
+  const current = (): PartnerIn => ({
+    name: name.trim(),
+    contact: contact.trim(),
+    notes: notes.trim(),
+    rates: {
+      // What belongs to forms that were put away stays
+      ...partner?.rates,
+      ...Object.fromEntries(
+        agreed.map(({ form, values }) => [
+          form.id,
+          Object.fromEntries(
+            Object.entries(values).filter(([, value]) => value !== "")
+          ) as Record<string, string>,
+        ])
+      ),
+    },
+  });
+  const [first] = useState(() => JSON.stringify(current()));
   const submit = () => {
     setShows(true);
     if (!isRight) return showFirstProblem();
-    const body: PartnerIn = {
-      name: name.trim(),
-      contact: contact.trim(),
-      notes: notes.trim(),
-      rates: {
-        // What belongs to forms that were put away stays
-        ...partner?.rates,
-        ...Object.fromEntries(
-          agreed.map(({ form, values }) => [
-            form.id,
-            Object.fromEntries(
-              Object.entries(values).filter(([, value]) => value !== "")
-            ) as Record<string, string>,
-          ])
-        ),
-      },
-    };
-    save.mutate(body, {
+    save.mutate(current(), {
       onSuccess: ({ id }) => {
         if (savedProposed(page)) return goBackTo("/capture");
         if (then !== "back") return router.replace("/partners");
@@ -218,6 +243,27 @@ function PartnerForm({ partner, forms }: { partner?: Partner; forms: Form[] }) {
             label={t("common.save")}
             busy={save.isPending}
             onPress={submit}
+            aside={
+              partner ? (
+                <AdjustWithAi
+                  isShort
+                  about={`partners/${partner.id}`}
+                  hasUnsaved={!!filled || JSON.stringify(current()) !== first}
+                  onReview={({ fields }) => onBegin(partnerOf(fields))}
+                  onSaved={(kind) =>
+                    kind === "remove" ? router.replace("/partners") : onBegin()
+                  }
+                />
+              ) : (
+                <FillWithAi
+                  isShort
+                  kind="partner"
+                  current={current}
+                  onFill={({ draft }) => onBegin(partnerOf(draft.fields))}
+                  onSaved={() => router.replace("/partners")}
+                />
+              )
+            }
           />
         </>
       )}

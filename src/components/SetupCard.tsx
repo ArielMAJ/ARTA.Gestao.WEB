@@ -65,16 +65,26 @@ export function SetupCard({
   draft,
   onAsk,
   onDone,
+  onReview,
 }: {
   draft: Draft & { kind: SetupKind };
   onAsk: AskForChange;
   onDone: (how: "saved" | "left") => void;
+  /** Where the page to correct it is the one that is open */
+  onReview?: (draft: Draft) => void;
 }) {
   const { kind } = draft;
   if (kind === "found") {
     return <FoundCard fields={draft.fields} onClose={() => onDone("left")} />;
   }
-  return <ToConfirm draft={{ ...draft, kind }} onAsk={onAsk} onDone={onDone} />;
+  return (
+    <ToConfirm
+      draft={{ ...draft, kind }}
+      onAsk={onAsk}
+      onDone={onDone}
+      onReview={onReview}
+    />
+  );
 }
 
 type Changing = Exclude<SetupKind, "found">;
@@ -83,10 +93,12 @@ function ToConfirm({
   draft,
   onAsk,
   onDone,
+  onReview,
 }: {
   draft: Draft & { kind: Changing };
   onAsk: AskForChange;
   onDone: (how: "saved" | "left") => void;
+  onReview?: (draft: Draft) => void;
 }) {
   const { t } = useTranslation();
   const theme = useTheme();
@@ -138,6 +150,7 @@ function ToConfirm({
   ].includes(kind);
   const edit = () => {
     if (!page) return setIsOpen(!isOpen);
+    if (onReview) return onReview({ ...draft, fields });
     propose(page, kind === "partner" ? partnerOf(fields) : fields.form, () =>
       onDone("saved")
     );
@@ -345,7 +358,7 @@ function FoundCard({
   );
 }
 
-const partnerOf = (fields: Partial<Setup>) => ({
+export const partnerOf = (fields: Partial<Setup>) => ({
   name: fields.name ?? "",
   contact: fields.contact ?? "",
   notes: fields.notes ?? "",
