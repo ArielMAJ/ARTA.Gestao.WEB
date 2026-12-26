@@ -4,6 +4,7 @@ import { View } from "react-native";
 import { CREDIT_ACTIONS, readAmount } from "@/lib/credits";
 import { useAdminChange, useCompanyCredits, useCreditRules } from "@/lib/data";
 import { number } from "@/lib/money";
+import { useFollow } from "@/lib/follow";
 import { useLimits } from "@/lib/me";
 import { toast } from "@/lib/toasts";
 import type {
@@ -224,17 +225,12 @@ const LIMITS = [
 
 /** Of what is sent to the AI, for every company. */
 export function LimitsPanel() {
-  const limits = useLimits();
-  return <LimitsForm key={JSON.stringify(limits)} limits={limits} />;
-}
-
-function LimitsForm({ limits }: { limits: Limits }) {
   const { t } = useTranslation();
-  const [written, setWritten] = useState(
-    () =>
-      Object.fromEntries(
-        LIMITS.map(([name]) => [name, String(limits[name]).replace(".", ",")])
-      ) as Record<keyof Limits, string>
+  const limits = useLimits();
+  const [written, setWritten, settle] = useFollow(
+    Object.fromEntries(
+      LIMITS.map(([name]) => [name, String(limits[name]).replace(".", ",")])
+    ) as Record<keyof Limits, string>
   );
   const save = useAdminChange<Limits>((body) => [
     "limits",
@@ -297,7 +293,10 @@ function LimitsForm({ limits }: { limits: Limits }) {
           busy={save.isPending}
           onPress={() =>
             save.mutate(read, {
-              onSuccess: () => toast.show(t("platform.uploadsSaved"), "info"),
+              onSuccess: () => {
+                settle(written);
+                toast.show(t("platform.uploadsSaved"), "info");
+              },
             })
           }
         />
