@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, View } from "react-native";
 import { sayError } from "@/lib/api";
@@ -74,6 +74,8 @@ interface Props {
   isSaving: boolean;
   error: Error | null;
   onSave: (form: FormIn, forget: () => void) => void;
+  /** Another way of filling it in, by the button to save */
+  aside?: (hasUnsaved: boolean, current: () => FormIn) => ReactNode;
 }
 
 const only = ({ name, icon, fields, lines }: FormIn): FormIn => ({
@@ -98,11 +100,13 @@ export function FormEditor(props: Props) {
 
 function Editor({
   form,
+  proposed,
   draftId,
   canEdit,
   isSaving,
   error,
   onSave,
+  aside,
   base,
   kept,
 }: Props & { base: string; kept: FormIn | null }) {
@@ -111,7 +115,8 @@ function Editor({
   const wide = useIsWide();
   const [start] = useState(() => only(form));
   const [page, setPage] = useState(kept ?? start);
-  const [wasKept, setWasKept] = useState(!!kept);
+  // What the AI filled in was just seen, and isn't something from another day
+  const [wasKept, setWasKept] = useState(!!kept && !proposed);
   const [open, setOpen] = useState<string | null>(null);
   const isChanged = JSON.stringify(page) !== JSON.stringify(start);
   const { forget } = useKeepDraft(draftId, base, isChanged ? page : null);
@@ -542,6 +547,7 @@ function Editor({
                 disabled={!isChanged}
                 busy={isSaving}
                 onPress={save}
+                aside={aside?.(isChanged, () => page)}
               />
               <Text kind="small" tone="muted">
                 {t("forms.pastText")}

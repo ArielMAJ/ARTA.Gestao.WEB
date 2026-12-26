@@ -2,6 +2,7 @@ import { router } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, View } from "react-native";
+import { AiButton } from "@/components/AiButton";
 import { Marker, Skeleton, aligned } from "@/components/Marks";
 import { MonthPicker } from "@/components/MonthPicker";
 import { CompanyButton } from "@/components/Navigation";
@@ -18,6 +19,7 @@ import {
 import { useRights } from "@/lib/company";
 import { useCategories, useOverview } from "@/lib/data";
 import { shortMonth, thisMonth } from "@/lib/dates";
+import { useFeature } from "@/lib/me";
 import { money, shortMoney } from "@/lib/money";
 import { RADIUS, useIsWide, useTheme } from "@/lib/theme";
 import type { Overview, Slice } from "@/lib/types";
@@ -26,7 +28,8 @@ import { Animated } from "react-native";
 export default function Home() {
   const { t } = useTranslation();
   const wide = useIsWide();
-  const { seesAll } = useRights();
+  const { seesAll, canWrite } = useRights();
+  const hasAssistant = useFeature("ai-assistant") && canWrite;
   const [month, setMonth] = useState(thisMonth());
   const overview = useOverview(month);
   const categories = useCategories().data ?? [];
@@ -35,7 +38,18 @@ export default function Home() {
   return (
     <Screen
       title={seesAll ? t("home.title") : t("home.mine")}
-      actions={<MonthPicker month={month} onChange={setMonth} />}
+      actions={
+        <>
+          <MonthPicker month={month} onChange={setMonth} />
+          {hasAssistant && (
+            <AiButton
+              label={t("adjust.ask.title")}
+              short={t("adjust.short")}
+              onPress={() => router.navigate("/assistant")}
+            />
+          )}
+        </>
+      }
       top={!wide && <CompanyButton />}
     >
       <ReadingsSummary />

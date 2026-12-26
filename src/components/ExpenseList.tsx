@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Pressable, View } from "react-native";
 import { Download } from "@/components/Download";
 import { useAdd } from "@/components/Add";
+import { AskAi } from "@/components/AdjustWithAi";
 import { SkeletonList, aligned } from "@/components/Marks";
 import { MonthPicker } from "@/components/MonthPicker";
 import {
@@ -39,6 +40,7 @@ export function ExpenseList() {
   return (
     <Screen
       title={t("nav.expenses")}
+      actions={canWrite && <AskAi isShort about="expenses" />}
       main={
         canWrite
           ? {

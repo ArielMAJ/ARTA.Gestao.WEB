@@ -1039,13 +1039,44 @@
     "oneField": "Add at least one field."
   },
   "adjust": {
-    "title": "Adjust with AI",
-    "text": "Describe the change by text or audio. The result is shown for your confirmation.",
-    "what": "Requested change",
-    "example": "E.g.: it was 80 km, and it has been paid",
-    "send": "Prepare change",
     "short": "AI",
     "unsaved": "Unsaved changes will be discarded when the adjustment is saved.",
-    "working": "Adjusting with AI…"
+    "working": "Adjusting with AI…",
+    "adjust": {
+      "title": "Adjust with AI",
+      "text": "Describe the change by text or audio. The result is shown for your confirmation.",
+      "what": "Requested change",
+      "send": "Prepare change"
+    },
+    "fill": {
+      "title": "Fill in with AI",
+      "text": "Describe the record with text, audio or a photo. The form will be filled in for your review before saving.",
+      "what": "Record description",
+      "send": "Fill in"
+    },
+    "ask": {
+      "title": "Ask the AI",
+      "text": "Ask a question or request a change by text or audio. Nothing will be saved without your confirmation.",
+      "what": "Request",
+      "send": "Send"
+    },
+    "examples": {
+      "service": "E.g.: it was 80 km, and it is already paid",
+      "expense": "E.g.: the correct amount is 850",
+      "partner": "E.g.: each km now costs 3.60",
+      "form": "E.g.: add a Policy number field",
+      "newService": "E.g.: towing today, from Feira to Serrinha, 60 km, exit fee 200",
+      "newExpense": "E.g.: 850 of diesel today at São João station",
+      "newPartner": "E.g.: South Insurance, exit fee 200 and 3.50 per km",
+      "newForm": "E.g.: car wash, with a price for each vehicle",
+      "services": "E.g.: find the towing of the silver Gol in November",
+      "expenses": "E.g.: how much did we spend on fuel this month?",
+      "partners": "E.g.: raise the exit fee of South Insurance by 5%",
+      "categories": "E.g.: add the category Uniforms",
+      "vocabulary": "E.g.: ME means the authorization number",
+      "company": "E.g.: the phone changed to 75 99999-0000",
+      "team": "E.g.: invite ana@example.com as a manager",
+      "history": "E.g.: restore the expense deleted yesterday"
+    }
   }
 }

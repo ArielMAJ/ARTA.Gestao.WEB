@@ -1,4 +1,4 @@
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { sayError } from "@/lib/api";
@@ -9,7 +9,7 @@ import { showFirstProblem } from "@/lib/in-sight";
 import { readMoney, writeNumber } from "@/lib/money";
 import { toast } from "@/lib/toasts";
 import type { Expense, ExpenseIn } from "@/lib/types";
-import { AdjustWithAi } from "./AdjustWithAi";
+import { AdjustWithAi, type Filled, FillWithAi } from "./AdjustWithAi";
 import { ShareButton } from "./CopyLink";
 import { DateField } from "./DateField";
 import { MoneyField } from "./MoneyField";
@@ -25,9 +25,16 @@ const NEW_EXPENSE: ExpenseIn = {
   paid: true,
 };
 
+const toPage = (expense: ExpenseIn): ExpenseIn => ({
+  ...expense,
+  date: fullDay(expense.date || today()),
+  amount: writeNumber(expense.amount, true),
+});
+
 /** Creates and changes an expense. Where the button goes is of who uses it. */
 export function ExpenseForm({
   expense,
+  filled,
   isSaving,
   error,
   onSave,
@@ -35,20 +42,25 @@ export function ExpenseForm({
   children,
 }: {
   expense: ExpenseIn;
+  /** What the AI filled in, in the place of what was written */
+  filled?: ExpenseIn;
   isSaving: boolean;
   error: Error | null;
   onSave: (expense: ExpenseIn) => void;
   /** Beside the button, with what is written now */
   aside?: (current: () => ExpenseIn) => ReactNode;
-  children?: (fields: ReactNode, button: ReactNode) => ReactNode;
+  children?: (
+    fields: ReactNode,
+    button: ReactNode,
+    current: () => ExpenseIn
+  ) => ReactNode;
 }) {
   const { t } = useTranslation();
   const categories = useCategories().data ?? [];
-  const [page, setPage] = useState({
-    ...expense,
-    date: fullDay(expense.date || today()),
-    amount: writeNumber(expense.amount, true),
-  });
+  const [page, setPage] = useState(() => toPage(expense));
+  useEffect(() => {
+    if (filled) setPage(toPage(filled));
+  }, [filled]);
   const [shows, setShows] = useState(false);
   const set = (next: Partial<ExpenseIn>) => setPage({ ...page, ...next });
   const day = readDay(page.date);
@@ -134,22 +146,36 @@ export function ExpenseForm({
       onPress={save}
     />
   );
+  /** What is written now, also when something is missing */
+  const current = () => ({
+    ...page,
+    date: day ?? expense.date,
+    amount: amount ?? "",
+  });
   return children ? (
-    children(fields, button)
+    children(fields, button, current)
   ) : (
     <View style={{ gap: 12 }}>
       {fields}
       <Row>
         <View style={{ flex: 1 }}>{button}</View>
-        {aside?.(() => ({
-          ...page,
-          date: day ?? expense.date,
-          amount: amount ?? "",
-        }))}
+        {aside?.(current)}
       </Row>
     </View>
   );
 }
+
+/** What the AI read, with what the form begins with where it said nothing */
+const toExpense = ({
+  draft: { fields },
+}: Pick<Filled, "draft">): ExpenseIn => ({
+  category: fields.category ?? "",
+  date: fields.date ?? "",
+  amount: fields.amount ?? "",
+  description: fields.description ?? "",
+  supplier: fields.supplier ?? "",
+  paid: fields.paid ?? true,
+});
 
 /** Over any page, so that nobody has to go to the expenses to write one. */
 export function ExpenseSheet({
@@ -164,8 +190,14 @@ export function ExpenseSheet({
   const company = useCompany();
   const save = useSaveExpense();
   const remove = useDelete("expenses");
+  const [filled, setFilled] = useState<Filled | null>(null);
+  const values = useMemo(
+    () => (filled ? toExpense(filled) : undefined),
+    [filled]
+  );
   return (
     <ExpenseForm
+      filled={values}
       expense={
         expense
           ? {
@@ -182,7 +214,10 @@ export function ExpenseSheet({
       error={save.error ?? remove.error}
       onSave={(body) =>
         save.mutate(
-          { id: expense?.id, expense: body },
+          {
+            id: expense?.id,
+            expense: { ...body, capture: filled?.capture },
+          },
           {
             onSuccess: () => {
               if (!expense) toast.show(t("expense.saved"), "info");
@@ -192,15 +227,24 @@ export function ExpenseSheet({
         )
       }
     >
-      {(fields, button) => (
+      {(fields, button, current) => (
         <Sheet
           open
           title={t(expense ? "expense.one" : "expense.add")}
           onClose={onClose}
           action={
-            expense && (
+            expense ? (
               <AdjustWithAi
+                isShort
                 about={`expenses/${expense.id}`}
+                onSaved={onClose}
+              />
+            ) : (
+              <FillWithAi
+                isShort
+                kind="expense"
+                current={current}
+                onFill={setFilled}
                 onSaved={onClose}
               />
             )

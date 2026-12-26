@@ -1046,13 +1046,44 @@
     "oneField": "Agregue al menos un campo."
   },
   "adjust": {
-    "title": "Ajustar con IA",
-    "text": "Describa la modificación por texto o audio. El resultado se mostrará para su confirmación.",
-    "what": "Modificación solicitada",
-    "example": "Ej.: fueron 80 km, y ya fue pagado",
-    "send": "Preparar modificación",
     "short": "IA",
     "unsaved": "Los cambios no guardados se descartarán cuando se guarde el ajuste.",
-    "working": "Ajustando con IA…"
+    "working": "Ajustando con IA…",
+    "adjust": {
+      "title": "Ajustar con IA",
+      "text": "Describa la modificación por texto o audio. El resultado se mostrará para su confirmación.",
+      "what": "Modificación solicitada",
+      "send": "Preparar modificación"
+    },
+    "fill": {
+      "title": "Completar con IA",
+      "text": "Describa el registro con texto, audio o foto. El formulario se completará para su revisión antes de guardar.",
+      "what": "Descripción del registro",
+      "send": "Completar"
+    },
+    "ask": {
+      "title": "Pedir a la IA",
+      "text": "Haga una consulta o solicite un cambio por texto o audio. Nada se guardará sin su confirmación.",
+      "what": "Solicitud",
+      "send": "Enviar"
+    },
+    "examples": {
+      "service": "Ej.: fueron 80 km, y ya se pagó",
+      "expense": "Ej.: el valor correcto es 850",
+      "partner": "Ej.: el km ahora cuesta 3,60",
+      "form": "Ej.: agregue el campo Número de póliza",
+      "newService": "Ej.: grúa hoy, de Feira a Serrinha, 60 km, salida 200",
+      "newExpense": "Ej.: 850 de diésel hoy en la estación São João",
+      "newPartner": "Ej.: Aseguradora Sur, salida 200 y km 3,50",
+      "newForm": "Ej.: lavado de vehículos, con precio por vehículo",
+      "services": "Ej.: encuentre la grúa del Gol plateado de noviembre",
+      "expenses": "Ej.: ¿cuánto gastamos en combustible este mes?",
+      "partners": "Ej.: aumente un 5% la salida de Aseguradora Sur",
+      "categories": "Ej.: agregue la categoría Uniformes",
+      "vocabulary": "Ej.: ME significa el número de autorización",
+      "company": "Ej.: el teléfono cambió a 75 99999-0000",
+      "team": "Ej.: invite a ana@ejemplo.com como gerente",
+      "history": "Ej.: restaure el gasto eliminado ayer"
+    }
   }
 }

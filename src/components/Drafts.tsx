@@ -40,7 +40,10 @@ const settled: Record<string, "saved" | "left"> = {};
 
 const keyOf = ({ captureId, position }: Reading) => `${captureId}.${position}`;
 
-export const toService = ({ draft }: Reading, form: Form): ServiceIn => ({
+export const toService = (
+  { draft }: Pick<Reading, "draft">,
+  form: Form
+): ServiceIn => ({
   form_id: form.id,
   status: draft.fields.status ?? "done",
   date: draft.fields.date ?? today(),
@@ -83,11 +86,14 @@ export function Drafts({
   readings: given,
   onDone,
   onAllDone,
+  onReview,
 }: {
   readings: Reading[];
   /** Of each one that was saved or left out */
   onDone?: (reading: Reading, how: "saved" | "left") => void;
   onAllDone?: (kind: Draft["kind"], how: "saved" | "left") => void;
+  /** Where the page to correct it is the one that is open */
+  onReview?: (draft: Draft) => void;
 }) {
   const { t } = useTranslation();
   const forms = useForms().data;
@@ -207,6 +213,7 @@ export function Drafts({
                   draft={reading.draft}
                   onAsk={ask(reading)}
                   onDone={(how) => finish(reading, how)}
+                  onReview={onReview}
                 />
               ) : (
                 <DraftCard
