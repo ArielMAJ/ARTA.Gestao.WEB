@@ -82,7 +82,10 @@ export default function Connect() {
           {asked.data.can_write && (
             <Toggle
               label={t("connections.letWrite")}
-              hint={t("connections.letWriteText")}
+              tip={{
+                title: t("connections.letWrite"),
+                text: t("connections.letWriteText"),
+              }}
               value={canWrite}
               onChange={setCanWrite}
             />

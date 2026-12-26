@@ -18,9 +18,11 @@ import {
   Sheet,
   Text,
 } from "@/components/ui";
+import { sayError } from "@/lib/api";
 import { useCompany, useRights } from "@/lib/company";
 import { useChange, useTeam } from "@/lib/data";
 import { dateAndTime, fullDay, today } from "@/lib/dates";
+import { showFirstProblem } from "@/lib/in-sight";
 import { useMe } from "@/lib/me";
 import { useTheme } from "@/lib/theme";
 import type { Role, TeamPerson } from "@/lib/types";
@@ -68,7 +70,7 @@ export default function Team() {
   return (
     <Screen
       title={t("nav.team")}
-      subtitle={t("team.subtitle")}
+      tip={{ title: t("nav.team"), text: t("team.subtitle") }}
       main={
         changesAll
           ? {
@@ -219,6 +221,13 @@ function RoleSelect({
   return (
     <Select
       label={label ?? t("team.access")}
+      tip={{
+        title: t("team.access"),
+        // What each one can do, to choose without having to try
+        text: roles
+          .map((role) => `${t(`roles.${role}`)}: ${t(`roles.${role}Text`)}`)
+          .join("\n\n"),
+      }}
       options={roles.map((role) => ({
         value: role,
         label: t(`roles.${role}`),
@@ -245,6 +254,8 @@ function InviteSheet({
     "invitations",
     { body },
   ]);
+  const [shows, setShows] = useState(false);
+  const isEmail = /^\S+@\S+\.\S+$/.test(email.trim());
   const done = invite.data;
   const { mutate } = invite;
   useEffect(() => {
@@ -298,6 +309,11 @@ function InviteSheet({
             keyboardType="email-address"
             value={email}
             onChangeText={setEmail}
+            error={
+              shows && !isEmail
+                ? sayError(email.trim() ? "BAD_EMAIL" : "MISSING")
+                : undefined
+            }
           />
           <RoleSelect
             label={t("team.access")}
@@ -305,15 +321,17 @@ function InviteSheet({
             roles={isAdmin ? ["staff", "manager", "admin"] : ["staff"]}
             onChange={setRole}
           />
-          <Text tone="muted">{t(`roles.${role}Text`)}</Text>
           <Failed error={invite.error} />
           <Button
             kind="main"
             roomy
             label={t("team.invite")}
-            disabled={!/^\S+@\S+\.\S+$/.test(email.trim())}
             busy={invite.isPending}
-            onPress={() => invite.mutate({ email: email.trim(), role })}
+            onPress={() => {
+              setShows(true);
+              if (isEmail) invite.mutate({ email: email.trim(), role });
+              else showFirstProblem();
+            }}
           />
         </>
       )}

@@ -136,7 +136,10 @@ function FeatureSheet({
       <Text tone="muted">{t(`features.descriptions.${feature.key}`)}</Text>
       <Toggle
         label={t("features.turnedOn")}
-        hint={t("features.turnedOnHint")}
+        tip={{
+          title: t("features.turnedOn"),
+          text: t("features.turnedOnHint"),
+        }}
         value={rules.enabled}
         onChange={(enabled) => set({ enabled })}
       />

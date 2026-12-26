@@ -34,7 +34,7 @@ export default function Partners() {
   return (
     <Screen
       title={t("nav.partners")}
-      subtitle={t("partners.subtitle")}
+      tip={{ title: t("nav.partners"), text: t("partners.subtitle") }}
       main={
         changesAll
           ? {

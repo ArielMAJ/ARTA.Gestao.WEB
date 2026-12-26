@@ -7,7 +7,7 @@ import {
   AllCompanies,
   TotalsPanel,
 } from "@/components/PlatformPanels";
-import { Button, Panel, Screen, Text } from "@/components/ui";
+import { Label, Button, Panel, Screen, Text } from "@/components/ui";
 import { useCompanies } from "@/lib/company";
 import { useMe } from "@/lib/me";
 
@@ -19,7 +19,7 @@ export default function Platform() {
   return (
     <Screen
       title={t("nav.platform")}
-      subtitle={t("platform.subtitle")}
+      tip={{ title: t("nav.platform"), text: t("platform.subtitle") }}
       // Without one there is no menu
       actions={
         !company && (
@@ -35,8 +35,15 @@ export default function Platform() {
       <FeaturesPanel />
       <CreditsPanel />
       <Panel>
-        <Text kind="heading">{t("platform.companies")}</Text>
-        <Text tone="muted">{t("platform.visitText")}</Text>
+        <Label
+          kind="heading"
+          tip={{
+            title: t("platform.companies"),
+            text: t("platform.visitText"),
+          }}
+        >
+          {t("platform.companies")}
+        </Label>
         <AllCompanies />
       </Panel>
       <AiPanel />

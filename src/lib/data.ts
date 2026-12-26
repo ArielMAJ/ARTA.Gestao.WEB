@@ -106,6 +106,8 @@ export const useCredits = () => useOf<Credits>("credits");
 export const useCreditHistory = () => useOf<CreditLine[]>("credits/history");
 export const useService = (id: string) => useOf<Service>(`services/${id}`);
 
+export const useExpense = (id: string) => useOf<Expense>(`expenses/${id}`);
+
 export interface ServiceFilters {
   search?: string;
   status?: Status | "";

@@ -246,7 +246,10 @@ function OneCompany({ company }: { company: AdminCompany }) {
           ) : (
             <Field
               label={t("platform.aiLimit")}
-              hint={t("platform.aiLimitHint")}
+              tip={{
+                title: t("platform.aiLimit"),
+                text: t("platform.aiLimitHint"),
+              }}
               keyboardType="number-pad"
               value={limit}
               onChangeText={setLimit}
@@ -254,7 +257,10 @@ function OneCompany({ company }: { company: AdminCompany }) {
           )}
           <Toggle
             label={t("platform.suspend")}
-            hint={t("platform.suspendHint")}
+            tip={{
+              title: t("platform.suspend"),
+              text: t("platform.suspendHint"),
+            }}
             value={company.suspended}
             onChange={(suspended) => change.mutate({ suspended })}
           />

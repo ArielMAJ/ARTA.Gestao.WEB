@@ -23,7 +23,7 @@ export default function FormPage() {
   return (
     <Screen
       title={isNew ? t("forms.add") : (form?.name ?? t("settings.forms"))}
-      subtitle={t("forms.subtitle")}
+      tip={{ title: t("settings.forms"), text: t("forms.subtitle") }}
     >
       <Fetched query={forms} placeholder={<SkeletonList height={150} />}>
         {() =>
