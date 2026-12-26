@@ -6,6 +6,7 @@ import { FieldInput } from "@/components/FieldInput";
 import { SkeletonList } from "@/components/Marks";
 import { SaveBar } from "@/components/SaveBar";
 import {
+  Label,
   Button,
   Empty,
   Fetched,
@@ -14,9 +15,11 @@ import {
   Screen,
   Text,
 } from "@/components/ui";
+import { sayError } from "@/lib/api";
 import { useRights } from "@/lib/company";
 import { useArchive, useForms, usePartners, useSavePartner } from "@/lib/data";
 import { writeNumber } from "@/lib/money";
+import { showFirstProblem } from "@/lib/in-sight";
 import { pick } from "@/lib/picked";
 import { useIsWide } from "@/lib/theme";
 import { goBackTo } from "@/lib/way-back";
@@ -91,7 +94,10 @@ function PartnerForm({ partner, forms }: { partner?: Partner; forms: Form[] }) {
   const isRight =
     !!name.trim() &&
     agreed.every(({ problems }) => !Object.keys(problems).length);
+  const [shows, setShows] = useState(false);
   const submit = () => {
+    setShows(true);
+    if (!isRight) return showFirstProblem();
     const body: PartnerIn = {
       name: name.trim(),
       contact: contact.trim(),
@@ -123,6 +129,7 @@ function PartnerForm({ partner, forms }: { partner?: Partner; forms: Form[] }) {
         <Field
           label={t("partners.name")}
           value={name}
+          error={shows && !name.trim() ? sayError("MISSING") : undefined}
           editable={changesAll}
           maxLength={80}
           onChangeText={setName}
@@ -143,7 +150,12 @@ function PartnerForm({ partner, forms }: { partner?: Partner; forms: Form[] }) {
           onChangeText={setNotes}
         />
       </Panel>
-      <Text tone="muted">{t("partners.pricesText")}</Text>
+      <Label
+        kind="heading"
+        tip={{ title: t("partners.prices"), text: t("partners.pricesText") }}
+      >
+        {t("partners.prices")}
+      </Label>
       {agreed.map(
         ({ form, fields, problems }) =>
           fields.length > 0 && (
@@ -158,7 +170,9 @@ function PartnerForm({ partner, forms }: { partner?: Partner; forms: Form[] }) {
                     <FieldInput
                       field={{ ...field, required: false }}
                       value={written[form.id]?.[field.key]}
-                      problem={problems[field.key]}
+                      problem={
+                        problems[field.key] && sayError(problems[field.key])
+                      }
                       disabled={!changesAll}
                       onChange={(value) =>
                         setWritten({
@@ -196,7 +210,6 @@ function PartnerForm({ partner, forms }: { partner?: Partner; forms: Form[] }) {
           )}
           <SaveBar
             label={t("common.save")}
-            disabled={!isRight}
             busy={save.isPending}
             onPress={submit}
           />

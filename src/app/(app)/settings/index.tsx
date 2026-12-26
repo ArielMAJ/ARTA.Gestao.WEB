@@ -7,6 +7,7 @@ import { ColorPicker, CurrencySelect } from "@/components/CompanyForm";
 import { SkeletonList } from "@/components/Marks";
 import { Reveal } from "@/components/motion";
 import {
+  Label,
   Button,
   Fetched,
   Field,
@@ -35,7 +36,10 @@ export default function SettingsPage() {
   const settings = useSettings();
   if (!seesSettings) return <Redirect href="/" />;
   return (
-    <Screen title={t("nav.settings")} subtitle={t("settings.subtitle")}>
+    <Screen
+      title={t("nav.settings")}
+      tip={{ title: t("nav.settings"), text: t("settings.subtitle") }}
+    >
       <View
         style={{
           flexDirection: wide ? "row" : "column",
@@ -77,7 +81,7 @@ function FormsPanel() {
   return (
     <Panel>
       <Row wrap>
-        <Text kind="heading" style={{ flex: 1 }}>
+        <Text kind="heading" style={{ flexGrow: 1 }}>
           {t("settings.forms")}
         </Text>
         {isAdmin && (
@@ -161,8 +165,15 @@ function VocabularyPanel({ settings }: { settings: Settings }) {
   const save = useSaveSettings();
   return (
     <Panel>
-      <Text kind="heading">{t("settings.vocabulary")}</Text>
-      <Text tone="muted">{t("settings.vocabularyText")}</Text>
+      <Label
+        kind="heading"
+        tip={{
+          title: t("settings.vocabulary"),
+          text: t("settings.vocabularyText"),
+        }}
+      >
+        {t("settings.vocabulary")}
+      </Label>
       <Field
         name={t("settings.vocabulary")}
         multiline
@@ -318,7 +329,7 @@ function CompanyPanel() {
       <Text tone="muted">{`CNPJ ${showCnpj(company.cnpj)}`}</Text>
       <Field
         label={t("company.name")}
-        hint={t("company.nameHint")}
+        tip={{ title: t("company.name"), text: t("company.nameHint") }}
         editable={isAdmin}
         value={page.name}
         maxLength={120}

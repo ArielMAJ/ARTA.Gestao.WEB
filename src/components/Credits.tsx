@@ -10,7 +10,7 @@ import { number } from "@/lib/money";
 import type { CreditAction, CreditLine, Credits } from "@/lib/types";
 import { SkeletonList, aligned } from "./Marks";
 import { Reveal, Swap } from "./motion";
-import { Button, Fetched, Notice, Row, Sheet, Text } from "./ui";
+import { Label, Button, Fetched, Notice, Row, Sheet, Text } from "./ui";
 
 /**
  * What the company can still spend, where it is spent. It shows nothing when there are no
@@ -62,10 +62,13 @@ function Details({ credits }: { credits: Credits }) {
   const times = { period: t(`credits.${credits.allowance_period}`) };
   return (
     <View style={{ gap: 14 }}>
-      <Text>{t("credits.what")}</Text>
       <View style={{ gap: 6 }}>
         <Row>
-          <Text style={{ flex: 1 }}>{t("credits.own")}</Text>
+          <View style={{ flex: 1 }}>
+            <Label tip={{ title: t("credits.title"), text: t("credits.what") }}>
+              {t("credits.own")}
+            </Label>
+          </View>
           <Text kind="figure" style={aligned}>
             {number(credits.credits)}
           </Text>
@@ -113,7 +116,7 @@ function GetMore({ credits }: { credits: Credits }) {
       <Text tone="muted">{t("credits.getMore")}</Text>
       <Row wrap>
         <Button
-          icon="heart"
+          icon="github"
           label={t("credits.support")}
           onPress={() => Linking.openURL(link || AUTHOR.code)}
         />

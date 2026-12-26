@@ -12,7 +12,18 @@ import type {
 } from "@/lib/types";
 import { CreditLines } from "./Credits";
 import { SkeletonList } from "./Marks";
-import { Button, Choice, Fetched, Field, Panel, Row, Text, Toggle } from "./ui";
+import {
+  type Term,
+  Label,
+  Button,
+  Choice,
+  Fetched,
+  Field,
+  Panel,
+  Row,
+  Text,
+  Toggle,
+} from "./ui";
 import { Failed } from "./Toasts";
 
 const text = (amount: number | null) => (amount === null ? "" : String(amount));
@@ -37,12 +48,12 @@ function Amounts({ children }: { children: React.ReactNode }) {
 
 function Amount({
   label,
-  hint,
+  tip,
   value,
   onChange,
 }: {
   label: string;
-  hint?: string;
+  tip?: Term;
   value: string;
   onChange: (value: string) => void;
 }) {
@@ -51,7 +62,7 @@ function Amount({
     <View style={{ flexGrow: 1, flexBasis: 200, maxWidth: 320 }}>
       <Field
         label={label}
-        hint={hint}
+        tip={tip}
         error={
           readAmount(value) === undefined
             ? t("platform.wrongAmount")
@@ -71,8 +82,12 @@ export function CreditsPanel() {
   const rules = useCreditRules();
   return (
     <Panel>
-      <Text kind="heading">{t("platform.credits")}</Text>
-      <Text tone="muted">{t("platform.creditsText")}</Text>
+      <Label
+        kind="heading"
+        tip={{ title: t("platform.credits"), text: t("platform.creditsText") }}
+      >
+        {t("platform.credits")}
+      </Label>
       <Fetched query={rules} placeholder={<SkeletonList rows={2} />}>
         {(data) => (
           <>
@@ -126,13 +141,19 @@ function RulesForm({ rules }: { rules: CreditRules }) {
       <Amounts>
         <Amount
           label={t("platform.starting")}
-          hint={t("platform.startingHint")}
+          tip={{
+            title: t("platform.starting"),
+            text: t("platform.startingHint"),
+          }}
           value={starting}
           onChange={setStarting}
         />
         <Amount
           label={t("platform.allowance")}
-          hint={t("platform.allowanceHint")}
+          tip={{
+            title: t("platform.allowance"),
+            text: t("platform.allowanceHint"),
+          }}
           value={allowance}
           onChange={setAllowance}
         />
@@ -149,13 +170,19 @@ function RulesForm({ rules }: { rules: CreditRules }) {
       <Amounts>
         <Amount
           label={t("platform.ownerLimit")}
-          hint={t("platform.noLimitHint")}
+          tip={{
+            title: t("platform.ownerLimit"),
+            text: t("platform.noLimitHint"),
+          }}
           value={ownerLimit}
           onChange={setOwnerLimit}
         />
         <Amount
           label={t("platform.allLimit")}
-          hint={t("platform.allLimitHint")}
+          tip={{
+            title: t("platform.allLimit"),
+            text: t("platform.allLimitHint"),
+          }}
           value={allLimit}
           onChange={setAllLimit}
         />
@@ -277,20 +304,26 @@ function OwnRules({ id, rules }: { id: string; rules: OwnCreditRules }) {
       <Amounts>
         <Amount
           label={t("platform.ownAllowance")}
-          hint={t("platform.usualHint")}
+          tip={{
+            title: t("platform.ownAllowance"),
+            text: t("platform.usualHint"),
+          }}
           value={allowance}
           onChange={setAllowance}
         />
         <Amount
           label={t("platform.ownLimit")}
-          hint={t("platform.usualHint")}
+          tip={{ title: t("platform.ownLimit"), text: t("platform.usualHint") }}
           value={limit}
           onChange={setLimit}
         />
       </Amounts>
       <Toggle
         label={t("platform.unlimited")}
-        hint={t("platform.unlimitedHint")}
+        tip={{
+          title: t("platform.unlimited"),
+          text: t("platform.unlimitedHint"),
+        }}
         value={unlimited}
         onChange={setUnlimited}
       />

@@ -1,7 +1,9 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, View } from "react-native";
+import { sayError } from "@/lib/api";
 import { useDraft, useKeepDraft } from "@/lib/drafts";
+import { showFirstProblem } from "@/lib/in-sight";
 import { readNumber, writeNumber } from "@/lib/money";
 import { priceOf } from "@/lib/price";
 import { RADIUS, useIsWide, useTheme } from "@/lib/theme";
@@ -19,6 +21,7 @@ import { FieldInput } from "./FieldInput";
 import { SaveBar } from "./SaveBar";
 import { Reveal } from "./motion";
 import {
+  Label,
   Button,
   Field,
   Icon,
@@ -179,14 +182,37 @@ function Editor({
       : kind === "percent"
         ? !!rate
         : !!quantity && !!rate);
+  const isFieldRight = ({ label, type, options }: FormField) =>
+    !!label.trim() && (type !== "choice" || options.length > 0);
+  const [shows, setShows] = useState(false);
+  const missing = (isMissing: boolean) =>
+    shows && isMissing ? sayError("MISSING") : undefined;
   const isRight =
     !!page.name.trim() &&
     active.length > 0 &&
-    active.every(
-      ({ label, type, options }) =>
-        label.trim() && (type !== "choice" || options.length > 0)
-    ) &&
+    active.every(isFieldRight) &&
     page.lines.every(isComplete);
+  const save = () => {
+    if (!isRight) {
+      setShows(true);
+      // What is wrong has to be seen, and only one field is open at a time
+      const wrong = active.find((field) => !isFieldRight(field));
+      if (wrong) setOpen(wrong.key);
+      return showFirstProblem();
+    }
+    onSave(
+      {
+        ...page,
+        name: page.name.trim(),
+        fields: page.fields.map((one) => ({
+          ...one,
+          label: one.label.trim(),
+        })),
+        lines: page.lines.map((one) => ({ ...one, label: one.label.trim() })),
+      },
+      forget
+    );
+  };
 
   const small = (icon: IconName, label: string, onPress: () => void) => (
     <Pressable
@@ -207,8 +233,12 @@ function Editor({
 
   const fieldsPanel = (
     <Panel>
-      <Text kind="heading">{t("forms.fields")}</Text>
-      <Text tone="muted">{t("forms.fieldsText")}</Text>
+      <Label
+        kind="heading"
+        tip={{ title: t("forms.fields"), text: t("forms.fieldsText") }}
+      >
+        {t("forms.fields")}
+      </Label>
       <View>
         {active.map((field, index) => (
           <View
@@ -222,7 +252,12 @@ function Editor({
                 onPress={() => setOpen(open === field.key ? null : field.key)}
                 style={{ flex: 1, minHeight: 54, justifyContent: "center" }}
               >
-                <Text kind="strong">{field.label || "…"}</Text>
+                <Text
+                  kind="strong"
+                  tone={shows && !isFieldRight(field) ? "danger" : undefined}
+                >
+                  {field.label || "…"}
+                </Text>
                 <Text kind="small" tone="muted" numberOfLines={1}>
                   {[
                     t(`forms.types.${field.type}`),
@@ -256,6 +291,7 @@ function Editor({
               <FieldSettings
                 field={field}
                 isOld={isOld(field.key)}
+                shows={shows}
                 onChange={(next) => changeField(field.key, next)}
                 onRemove={() => {
                   setOpen(null);
@@ -271,6 +307,11 @@ function Editor({
           <Button icon="plus" label={t("forms.addField")} onPress={addField} />
         </Row>
       )}
+      <Reveal open={shows && !active.length}>
+        <Text kind="small" tone="danger">
+          {t("form.oneField")}
+        </Text>
+      </Reveal>
     </Panel>
   );
 
@@ -289,14 +330,19 @@ function Editor({
         ]}
         value={value ?? (isOptional ? "" : null)}
         onChange={(key) => onChange(key || null)}
+        error={missing(!isOptional && !value)}
       />
     </View>
   );
 
   const linesPanel = (
     <Panel>
-      <Text kind="heading">{t("forms.price")}</Text>
-      <Text tone="muted">{t("forms.priceText")}</Text>
+      <Label
+        kind="heading"
+        tip={{ title: t("forms.price"), text: t("forms.priceText") }}
+      >
+        {t("forms.price")}
+      </Label>
       {page.lines.map((line, index) => (
         <View
           key={index}
@@ -314,6 +360,7 @@ function Editor({
                 name={t("forms.lineName")}
                 placeholder={t("forms.lineName")}
                 value={line.label}
+                error={missing(!line.label.trim())}
                 maxLength={60}
                 onChangeText={(label) => changeLine(index, { label })}
                 style={{ backgroundColor: theme.surface }}
@@ -331,6 +378,10 @@ function Editor({
             <View style={{ flexGrow: 1, flexBasis: wide ? "30%" : "100%" }}>
               <Select
                 label={t("forms.kind")}
+                tip={{
+                  title: t(`forms.kinds.${line.kind}`),
+                  text: t(`forms.kindTexts.${line.kind}`),
+                }}
                 options={KINDS.map((kind) => ({
                   value: kind,
                   label: t(`forms.kinds.${kind}`),
@@ -372,9 +423,6 @@ function Editor({
                 changeLine(index, { rate })
               )}
           </View>
-          <Text kind="small" tone="muted">
-            {t(`forms.kindTexts.${line.kind}`)}
-          </Text>
           <Toggle
             label={t("forms.subtract")}
             value={line.subtract}
@@ -437,6 +485,7 @@ function Editor({
               label={t("forms.name")}
               editable={canEdit}
               value={page.name}
+              error={missing(!page.name.trim())}
               maxLength={40}
               onChangeText={(name) => set({ name })}
             />
@@ -482,25 +531,9 @@ function Editor({
             <>
               <SaveBar
                 label={t("common.save")}
-                disabled={!isRight || !isChanged}
+                disabled={!isChanged}
                 busy={isSaving}
-                onPress={() =>
-                  onSave(
-                    {
-                      ...page,
-                      name: page.name.trim(),
-                      fields: page.fields.map((one) => ({
-                        ...one,
-                        label: one.label.trim(),
-                      })),
-                      lines: page.lines.map((one) => ({
-                        ...one,
-                        label: one.label.trim(),
-                      })),
-                    },
-                    forget
-                  )
-                }
+                onPress={save}
               />
               <Text kind="small" tone="muted">
                 {t("forms.pastText")}
@@ -536,8 +569,12 @@ function TryIt({ form }: { form: FormIn }) {
   const { lines, total } = priceOf(form, values, [], null);
   return (
     <Panel>
-      <Text kind="heading">{t("forms.try")}</Text>
-      <Text tone="muted">{t("forms.tryText")}</Text>
+      <Label
+        kind="heading"
+        tip={{ title: t("forms.try"), text: t("forms.tryText") }}
+      >
+        {t("forms.try")}
+      </Label>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10 }}>
         {fields.map((field) => (
           <View key={field.key} style={{ flexGrow: 1, flexBasis: "44%" }}>
@@ -559,11 +596,14 @@ function TryIt({ form }: { form: FormIn }) {
 function FieldSettings({
   field,
   isOld,
+  shows,
   onChange,
   onRemove,
 }: {
   field: FormField;
   isOld: boolean;
+  /** Whether to say what is missing */
+  shows: boolean;
   onChange: (next: Partial<FormField>) => void;
   onRemove: () => void;
 }) {
@@ -578,6 +618,7 @@ function FieldSettings({
       <Field
         label={t("forms.label")}
         value={field.label}
+        error={shows && !field.label.trim() ? sayError("MISSING") : undefined}
         maxLength={60}
         onChangeText={(label) => onChange({ label })}
       />
@@ -607,9 +648,12 @@ function FieldSettings({
       {field.type === "choice" && (
         <Field
           label={t("forms.options")}
-          hint={t("forms.optionsHint")}
+          tip={{ title: t("forms.options"), text: t("forms.optionsHint") }}
           multiline
           value={options}
+          error={
+            shows && !field.options.length ? sayError("MISSING") : undefined
+          }
           onChangeText={(text) => {
             setOptions(text);
             const all = text
@@ -633,7 +677,7 @@ function FieldSettings({
       {isNumber && (
         <Field
           label={t("forms.usualValue")}
-          hint={t("forms.usualHint")}
+          tip={{ title: t("forms.usualValue"), text: t("forms.usualHint") }}
           keyboardType="decimal-pad"
           value={usual}
           onChangeText={(text) => {
@@ -645,7 +689,7 @@ function FieldSettings({
       )}
       <Field
         label={t("forms.help")}
-        hint={t("forms.helpHint")}
+        tip={{ title: t("forms.help"), text: t("forms.helpHint") }}
         value={field.help}
         maxLength={200}
         onChangeText={(help) => onChange({ help })}
@@ -653,7 +697,10 @@ function FieldSettings({
       {isNumber && (
         <Toggle
           label={t("forms.fromPartner")}
-          hint={t("forms.fromPartnerHint")}
+          tip={{
+            title: t("forms.fromPartner"),
+            text: t("forms.fromPartnerHint"),
+          }}
           value={field.from_partner}
           onChange={(from_partner) => onChange({ from_partner })}
         />

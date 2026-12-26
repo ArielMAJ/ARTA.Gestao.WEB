@@ -389,7 +389,7 @@ export function Field({
   const fontSize = useIsWide() ? 15 : 16;
   const [focused, setFocused] = useState(false);
   return (
-    <View style={{ gap: 4 }}>
+    <View style={{ gap: 4 }} {...marked(error)}>
       {label && (
         <Label kind="strong" tip={tip}>
           {label}
@@ -696,6 +696,10 @@ export function Chip({
   );
 }
 
+/** To be found when something is wrong with it. Only on the web. */
+const marked = (error?: string) =>
+  (error ? { dataSet: { problem: "yes" } } : {}) as object;
+
 /** Many options, chosen from a list. */
 export function Select<T extends string | number>({
   label,
@@ -705,6 +709,7 @@ export function Select<T extends string | number>({
   onChange,
   placeholder,
   addNew,
+  error,
 }: {
   label: string;
   tip?: Term;
@@ -714,6 +719,7 @@ export function Select<T extends string | number>({
   placeholder?: string;
   /** The last option, for what isn't there yet */
   addNew?: { label: string; onPress: () => void };
+  error?: string;
 }) {
   const { t } = useTranslation();
   const theme = useTheme();
@@ -721,7 +727,7 @@ export function Select<T extends string | number>({
   const [open, setOpen] = useState(false);
   const chosen = options.find((option) => option.value === value);
   return (
-    <View style={{ gap: 4 }}>
+    <View style={{ gap: 4 }} {...marked(error)}>
       <Label kind="strong" tip={tip}>
         {label}
       </Label>
@@ -737,7 +743,7 @@ export function Select<T extends string | number>({
           paddingHorizontal: 10,
           borderRadius: RADIUS.control,
           borderWidth: 1,
-          borderColor: theme.line,
+          borderColor: error ? theme.danger : theme.line,
           backgroundColor: theme.sunken,
         }}
       >
@@ -751,6 +757,11 @@ export function Select<T extends string | number>({
         </Text>
         <Icon name="chevron-down" />
       </Pressable>
+      <Reveal open={!!error} gap={4}>
+        <Text kind="small" tone="danger">
+          {error}
+        </Text>
+      </Reveal>
       <Sheet
         title={label}
         open={open}

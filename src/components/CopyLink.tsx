@@ -48,7 +48,7 @@ const siteOf = () => (Platform.OS === "web" ? window.location.origin : SITE);
 
 /**
  * Opens what the device has to send something: WhatsApp, email, and also copying. Where
- * there is nothing for it, the link is copied.
+ * there is nothing for it, the text is copied with the link.
  */
 export function ShareButton({
   path,
@@ -57,6 +57,7 @@ export function ShareButton({
   label,
   kind,
   iconOnly,
+  roomy,
 }: {
   /** Of a page. It only opens for who can see it, so it can be sent to anyone */
   path?: string;
@@ -65,12 +66,13 @@ export function ShareButton({
   label?: string;
   kind?: "main";
   iconOnly?: boolean;
+  roomy?: boolean;
 }) {
   const { t } = useTranslation();
   const send = async () => {
     try {
       if (Platform.OS !== "web") {
-        await Share.share({ message: `${text}\n${link}` });
+        await Share.share({ message: `${text} ${link}` });
         return;
       }
       if (navigator.share) {
@@ -81,11 +83,14 @@ export function ShareButton({
       // Closed without choosing anyone
       if ((error as Error).name === "AbortError") return;
     }
-    if (await copyText(link)) toast.show(t("common.linkCopied"), "info");
+    if (await copyText(`${text} ${link}`)) {
+      toast.show(t("share.copied"), "info");
+    }
   };
   return (
     <Button
       kind={kind}
+      roomy={roomy}
       iconOnly={iconOnly}
       icon="share-2"
       label={label ?? t("share.title")}

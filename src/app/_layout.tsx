@@ -12,6 +12,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { Toasts } from "@/components/Toasts";
 import { languagePreference } from "@/i18n/language";
 import { ApiError } from "@/lib/api";
+import { useFocusInSight } from "@/lib/in-sight";
 import { SessionProvider } from "@/lib/session";
 import { CompanyProvider } from "@/lib/company";
 import { paintBrowser, themePreference, useMode, useTheme } from "@/lib/theme";
@@ -40,6 +41,7 @@ export default function RootLayout() {
   const language = languagePreference.use();
   const theme = themePreference.use();
   const mode = useMode();
+  useFocusInSight();
   useEffect(() => paintBrowser(mode), [mode]);
   if ((!fontsLoaded && !fontsError) || !language || !theme) return null;
   return (

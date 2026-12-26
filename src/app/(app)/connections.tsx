@@ -4,6 +4,7 @@ import { View } from "react-native";
 import { CopyButton } from "@/components/CopyLink";
 import { SkeletonList } from "@/components/Marks";
 import {
+  Label,
   Button,
   Fetched,
   Field,
@@ -31,13 +32,23 @@ export default function Connections() {
     { method: "DELETE" },
   ]);
   return (
-    <Screen title={t("nav.connections")} subtitle={t("connections.subtitle")}>
+    <Screen
+      title={t("nav.connections")}
+      tip={{ title: t("nav.connections"), text: t("connections.subtitle") }}
+    >
       <Fetched query={connections} placeholder={<SkeletonList height={150} />}>
         {({ address, connections: all }) => (
           <>
             <Panel>
-              <Text kind="heading">{t("connections.how")}</Text>
-              <Text>{t("connections.howText")}</Text>
+              <Label
+                kind="heading"
+                tip={{
+                  title: t("connections.how"),
+                  text: t("connections.howText"),
+                }}
+              >
+                {t("connections.how")}
+              </Label>
               <Row wrap>
                 <Text
                   selectable
@@ -62,8 +73,15 @@ export default function Connections() {
                 text={`gemini mcp add --transport http gestao ${address}`}
                 label={t("connections.copyCommand")}
               />
-              <Text kind="strong">{t("connections.other")}</Text>
-              <Text tone="muted">{t("connections.otherText")}</Text>
+              <Label
+                kind="strong"
+                tip={{
+                  title: t("connections.other"),
+                  text: t("connections.otherText"),
+                }}
+              >
+                {t("connections.other")}
+              </Label>
               <Row>
                 <Button
                   icon="key"
@@ -138,7 +156,10 @@ function KeySheet({ onClose }: { onClose: () => void }) {
           />
           <Toggle
             label={t("connections.letWrite")}
-            hint={t("connections.letWriteText")}
+            tip={{
+              title: t("connections.letWrite"),
+              text: t("connections.letWriteText"),
+            }}
             value={canWrite}
             onChange={setCanWrite}
           />

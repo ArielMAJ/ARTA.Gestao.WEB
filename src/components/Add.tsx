@@ -17,7 +17,7 @@ import { toast } from "@/lib/toasts";
 import type { Expense } from "@/lib/types";
 import { ExpenseSheet } from "./ExpenseForm";
 import { MAX_FILES, Pulse, useMediaInput } from "./MediaButtons";
-import { Button, Icon, type IconName, Sheet, Text } from "./ui";
+import { Label, Button, Icon, type IconName, Sheet, Text } from "./ui";
 
 interface Add {
   /** Everything that can be written down */
@@ -186,9 +186,12 @@ export function QuickAdd({
       )}
       {canRead && (
         <>
-          <Text kind="small" tone="muted">
-            {t("add.aiText")}
-          </Text>
+          <Label
+            kind="strong"
+            tip={{ title: t("add.ai"), text: t("add.aiText") }}
+          >
+            {t("add.ai")}
+          </Label>
           <Tiles>
             <Tile
               main

@@ -78,7 +78,11 @@ export default function CapturePage() {
   return (
     <Screen
       title={t("capture.title")}
-      subtitle={canRead ? t("capture.subtitle") : undefined}
+      tip={
+        canRead
+          ? { title: t("capture.title"), text: t("capture.subtitle") }
+          : undefined
+      }
     >
       {/* What was read comes first, and what else to send stays below */}
       {isReading && (

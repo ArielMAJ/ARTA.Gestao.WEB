@@ -176,7 +176,8 @@ export interface ExpenseIn {
 
 export interface Expense extends Omit<ExpenseIn, "capture"> {
   id: string;
-  source: string;
+  source: Service["source"];
+  created_at: string;
   created_by_name: string;
   can_edit: boolean;
 }

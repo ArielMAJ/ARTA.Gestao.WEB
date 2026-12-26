@@ -30,6 +30,10 @@ browser leave to see (`lib/visible-area`). The "+" opens over any page (`compone
 picture or records, and the page that reads it (`lib/pending`) finds out if it is a service, an expense or something to
 register.
 
+Saving something incomplete marks each field with what it needs and moves to the first one (`lib/in-sight`), where also
+is what keeps a field above the keyboard. Services and expenses have a page of their own, whose link can be sent to
+anyone and only opens for who can see it.
+
 What is deleted goes at once and can be undone in the toast, or later in the history, which only the admins of the
 company see. The status of a service changes on the screen before the answer, and one change goes after the other, so it
 never comes back by itself.

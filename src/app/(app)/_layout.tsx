@@ -13,6 +13,7 @@ import { SkeletonList } from "@/components/Marks";
 import { Navigation } from "@/components/Navigation";
 import { Button, Notice } from "@/components/ui";
 import { useCompanies } from "@/lib/company";
+import { useKeyboardArea } from "@/lib/in-sight";
 import { useMe } from "@/lib/me";
 import { returnTo } from "@/lib/return-to";
 import { useSession } from "@/lib/session";
@@ -59,10 +60,19 @@ export default function AppLayout() {
 function Pages() {
   const wide = useIsWide();
   useVisits();
+  // The page ends where the keyboard begins, so that all of it can be reached
+  const area = useKeyboardArea();
   return (
     <AddProvider>
-      <View style={{ flex: 1, flexDirection: wide ? "row" : "column-reverse" }}>
-        <Navigation />
+      <View
+        style={[
+          { flexDirection: wide ? "row" : "column-reverse" },
+          area
+            ? { position: "absolute", left: 0, right: 0, ...area }
+            : { flex: 1 },
+        ]}
+      >
+        {(wide || !area) && <Navigation />}
         <View style={{ flex: 1 }}>
           <Slot />
         </View>
