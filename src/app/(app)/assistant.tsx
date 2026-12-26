@@ -3,26 +3,21 @@ import { type ComponentRef, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { KeyboardAvoidingView, Platform, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useAdd } from "@/components/Add";
 import { ChatLink, ChatList } from "@/components/ChatList";
 import { CreditsLeft } from "@/components/Credits";
 import { Drafts } from "@/components/Drafts";
 import { SkeletonList } from "@/components/Marks";
-import { Pulse } from "@/components/MediaButtons";
+import { Pulse, useMediaInput } from "@/components/MediaButtons";
 import { MessageBox } from "@/components/MessageBox";
 import { useTyped } from "@/components/Typed";
-import {
-  Button,
-  Chip,
-  Fetched,
-  Notice,
-  Row,
-  Sheet,
-  Text,
-} from "@/components/ui";
+import { Welcome } from "@/components/Welcome";
+import { Button, Fetched, Notice, Row, Sheet, Text } from "@/components/ui";
 import { sayError } from "@/lib/api";
 import { byAge } from "@/lib/chat-events";
 import { answered, useLiveChats } from "@/lib/chats";
 import { itemsOf, useChat, useChats } from "@/lib/data";
+import { useLimits } from "@/lib/me";
 import type { Media } from "@/lib/media";
 import { newId } from "@/lib/new-id";
 import { RADIUS, useIsWide, useTheme } from "@/lib/theme";
@@ -77,11 +72,30 @@ export default function Assistant() {
     const id = chat ?? newId();
     isNearEnd.current = true;
     toast.clear();
-    say(id, words.trim() || t("assistant.readThis"), files);
+    say(id, words.trim(), files);
     setText("");
     setMedia([]);
     if (!chat) open(id);
   };
+  const { files: most } = useLimits();
+  const voice = useMediaInput({
+    room: most - media.length,
+    // What was said is already everything. It goes with what was written before
+    onAdd: (more) => {
+      const all = [...media, ...more].slice(0, most);
+      if (isBusy) setMedia(all);
+      else send(text, all);
+    },
+    onProblem: toast.show,
+  });
+  const { wish, takeWish } = useAdd();
+  useEffect(() => {
+    if (!wish) return;
+    takeWish();
+    if (voice.isRecording) return;
+    open(null);
+    if (wish === "talk") void voice.record();
+  }, [wish]); // eslint-disable-line
   const follow = () => {
     if (chat && isNearEnd.current)
       list.current?.scrollToEnd({ animated: false });
@@ -190,17 +204,16 @@ export default function Assistant() {
             {!chat && (
               <>
                 <CreditsLeft page="assistant" />
-                <Text tone="muted">{t("assistant.intro")}</Text>
-                <View style={{ gap: 8, alignItems: "flex-start" }}>
-                  {(["one", "two", "four", "three"] as const).map((which) => (
-                    <Chip
-                      key={which}
-                      on={false}
-                      label={t(`assistant.examples.${which}`)}
-                      onPress={() => send(t(`assistant.examples.${which}`), [])}
-                    />
-                  ))}
-                </View>
+                <Welcome
+                  onTalk={voice.record}
+                  onPhoto={() =>
+                    // On a computer, the camera would only open the files
+                    voice.pick(
+                      Platform.OS === "web" && wide ? "library" : "camera"
+                    )
+                  }
+                  onAsk={(question) => send(question, [])}
+                />
                 {!wide && (
                   <Recent onOpen={open} onAll={() => setIsListOpen(true)} />
                 )}
@@ -273,6 +286,7 @@ export default function Assistant() {
             onChangeMedia={setMedia}
             busy={isBusy}
             onSend={() => send(text, media)}
+            voice={voice}
           />
         </View>
       </KeyboardAvoidingView>
@@ -334,9 +348,11 @@ function Question({ text, files }: { text: string; files: number }) {
         backgroundColor: theme.accentSoft,
       }}
     >
-      <Text selectable style={{ fontSize: 16, lineHeight: 23 }}>
-        {text}
-      </Text>
+      {!!text && (
+        <Text selectable style={{ fontSize: 16, lineHeight: 23 }}>
+          {text}
+        </Text>
+      )}
       {!!files && (
         <Text kind="small" tone="muted">
           {t("assistant.files", { count: files })}

@@ -2,7 +2,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useDeferredValue, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ScrollView, View } from "react-native";
-import { QuickAdd } from "@/components/Add";
+import { BeginHere } from "@/components/Add";
 import { AskAi } from "@/components/AdjustWithAi";
 import { LongList } from "@/components/LongList";
 import { SkeletonList, aligned } from "@/components/Marks";
@@ -117,7 +117,7 @@ export default function Services() {
             >
               {canWrite && !text && !status && (
                 <View style={{ alignSelf: "stretch" }}>
-                  <QuickAdd />
+                  <BeginHere />
                 </View>
               )}
             </Empty>

@@ -5,7 +5,8 @@ export type ChatEvent =
   | { type: "text"; text: string }
   | { type: "clear" }
   | { type: "tool"; name: string }
-  | { type: "done"; message: ChatMessage }
+  /** `said` is the question, with what was said in an audio */
+  | { type: "done"; message: ChatMessage; said?: string }
   | { type: "title"; title: string }
   | { type: "failed"; code: string; seconds?: number };
 

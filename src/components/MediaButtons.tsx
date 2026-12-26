@@ -14,6 +14,8 @@ import { RADIUS, useIsWide, useTheme } from "@/lib/theme";
 import { useSmooth } from "./motion";
 import { Button, Icon, Row, Text } from "./ui";
 
+export type MediaInput = ReturnType<typeof useMediaInput>;
+
 /** Photos of the camera or of the phone, and what someone says. */
 export function useMediaInput({
   room,
@@ -244,14 +246,16 @@ export function MediaButtons({
             disabled={isFull}
             onPress={() => pick("library")}
           />
-          <Button
-            iconOnly={compact}
-            round={inBox}
-            icon="mic"
-            label={t("capture.record")}
-            disabled={isFull}
-            onPress={record}
-          />
+          {/* The box has its own, as what is said there goes at once */}
+          {!inBox && (
+            <Button
+              iconOnly={compact}
+              icon="mic"
+              label={t("capture.record")}
+              disabled={isFull}
+              onPress={record}
+            />
+          )}
         </Row>
       )}
     </View>

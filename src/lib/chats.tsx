@@ -170,7 +170,7 @@ export function ChatsProvider({ children }: { children: ReactNode }) {
             ...event.message,
             id: `${event.message.id}.question`,
             role: "user",
-            text: said,
+            text: event.said ?? said,
             files: media.length,
             used: [],
             capture_id: null,

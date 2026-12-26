@@ -45,7 +45,8 @@
     "logOut": "Log out",
     "more": "Menu",
     "platform": "Platform",
-    "services": "Services"
+    "services": "Services",
+    "assistantHint": "Hold to record an audio message."
   },
   "about": {
     "link": "About this system, by {{maker}}",
@@ -75,21 +76,14 @@
     "leaveText": "You will lose access to {{company}}. Your entries will be kept by the company."
   },
   "assistant": {
-    "intro": "Ask a question, or request a record or a change in any part of the system. Nothing is saved without your confirmation.",
+    "intro": "Speak, take a photo or write. Nothing is saved without your confirmation.",
     "write": "Type your message",
     "send": "Send",
     "thinking": "Processing…",
     "ready": "Ready for review.",
-    "readThis": "Read the attached content.",
     "used": "Sources: {{tools}}",
     "files_one": "{{count}} file",
     "files_other": "{{count}} files",
-    "examples": {
-      "one": "What is this month's revenue?",
-      "two": "Which services are pending billing?",
-      "three": "Register a new payer",
-      "four": "What was the highest-value service this month?"
-    },
     "tools": {
       "get_overview": "monthly summary",
       "search_services": "services",
@@ -118,7 +112,24 @@
     "looking": "Checking: {{tools}}…",
     "arrived": "The assistant's answer is ready.",
     "see": "View",
-    "filesAgain": "Attach the files again to resend."
+    "filesAgain": "Attach the files again to resend.",
+    "greeting": "Hello, {{name}}. What shall we record?",
+    "hold": "To record from any page, hold the star.",
+    "speak": "Recording. Speak normally.",
+    "ways": {
+      "talk": {
+        "title": "Record a service",
+        "text": "“Towed a silver Golf, 40 km, 350”"
+      },
+      "photo": {
+        "title": "Enter an expense",
+        "text": "Take a photo of the invoice or receipt"
+      },
+      "ask": {
+        "title": "Ask a question",
+        "question": "What is this month's revenue?"
+      }
+    }
   },
   "auth": {
     "pitch": "Simplify how you run your company",
@@ -876,7 +887,9 @@
       "image": "Sending photo…",
       "audio": "Sending audio…",
       "images": "Sending photos…"
-    }
+    },
+    "byHand": "Fill in manually:",
+    "service": "Service"
   },
   "calendar": {
     "title": "Calendar",
@@ -1187,6 +1200,7 @@
     "options": "Options",
     "optionsOf": "Options for {{title}}",
     "name": "Conversation name",
-    "sure": "Delete this conversation? It can't be recovered. Anything already saved in the company stays."
+    "sure": "Delete this conversation? It can't be recovered. Anything already saved in the company stays.",
+    "untitled": "Untitled conversation"
   }
 }
