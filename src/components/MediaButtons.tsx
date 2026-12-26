@@ -244,7 +244,7 @@ export function MediaButtons({
 }
 
 /** Says that the microphone is on. */
-export function Pulse() {
+export function Pulse({ color }: { color?: string }) {
   const theme = useTheme();
   const [isBig, setIsBig] = useState(true);
   useEffect(() => {
@@ -259,7 +259,7 @@ export function Pulse() {
         width: 14,
         height: 14,
         borderRadius: 7,
-        backgroundColor: theme.danger,
+        backgroundColor: color ?? theme.danger,
         transform: [{ scale: size }],
       }}
     />

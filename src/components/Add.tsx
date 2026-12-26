@@ -11,7 +11,7 @@ import { Platform, Pressable, View } from "react-native";
 import { useRights } from "@/lib/company";
 import { useFeature } from "@/lib/me";
 import type { Media } from "@/lib/media";
-import { askToRead } from "@/lib/pending";
+import { useReadings } from "@/lib/readings";
 import { RADIUS, useIsWide, useTheme } from "@/lib/theme";
 import { toast } from "@/lib/toasts";
 import type { Expense } from "@/lib/types";
@@ -123,9 +123,10 @@ export function QuickAdd({
   const wide = useIsWide();
   const canRead = useFeature("ai-capture");
   const { openExpense } = useAdd();
+  const { start } = useReadings();
   const read = (media: Media[]) => {
     if (!media.length) return;
-    askToRead(media);
+    start(media, "");
     onDone?.();
     router.navigate("/capture");
   };

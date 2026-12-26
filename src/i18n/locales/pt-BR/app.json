@@ -155,7 +155,11 @@
     "photoNumber": "Foto {{number}}",
     "note": "Texto ou mensagem (opcional)",
     "read": "Processar",
-    "reading": "Processando. Isso pode levar alguns segundos.",
+    "reading": {
+      "image": "Processando foto",
+      "audio": "Processando áudio",
+      "text": "Processando texto"
+    },
     "found_one": "{{count}} registro para revisão",
     "found_other": "{{count}} registros para revisão",
     "saved_one": "{{count}} registro salvo",
@@ -189,7 +193,18 @@
       "DATE_FAR": "Verifique a data.",
       "BAD_PLATE": "Placa inválida. O conteúdo foi incluído nas observações.",
       "PART_LEFT_OUT": "Parte do conteúdo foi incluída nas observações."
-    }
+    },
+    "failed": {
+      "image": "Foto não processada",
+      "audio": "Áudio não processado",
+      "text": "Texto não processado"
+    },
+    "readingText": "Pode levar até um minuto. Os registros serão exibidos aqui para revisão, e você pode continuar usando o sistema.",
+    "heard": "Transcrição do áudio",
+    "inProgress_one": "{{count}} item em processamento",
+    "inProgress_other": "{{count}} itens em processamento",
+    "notRead_one": "{{count}} não processado",
+    "notRead_other": "{{count}} não processados"
   },
   "colors": {
     "blue": "Azul",

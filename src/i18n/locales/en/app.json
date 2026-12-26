@@ -155,7 +155,11 @@
     "photoNumber": "Photo {{number}}",
     "note": "Text or message (optional)",
     "read": "Process",
-    "reading": "Processing. This may take a few seconds.",
+    "reading": {
+      "image": "Processing photo",
+      "audio": "Processing audio",
+      "text": "Processing text"
+    },
     "found_one": "{{count}} entry to review",
     "found_other": "{{count}} entries to review",
     "saved_one": "{{count}} entry saved",
@@ -189,7 +193,18 @@
       "DATE_FAR": "Verify the date.",
       "BAD_PLATE": "Invalid plate. The content was moved to the notes.",
       "PART_LEFT_OUT": "Part of the content was moved to the notes."
-    }
+    },
+    "failed": {
+      "image": "Photo not processed",
+      "audio": "Audio not processed",
+      "text": "Text not processed"
+    },
+    "readingText": "This may take up to a minute. The records will be shown here for review, and you may continue using the system.",
+    "heard": "Audio transcript",
+    "inProgress_one": "{{count}} item being processed",
+    "inProgress_other": "{{count}} items being processed",
+    "notRead_one": "{{count}} not processed",
+    "notRead_other": "{{count}} not processed"
   },
   "colors": {
     "blue": "Blue",
