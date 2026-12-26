@@ -80,5 +80,8 @@
   "NO_EMAIL_THERE": "A conta selecionada não compartilha o e-mail. Utilize outra forma de acesso.",
   "BAD_EMAIL": "E-mail inválido.",
   "READING_LOST": "O processamento não foi concluído. Envie novamente.",
-  "AUDIO_TOO_LONG": "O áudio excede a duração máxima."
+  "AUDIO_TOO_LONG": "O áudio excede a duração máxima.",
+  "STILL_ANSWERING": "A resposta anterior ainda está em andamento.",
+  "CHAT_TOO_LONG": "Esta conversa atingiu o limite de mensagens. Inicie uma nova conversa.",
+  "ANSWER_STOPPED": "A resposta foi interrompida. Tente novamente."
 }

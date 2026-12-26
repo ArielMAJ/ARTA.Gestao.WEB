@@ -17,6 +17,8 @@ import type {
   AdminCredits,
   AiQuality,
   Category,
+  Chat,
+  ChatSummary,
   Connection,
   CreditLine,
   CreditUsage,
@@ -110,6 +112,32 @@ export const useCreditHistory = () => useOf<CreditLine[]>("credits/history");
 export const useService = (id: string) => useOf<Service>(`services/${id}`);
 
 export const useExpense = (id: string) => useOf<Expense>(`expenses/${id}`);
+
+/** Asked again while someone else is hearing its answer, such as another phone */
+const WRITING_MS = 1200;
+
+/** One that was just sent isn't there yet, so it isn't asked for. */
+export function useChat(chat: string | null, isLive: boolean) {
+  const { id } = useCompany();
+  const { request } = useSession();
+  return useQuery({
+    queryKey: ["company", id, `chats/${chat}`, {}],
+    enabled: !!chat && !isLive,
+    staleTime: FRESH_MS,
+    queryFn: () => request<Chat>(`/companies/${id}/chats/${chat}`),
+    refetchInterval: ({ state }) =>
+      state.data?.is_writing ? WRITING_MS : false,
+  });
+}
+export const useChats = (search: string) =>
+  usePages<ChatSummary>("chats", { search });
+export const useRenameChat = () =>
+  useChange<{ id: string; title: string }>(({ id, title }) => [
+    `chats/${id}`,
+    { method: "PUT", body: { title } },
+  ]);
+export const useDeleteChat = () =>
+  useChange<string>((id) => [`chats/${id}`, { method: "DELETE" }]);
 
 export interface ServiceFilters {
   search?: string;

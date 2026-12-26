@@ -34,8 +34,11 @@ export default function Partners() {
   const hasOld = partners.data?.some(({ archived_at }) => archived_at);
   return (
     <Screen
-      title={t("nav.partners")}
-      tip={{ title: t("nav.partners"), text: t("partners.subtitle") }}
+      title={t("settings.areas.partners")}
+      tip={{
+        title: t("settings.areas.partners"),
+        text: t("partners.subtitle"),
+      }}
       actions={changesAll && <AskAi isShort about="partners" />}
       main={
         changesAll

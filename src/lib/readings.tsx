@@ -17,6 +17,7 @@ import { useCompany } from "./company";
 import { today } from "./dates";
 import { type Job, leftOf, readJobs } from "./jobs";
 import { type Media, fitTogether } from "./media";
+import { newId } from "./new-id";
 import { useSession } from "./session";
 import { settings } from "./settings-storage";
 import { toast } from "./toasts";
@@ -66,12 +67,6 @@ export function useReadings(): Readings {
 /** The server gives up before this */
 const LONGEST_MS = 4 * 60_000;
 const ASK_AGAIN_MS = 4000;
-
-const newId = () =>
-  globalThis.crypto?.randomUUID?.() ??
-  "10000000-1000-4000-8000-100000000000".replace(/[018]/g, (digit) =>
-    (Number(digit) ^ ((Math.random() * 16) >> (Number(digit) / 4))).toString(16)
-  );
 
 /** Of one person in one company. They go on when the page changes, and also when the app
  * is closed: the server finishes, and the answer is asked for by its id. */

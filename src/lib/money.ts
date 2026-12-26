@@ -16,6 +16,9 @@ const inCurrency = (digits?: number) =>
 /** Some have no cents, such as the guarani */
 const placesOf = () => inCurrency().resolvedOptions().maximumFractionDigits!;
 
+/** The least that can be paid: one cent, or 1 */
+export const smallestMoney = (): number => 1 / 10 ** placesOf();
+
 export const symbol = (): string =>
   inCurrency()
     .formatToParts(0)
@@ -32,9 +35,24 @@ export const cents = (amount: number, of: string): string =>
     currencyDisplay: "narrowSymbol",
   }).format(amount / 100);
 
-/** Without the cents, for big numbers in small places */
-export const shortMoney = (value: string | number): string =>
-  inCurrency(0).format(Number(value));
+/**
+ * For the scale of a chart, where all of them are round: "R$ 1,5 mil". The symbol is left
+ * out where there is no room.
+ */
+export const shortMoney = (value: number, withSymbol = true): string => {
+  // 1.5 is money with cents, and 1500 is a short number
+  const hasCents = !Number.isInteger(value);
+  return new Intl.NumberFormat(i18n.language, {
+    ...(withSymbol && {
+      style: "currency",
+      currency,
+      currencyDisplay: "narrowSymbol",
+    }),
+    notation: hasCents ? "standard" : "compact",
+    minimumFractionDigits: hasCents ? 2 : 0,
+    maximumFractionDigits: 2,
+  }).format(value);
+};
 
 export const number = (value: string | number): string =>
   Number(value).toLocaleString(i18n.language, { maximumFractionDigits: 3 });

@@ -209,6 +209,23 @@ export function Skeleton({
   );
 }
 
+/** In the place of one line of text, with all of its height, so that nothing moves after */
+export function Line({
+  height,
+  bar,
+  width,
+}: {
+  height: number;
+  bar: number;
+  width: number | `${number}%`;
+}) {
+  return (
+    <View style={{ height, justifyContent: "center" }}>
+      <Skeleton height={bar} width={width} />
+    </View>
+  );
+}
+
 /** With the parts that a row or a panel has, and not only a box. */
 function SkeletonCard({ height, index }: { height: number; index: number }) {
   const theme = useTheme();

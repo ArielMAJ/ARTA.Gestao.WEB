@@ -40,4 +40,13 @@ describe.each(["light", "dark"] as const)("In the %s mode", (mode) => {
     );
     expect(weak).toEqual([]);
   });
+
+  // Of the chart of the months
+  it.each(COLOR_NAMES)("the bars can be seen in %s", (color) => {
+    const { accent, waiting, surface } = THEMES[mode][color];
+    expect(contrast(accent, surface)).toBeGreaterThanOrEqual(3);
+    expect(contrast(waiting, surface)).toBeGreaterThanOrEqual(3);
+    // One is always lighter, for who doesn't tell the colors apart
+    expect(contrast(accent, waiting)).toBeGreaterThanOrEqual(1.4);
+  });
 });
