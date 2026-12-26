@@ -31,7 +31,7 @@ picture or records, and the page that reads it (`lib/pending`) finds out if it i
 register.
 
 Saving something incomplete marks each field with what it needs and moves to the first one (`lib/in-sight`), where also
-is what keeps a field above the keyboard. Services and expenses have a page of their own, whose link can be sent to
+is what keeps a field above the keyboard. Services and expenses have an address of their own, whose link can be sent to
 anyone and only opens for who can see it.
 
 What the AI reads goes on in `lib/readings` while the person uses other pages, or closes the app. A toast and the first
