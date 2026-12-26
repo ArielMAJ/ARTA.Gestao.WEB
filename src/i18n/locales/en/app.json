@@ -129,6 +129,8 @@
     "getAnotherAfter": "Log in to request a new link.",
     "openApp": "Continue",
     "confirmText": "A confirmation link was sent to {{email}}.",
+    "confirmToGoOn": "To continue, confirm the email {{email}} using the link received. If necessary, request a new one.",
+    "confirmUnsent": "The confirmation link could not be sent to {{email}}. Request a new one.",
     "iConfirmed": "I have confirmed",
     "sendAgain": "Resend",
     "sentAgain": "New link sent. The previous one is no longer valid.",

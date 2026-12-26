@@ -18,6 +18,7 @@
   "FLAGS_UNAVAILABLE": "The feature service is unavailable. Try again.",
   "SSO_UNAVAILABLE": "Login temporarily unavailable. Try again shortly.",
   "EMAILS_UNAVAILABLE": "Email delivery is unavailable.",
+  "EMAIL_NOT_SENT": "The email could not be sent. Try again in a few moments.",
   "EMAIL_NOT_CONFIRMED": "Confirm your email to continue.",
   "WRONG_LOGIN": "Incorrect email or password.",
   "EMAIL_IN_USE": "There is already an account with this email. Log in with it, even if it was created in another ARTA system.",
