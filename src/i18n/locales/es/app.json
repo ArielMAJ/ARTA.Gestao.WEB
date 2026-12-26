@@ -120,8 +120,8 @@
     }
   },
   "auth": {
-    "pitch": "Servicios y finanzas de su empresa bajo control.",
-    "pitchText": "Fotografíe la anotación: el total de {{total}} se calcula automáticamente, para su revisión.",
+    "pitch": "Del papel al valor por cobrar, en segundos.",
+    "pitchText": "Envíe una foto o un audio. Nuestra IA registra el servicio, calcula el valor y organiza todo. Usted solo confirma.",
     "pageCar": "Gol plateado",
     "pageRoute": "Feira a Salvador",
     "pageTow": "Grúa",
@@ -168,7 +168,7 @@
       "symbol": "1 símbolo"
     },
     "pitchPhone": "Su empresa bajo control.",
-    "pitchPhoneText": "Servicios, gastos y cobros en un solo lugar."
+    "pitchPhoneText": "Nuestra IA registra y calcula. Usted solo confirma."
   },
   "bill": {
     "agreed": "Precio cerrado",

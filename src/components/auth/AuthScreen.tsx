@@ -19,7 +19,7 @@ import { AboutLink } from "@/components/About";
 import { PreferencesBar } from "@/components/Preferences";
 import { Marker } from "@/components/Marks";
 import { shortDay } from "@/lib/dates";
-import { figure, money } from "@/lib/money";
+import { figure } from "@/lib/money";
 
 /** Between what is in the form, also for what opens and closes in it */
 export const FORM_GAP = 16;
@@ -264,14 +264,7 @@ function Showcase({
             </Text>
           )}
         </Swap>
-        <Swap
-          text={
-            // The total is the one of the page, which only the wide one shows
-            wide
-              ? t("auth.pitchText", { total: money(1250) })
-              : t("auth.pitchPhoneText")
-          }
-        >
+        <Swap text={t(wide ? "auth.pitchText" : "auth.pitchPhoneText")}>
           {(shown) => (
             <Text
               style={{

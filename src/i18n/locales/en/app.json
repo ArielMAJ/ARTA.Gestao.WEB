@@ -120,8 +120,8 @@
     }
   },
   "auth": {
-    "pitch": "Your company's services and finances under control.",
-    "pitchText": "Photograph your notes: the total of {{total}} is calculated automatically, for your review.",
+    "pitch": "From paper to the amount you are owed, in seconds.",
+    "pitchText": "Send a photo or an audio recording. Our AI records the service, calculates the price and organizes everything. You just confirm.",
     "pageCar": "Silver Gol",
     "pageRoute": "Feira to Salvador",
     "pageTow": "Towing",
@@ -168,7 +168,7 @@
       "symbol": "1 symbol"
     },
     "pitchPhone": "Your company under control.",
-    "pitchPhoneText": "Services, expenses and payments in one place."
+    "pitchPhoneText": "Our AI records and calculates. You just confirm."
   },
   "bill": {
     "agreed": "Closed price",

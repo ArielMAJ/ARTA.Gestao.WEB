@@ -23,6 +23,7 @@ import {
 import { cleanCnpj, showCnpj } from "@/lib/cnpj";
 import { useCompanies, useCompany, useRights } from "@/lib/company";
 import { useArchive, useForms, useSaveSettings, useSettings } from "@/lib/data";
+import { useFollow } from "@/lib/follow";
 import { useSession } from "@/lib/session";
 import { useIsWide, useTheme } from "@/lib/theme";
 import type { Company, Settings } from "@/lib/types";
@@ -35,7 +36,6 @@ export default function SettingsPage() {
   const { seesSettings } = useRights();
   const wide = useIsWide();
   const settings = useSettings();
-  const company = useCompany();
   if (!seesSettings) return <Redirect href="/" />;
   return (
     <Screen
@@ -54,15 +54,14 @@ export default function SettingsPage() {
           <Fetched query={settings} placeholder={<SkeletonList height={150} />}>
             {(data) => (
               <>
-                {/* What is written in them begins again when it was changed by the AI */}
-                <VocabularyPanel key={data.vocabulary} settings={data} />
+                <VocabularyPanel settings={data} />
                 <CategoriesPanel settings={data} />
               </>
             )}
           </Fetched>
         </View>
         <View style={{ flex: wide ? 1 : undefined, gap: 14 }}>
-          <CompanyPanel key={JSON.stringify(company)} />
+          <CompanyPanel />
           <Button
             icon="clock"
             label={t("history.open")}
@@ -164,7 +163,7 @@ function FormsPanel() {
 function VocabularyPanel({ settings }: { settings: Settings }) {
   const { t } = useTranslation();
   const { isAdmin } = useRights();
-  const [text, setText] = useState(settings.vocabulary);
+  const [text, setText, settle] = useFollow(settings.vocabulary);
   const save = useSaveSettings();
   return (
     <Panel>
@@ -182,6 +181,7 @@ function VocabularyPanel({ settings }: { settings: Settings }) {
           <AskAi
             isShort
             about="vocabulary"
+            onSaved={() => settle()}
             hasUnsaved={text.trim() !== settings.vocabulary}
           />
         )}
@@ -201,7 +201,12 @@ function VocabularyPanel({ settings }: { settings: Settings }) {
           kind="main"
           label={t("common.save")}
           busy={save.isPending}
-          onPress={() => save.mutate({ ...settings, vocabulary: text.trim() })}
+          onPress={() =>
+            save.mutate(
+              { ...settings, vocabulary: text.trim() },
+              { onSuccess: () => settle(text) }
+            )
+          }
         />
       </Reveal>
     </Panel>
@@ -320,7 +325,7 @@ function CompanyPanel() {
   const { isAdmin } = useRights();
   const { request } = useSession();
   const queries = useQueryClient();
-  const [page, setPage] = useState({
+  const [page, setPage, settle] = useFollow({
     name: company.name,
     phone: company.phone,
     city: company.city,
@@ -328,12 +333,12 @@ function CompanyPanel() {
     currency: company.currency,
   });
   const save = useMutation({
-    mutationFn: () =>
-      request<Company>(`/companies/${company.id}`, {
-        method: "PUT",
-        body: page,
-      }),
-    onSuccess: () => queries.invalidateQueries({ queryKey: ["me"] }),
+    mutationFn: (body: typeof page) =>
+      request<Company>(`/companies/${company.id}`, { method: "PUT", body }),
+    onSuccess: (_, sent) => {
+      settle(sent);
+      return queries.invalidateQueries({ queryKey: ["me"] });
+    },
   });
   const isChanged = (
     ["name", "phone", "city", "color", "currency"] as const
@@ -342,7 +347,14 @@ function CompanyPanel() {
     <Panel>
       <Row style={{ justifyContent: "space-between" }}>
         <Text kind="heading">{t("settings.company")}</Text>
-        {isAdmin && <AskAi isShort about="company" hasUnsaved={isChanged} />}
+        {isAdmin && (
+          <AskAi
+            isShort
+            about="company"
+            hasUnsaved={isChanged}
+            onSaved={() => settle()}
+          />
+        )}
       </Row>
       <Text tone="muted">{`CNPJ ${showCnpj(company.cnpj)}`}</Text>
       <Field
@@ -387,7 +399,7 @@ function CompanyPanel() {
           label={t("common.save")}
           disabled={page.name.trim().length < 2}
           busy={save.isPending}
-          onPress={() => save.mutate()}
+          onPress={() => save.mutate(page)}
         />
       </Reveal>
     </Panel>

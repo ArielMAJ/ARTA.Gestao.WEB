@@ -120,8 +120,8 @@
     }
   },
   "auth": {
-    "pitch": "Serviços e finanças da sua empresa sob controle.",
-    "pitchText": "Fotografe a anotação: o total de {{total}} é calculado automaticamente, para sua conferência.",
+    "pitch": "Do papel ao valor a receber, em segundos.",
+    "pitchText": "Envie uma foto ou um áudio. Nossa IA registra o serviço, calcula o valor e organiza tudo. Você só confirma.",
     "pageCar": "Gol prata",
     "pageRoute": "Feira p/ Salvador",
     "pageTow": "Reboque",
@@ -168,7 +168,7 @@
       "symbol": "1 símbolo"
     },
     "pitchPhone": "Sua empresa sob controle.",
-    "pitchPhoneText": "Serviços, despesas e recebimentos em um só lugar."
+    "pitchPhoneText": "Nossa IA registra e calcula. Você só confirma."
   },
   "bill": {
     "agreed": "Valor fechado",
