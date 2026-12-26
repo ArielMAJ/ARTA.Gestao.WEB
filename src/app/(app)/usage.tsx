@@ -83,14 +83,15 @@ export default function Usage() {
           </View>
         )}
       </Fetched>
-      {isAdmin && (
-        <Panel>
-          <History currency={currency} />
-        </Panel>
-      )}
       {credits.data && !credits.data.unlimited && (
         <Panel>
           <GetMore credits={credits.data} />
+        </Panel>
+      )}
+      {/* The last one, as it can go on and on */}
+      {isAdmin && (
+        <Panel>
+          <History currency={currency} />
         </Panel>
       )}
     </Screen>

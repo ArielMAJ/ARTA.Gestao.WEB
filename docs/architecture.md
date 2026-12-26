@@ -50,6 +50,12 @@ What is deleted goes at once and can be undone in the toast, or later in the his
 company see. The status of a service changes on the screen before the answer, and one change goes after the other, so it
 never comes back by itself.
 
+**Long lists have no end to wait for** (`components/LongList`). They come in pages, and the next one is asked for three
+screens before the end (`lib/in-view`). Only what is close to the screen is drawn, a few items at a time, and the rest
+keeps its height. If a page doesn't come, there is a button to try again. Who opens something in a list and comes back
+finds the same place and filters (`lib/kept-list`). A list like this is the last thing in its page, or nobody would reach
+what is below. The payers come all at once, as every form needs them, and are drawn in the same way.
+
 ## 2. A service from a photo
 
 ```mermaid

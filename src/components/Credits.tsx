@@ -6,9 +6,11 @@ import { AUTHOR } from "@/lib/about";
 import { useCompany, useRights } from "@/lib/company";
 import { actionsFor, availableOf, isShort, worth } from "@/lib/credits";
 import { useCreditHistory, useCredits } from "@/lib/data";
+import { onlyOnce } from "@/lib/parts";
 import { dateAndTime } from "@/lib/dates";
 import { useLimits } from "@/lib/me";
 import type { CreditAction, CreditLine, Credits } from "@/lib/types";
+import { More } from "./LongList";
 import { SkeletonList, aligned } from "./Marks";
 import { Reveal, Swap } from "./motion";
 import { Label, Button, Fetched, Notice, Row, Sheet, Text } from "./ui";
@@ -193,7 +195,15 @@ export function History({ currency }: Pick<Credits, "currency">) {
         query={history}
         placeholder={<SkeletonList rows={3} height={36} />}
       >
-        {(lines) => <CreditLines lines={lines} currency={currency} />}
+        {({ pages }) => {
+          const lines = onlyOnce(pages);
+          return (
+            <>
+              <CreditLines lines={lines} currency={currency} />
+              <More pages={history} count={lines.length} height={36} />
+            </>
+          );
+        }}
       </Fetched>
     </View>
   );
