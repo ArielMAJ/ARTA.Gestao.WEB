@@ -1,6 +1,7 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { call } from "./api";
+import { emailWait } from "./email-wait";
 import { useProviders } from "./login-methods";
 import type { Provider } from "./providers";
 import { useSession } from "./session";
@@ -32,6 +33,10 @@ export function useAskPassword(email: string) {
   const { t } = useTranslation();
   return useMutation({
     mutationFn: () => call("/auth/password-reset", { body: { email } }),
-    onSuccess: () => toast.show(t("connected.passwordSent", { email }), "info"),
+    onSuccess: () => {
+      emailWait.start("reset", email);
+      toast.show(t("connected.passwordSent", { email }), "info");
+    },
+    onError: (error) => emailWait.learn("reset", email, error),
   });
 }
