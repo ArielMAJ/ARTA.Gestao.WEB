@@ -1,5 +1,5 @@
 import { usePathname } from "expo-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useFeature } from "@/lib/me";
 import type { Media } from "@/lib/media";
@@ -7,6 +7,7 @@ import { type Target, useReadings } from "@/lib/readings";
 import { toast } from "@/lib/toasts";
 import { Drafts } from "./Drafts";
 import { MediaButtons } from "./MediaButtons";
+import { Leaving, useStays } from "./motion";
 import { useHasAssistant } from "./Places";
 import { ReadingCard } from "./ReadingCards";
 import type { CaptureRef, Draft } from "@/lib/types";
@@ -64,14 +65,16 @@ function WithAi({
         short={isShort ? t("adjust.short") : undefined}
         onPress={() => setIsOpen(true)}
       />
-      {isOpen && (
-        <AdjustSheet
-          {...more}
-          asked={{ mode, place, hasUnsaved }}
-          target={target}
-          onClose={() => setIsOpen(false)}
-        />
-      )}
+      <Leaving>
+        {isOpen && (
+          <AdjustSheet
+            {...more}
+            asked={{ mode, place, hasUnsaved }}
+            target={target}
+            onClose={() => setIsOpen(false)}
+          />
+        )}
+      </Leaving>
     </>
   );
 }
@@ -204,7 +207,13 @@ function AdjustSheet({
   const { jobs, start, watch, finish, forget } = useReadings();
   const [id, setId] = useState<string | null>(null);
   const [saved, setSaved] = useState<Draft["kind"] | null>(null);
-  const job = jobs.find((one) => one.id === id);
+  const found = jobs.find((one) => one.id === id);
+  // It is forgotten when this closes, which still shows it while it goes away
+  const last = useRef(found);
+  useEffect(() => {
+    if (found) last.current = found;
+  });
+  const job = useStays() ? found : last.current;
   useEffect(() => () => watch(null), []); // eslint-disable-line
   // Something that was found was opened, or is being corrected in its own page
   const path = usePathname();
@@ -230,9 +239,17 @@ function AdjustSheet({
     watch(first);
     setId(first);
   };
-  if (!job) return <AskSheet asked={asked} onClose={onClose} onSend={send} />;
+  if (!job)
+    return (
+      <AskSheet asked={asked} isNext={!!id} onClose={onClose} onSend={send} />
+    );
   return (
-    <Sheet open title={t(`adjust.${asked.mode}.title`)} onClose={onClose}>
+    <Sheet
+      open
+      isNext
+      title={t(`adjust.${asked.mode}.title`)}
+      onClose={onClose}
+    >
       {!isReady && <ReadingCard job={job} />}
       {isReady && isShown && (
         <Drafts
@@ -267,10 +284,12 @@ function AdjustSheet({
 /** Says what to do, in words, in an audio or with a photo. */
 function AskSheet({
   asked: { mode, place, hasUnsaved },
+  isNext,
   onClose,
   onSend,
 }: {
   asked: Asked;
+  isNext?: boolean;
   onClose: () => void;
   onSend: (media: Media[], note: string) => void;
 }) {
@@ -280,6 +299,7 @@ function AskSheet({
   return (
     <Sheet
       open
+      isNext={isNext}
       title={t(`adjust.${mode}.title`)}
       onClose={onClose}
       footer={
@@ -348,16 +368,18 @@ export function AdjustDraft({
         short={t("adjust.short")}
         onPress={() => setIsOpen(true)}
       />
-      {isOpen && (
-        <AskSheet
-          asked={{ mode: "adjust", place }}
-          onClose={() => setIsOpen(false)}
-          onSend={(media, note) => {
-            setIsOpen(false);
-            onAsk(current(), media, note);
-          }}
-        />
-      )}
+      <Leaving>
+        {isOpen && (
+          <AskSheet
+            asked={{ mode: "adjust", place }}
+            onClose={() => setIsOpen(false)}
+            onSend={(media, note) => {
+              setIsOpen(false);
+              onAsk(current(), media, note);
+            }}
+          />
+        )}
+      </Leaving>
     </>
   );
 }

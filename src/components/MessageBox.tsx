@@ -52,6 +52,10 @@ export function MessageBox({
   const [focused, setFocused] = useState(false);
   const field = useRef<ComponentRef<typeof TextInput>>(null);
   useEffect(() => watchTouch(field.current), []);
+  // The keyboard has nothing to do while someone speaks
+  useEffect(() => {
+    if (voice.isRecording) field.current?.blur();
+  }, [voice.isRecording]);
   useLayoutEffect(() => {
     // Phones already do it by themselves. Browsers only say how tall the text is
     if (Platform.OS !== "web") return;
