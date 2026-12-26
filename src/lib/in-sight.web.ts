@@ -69,7 +69,12 @@ export function useFocusInSight(): void {
       timers = [120, 420].map((ms) =>
         setTimeout(() => {
           const field = document.activeElement;
-          if (field?.matches("input, textarea") && !isInSight(field)) {
+          if (
+            field?.matches(
+              "input:not([data-stays]), textarea:not([data-stays])"
+            ) &&
+            !isInSight(field)
+          ) {
             show(field);
           }
         }, ms)

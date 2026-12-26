@@ -5,12 +5,13 @@ import {
   usePathname,
 } from "expo-router";
 import { useEffect, useState } from "react";
-import { View } from "react-native";
+import { Platform, View } from "react-native";
 import { AddProvider } from "@/components/Add";
 import { ConfirmEmail } from "@/components/ConfirmEmail";
 import { FirstCompany } from "@/components/FirstCompany";
 import { Navigation } from "@/components/Navigation";
 import { Opening } from "@/components/Opening";
+import { isStill, softHeight, softOpacity } from "@/components/motion";
 import { Button, Notice } from "@/components/ui";
 import { ChatsProvider } from "@/lib/chats";
 import { useCompanies } from "@/lib/company";
@@ -20,6 +21,7 @@ import { ReadingsProvider } from "@/lib/readings";
 import { returnTo } from "@/lib/return-to";
 import { useSession } from "@/lib/session";
 import { useIsWide } from "@/lib/theme";
+import { useRise } from "@/lib/typing";
 import { useVisits } from "@/lib/way-back";
 import { useTranslation } from "react-i18next";
 
@@ -59,6 +61,10 @@ function Pages() {
   useVisits();
   // The page ends where the keyboard begins, so that all of it can be reached
   const area = useKeyboardArea();
+  // In a conversation it goes there in one movement, and the menu stays under the keyboard
+  const isTalking = usePathname() === "/assistant";
+  const rise = useRise(isTalking);
+  const [menu, setMenu] = useState(0);
   return (
     <ReadingsProvider>
       <ChatsProvider>
@@ -66,12 +72,42 @@ function Pages() {
           <View
             style={[
               { flexDirection: wide ? "row" : "column-reverse" },
-              area
-                ? { position: "absolute", left: 0, right: 0, ...area }
-                : { flex: 1 },
+              isTalking && Platform.OS === "web"
+                ? [
+                    {
+                      position: "absolute",
+                      left: 0,
+                      right: 0,
+                      top: rise?.top ?? 0,
+                      height: rise ? rise.seen + (wide ? 0 : menu) : "100%",
+                    },
+                    !isStill() && softHeight,
+                  ]
+                : area
+                  ? { position: "absolute", left: 0, right: 0, ...area }
+                  : { flex: 1 },
             ]}
           >
-            {(wide || !area) && <Navigation />}
+            {(wide || isTalking || !area) && (
+              <View
+                aria-hidden={!wide && !!rise}
+                pointerEvents={!wide && rise ? "none" : "auto"}
+                onLayout={({ nativeEvent }) =>
+                  setMenu(nativeEvent.layout.height)
+                }
+                style={[
+                  {
+                    // Over the page, as its button is taller than it
+                    zIndex: 1,
+                    flexDirection: wide ? "row" : "column",
+                    opacity: !wide && rise ? 0 : 1,
+                  },
+                  softOpacity,
+                ]}
+              >
+                <Navigation />
+              </View>
+            )}
             <View style={{ flex: 1 }}>
               <Slot />
             </View>
