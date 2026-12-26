@@ -4,11 +4,11 @@ import { useTranslation } from "react-i18next";
 import { ScrollView, View } from "react-native";
 import { QuickAdd } from "@/components/Add";
 import { AskAi } from "@/components/AdjustWithAi";
+import { LongList } from "@/components/LongList";
 import { SkeletonList, aligned } from "@/components/Marks";
 import { MonthPicker } from "@/components/MonthPicker";
 import { ServiceCard } from "@/components/ServiceCard";
 import { Download } from "@/components/Download";
-import { Reveal } from "@/components/motion";
 import {
   Button,
   Chip,
@@ -24,6 +24,7 @@ import {
 import { useRights } from "@/lib/company";
 import { itemsOf, useChange, useForms, useServices } from "@/lib/data";
 import { lastDay, longDay, thisMonth } from "@/lib/dates";
+import { useKeptList } from "@/lib/kept-list";
 import { money } from "@/lib/money";
 import { STATUSES, type Status } from "@/lib/types";
 
@@ -31,13 +32,14 @@ export default function Services() {
   const { t } = useTranslation();
   const { canWrite, changesAll } = useRights();
   const asked = useLocalSearchParams<{ status?: string }>().status;
-  const [status, setStatus] = useState<Status | "">(
-    STATUSES.find((one) => one === asked) ?? ""
-  );
-  const [search, setSearch] = useState("");
-  const [month, setMonth] = useState(thisMonth());
-  // What still waits for something can be of any month
-  const [byMonth, setByMonth] = useState(!asked);
+  const [chosen, choose, place] = useKeptList({
+    status: (STATUSES.find((one) => one === asked) ?? "") as Status | "",
+    search: "",
+    month: thisMonth(),
+    // What still waits for something can be of any month
+    byMonth: !asked,
+  });
+  const { status, search, month, byMonth } = chosen;
   const text = useDeferredValue(search.trim());
   const forms = useForms().data ?? [];
   const period = byMonth
@@ -46,7 +48,6 @@ export default function Services() {
   const services = useServices({ status, search: text, ...period });
   const items = itemsOf(services.data);
   const first = services.data?.pages[0];
-  const days = [...new Set(items.map(({ date }) => date))];
   const [marking, setMarking] = useState(false);
   const next = status === "done" ? "billed" : "paid";
   const mark = useChange<void, { changed: number }>(() => [
@@ -72,7 +73,7 @@ export default function Services() {
         name={t("services.search")}
         placeholder={t("services.search")}
         value={search}
-        onChangeText={setSearch}
+        onChangeText={(text) => choose({ search: text })}
         returnKeyType="search"
         autoCorrect={false}
       />
@@ -84,14 +85,14 @@ export default function Services() {
         <Chip
           label={t("services.all")}
           on={!status}
-          onPress={() => setStatus("")}
+          onPress={() => choose({ status: "" })}
         />
         {STATUSES.map((one) => (
           <Chip
             key={one}
             label={t(`status.${one}`)}
             on={status === one}
-            onPress={() => setStatus(one)}
+            onPress={() => choose({ status: one })}
           />
         ))}
       </ScrollView>
@@ -99,9 +100,11 @@ export default function Services() {
         <Toggle
           label={t("services.byMonth")}
           value={byMonth}
-          onChange={setByMonth}
+          onChange={(byMonth) => choose({ byMonth })}
         />
-        {byMonth && <MonthPicker month={month} onChange={setMonth} />}
+        {byMonth && (
+          <MonthPicker month={month} onChange={(month) => choose({ month })} />
+        )}
       </Row>
       <Fetched query={services} placeholder={<SkeletonList rows={6} />}>
         {() =>
@@ -148,32 +151,26 @@ export default function Services() {
                   {byMonth && <Download kind="services" month={month} />}
                 </Row>
               </Row>
-              {days.map((day) => (
-                <View key={day} style={{ gap: 8 }}>
-                  <Text kind="strong" tone="muted">
-                    {longDay(day)}
-                  </Text>
-                  {items
-                    .filter(({ date }) => date === day)
-                    .map((service) => (
-                      <ServiceCard
-                        key={service.id}
-                        service={service}
-                        form={forms.find(({ id }) => id === service.form_id)}
-                        onPress={() =>
-                          router.navigate(`/services/${service.id}`)
-                        }
-                      />
-                    ))}
-                </View>
-              ))}
-              <Reveal open={!!services.hasNextPage} gap={16}>
-                <Button
-                  label={t("common.showMore")}
-                  busy={services.isFetchingNextPage}
-                  onPress={() => services.fetchNextPage()}
-                />
-              </Reveal>
+              <LongList items={items} pages={services} place={place}>
+                {(service, before) => (
+                  <View style={{ gap: 8 }}>
+                    {service.date !== before?.date && (
+                      <Text
+                        kind="strong"
+                        tone="muted"
+                        style={before && { marginTop: 8 }}
+                      >
+                        {longDay(service.date)}
+                      </Text>
+                    )}
+                    <ServiceCard
+                      service={service}
+                      form={forms.find(({ id }) => id === service.form_id)}
+                      onPress={() => router.navigate(`/services/${service.id}`)}
+                    />
+                  </View>
+                )}
+              </LongList>
             </View>
           )
         }

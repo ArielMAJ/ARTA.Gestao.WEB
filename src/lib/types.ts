@@ -196,8 +196,11 @@ export interface Expense extends Omit<ExpenseIn, "capture"> {
 
 export interface Page<T> {
   items: T[];
-  count: number;
-  total: string;
+  /** Of all pages, as the total. Only in the first one */
+  count: number | null;
+  total: string | null;
+  /** Where the next page begins. Null in the last one */
+  next?: string | null;
 }
 
 export interface Slice {

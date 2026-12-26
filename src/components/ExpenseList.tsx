@@ -1,25 +1,17 @@
 import { router, useLocalSearchParams } from "expo-router";
-import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, View } from "react-native";
 import { Download } from "@/components/Download";
 import { useAdd } from "@/components/Add";
 import { AskAi } from "@/components/AdjustWithAi";
+import { LongList } from "@/components/LongList";
 import { SkeletonList, aligned } from "@/components/Marks";
 import { MonthPicker } from "@/components/MonthPicker";
-import {
-  Button,
-  Chip,
-  Empty,
-  Fetched,
-  Icon,
-  Row,
-  Screen,
-  Text,
-} from "@/components/ui";
+import { Chip, Empty, Fetched, Icon, Row, Screen, Text } from "@/components/ui";
 import { useRights } from "@/lib/company";
 import { itemsOf, useCategories, useExpenses } from "@/lib/data";
 import { fullDay, lastDay, thisMonth } from "@/lib/dates";
+import { useKeptList } from "@/lib/kept-list";
 import { money } from "@/lib/money";
 import { RADIUS, useTheme } from "@/lib/theme";
 
@@ -28,8 +20,10 @@ export function ExpenseList() {
   const theme = useTheme();
   const { canWrite } = useRights();
   const asked = useLocalSearchParams<{ paid?: string }>().paid === "no";
-  const [onlyUnpaid, setOnlyUnpaid] = useState(asked);
-  const [month, setMonth] = useState(thisMonth());
+  const [{ onlyUnpaid, month }, choose, place] = useKeptList({
+    onlyUnpaid: asked,
+    month: thisMonth(),
+  });
   const { openExpense } = useAdd();
   const categories = useCategories().data ?? [];
   const expenses = useExpenses(
@@ -55,14 +49,16 @@ export function ExpenseList() {
         <Chip
           label={t("expense.month")}
           on={!onlyUnpaid}
-          onPress={() => setOnlyUnpaid(false)}
+          onPress={() => choose({ onlyUnpaid: false })}
         />
         <Chip
           label={t("expense.unpaid")}
           on={onlyUnpaid}
-          onPress={() => setOnlyUnpaid(true)}
+          onPress={() => choose({ onlyUnpaid: true })}
         />
-        {!onlyUnpaid && <MonthPicker month={month} onChange={setMonth} />}
+        {!onlyUnpaid && (
+          <MonthPicker month={month} onChange={(month) => choose({ month })} />
+        )}
       </Row>
       <Fetched
         query={expenses}
@@ -83,59 +79,53 @@ export function ExpenseList() {
                 </Text>
                 {!onlyUnpaid && <Download kind="expenses" month={month} />}
               </Row>
-              {items.map((one) => (
-                <Pressable
-                  key={one.id}
-                  accessibilityRole="button"
-                  onPress={() =>
-                    one.can_edit
-                      ? openExpense(one)
-                      : router.navigate(`/expenses/${one.id}`)
-                  }
-                  style={({ pressed }) => ({
-                    flexDirection: "row",
-                    alignItems: "center",
-                    gap: 12,
-                    padding: 14,
-                    borderRadius: RADIUS.panel,
-                    borderWidth: 1,
-                    borderColor: theme.edge,
-                    backgroundColor: pressed ? theme.sunken : theme.surface,
-                  })}
-                >
-                  <View style={{ flex: 1, gap: 2 }}>
-                    <Text kind="strong">
-                      {categories.find(({ key }) => key === one.category)
-                        ?.label ?? one.category}
-                    </Text>
-                    <Text kind="small" tone="muted" numberOfLines={2}>
-                      {[fullDay(one.date), one.supplier, one.description]
-                        .filter(Boolean)
-                        .join(" · ")}
-                    </Text>
-                  </View>
-                  <View style={{ alignItems: "flex-end", gap: 3 }}>
-                    <Text kind="figure" style={[{ fontSize: 19 }, aligned]}>
-                      {money(one.amount)}
-                    </Text>
-                    {!one.paid && (
-                      <Row gap={5}>
-                        <Icon name="clock" size={13} color={theme.late} />
-                        <Text kind="small" tone="late">
-                          {t("expense.toPay")}
-                        </Text>
-                      </Row>
-                    )}
-                  </View>
-                </Pressable>
-              ))}
-              {expenses.hasNextPage && (
-                <Button
-                  label={t("common.showMore")}
-                  busy={expenses.isFetchingNextPage}
-                  onPress={() => expenses.fetchNextPage()}
-                />
-              )}
+              <LongList items={items} pages={expenses} place={place}>
+                {(one) => (
+                  <Pressable
+                    accessibilityRole="button"
+                    onPress={() =>
+                      one.can_edit
+                        ? openExpense(one)
+                        : router.navigate(`/expenses/${one.id}`)
+                    }
+                    style={({ pressed }) => ({
+                      flexDirection: "row",
+                      alignItems: "center",
+                      gap: 12,
+                      padding: 14,
+                      borderRadius: RADIUS.panel,
+                      borderWidth: 1,
+                      borderColor: theme.edge,
+                      backgroundColor: pressed ? theme.sunken : theme.surface,
+                    })}
+                  >
+                    <View style={{ flex: 1, gap: 2 }}>
+                      <Text kind="strong">
+                        {categories.find(({ key }) => key === one.category)
+                          ?.label ?? one.category}
+                      </Text>
+                      <Text kind="small" tone="muted" numberOfLines={2}>
+                        {[fullDay(one.date), one.supplier, one.description]
+                          .filter(Boolean)
+                          .join(" · ")}
+                      </Text>
+                    </View>
+                    <View style={{ alignItems: "flex-end", gap: 3 }}>
+                      <Text kind="figure" style={[{ fontSize: 19 }, aligned]}>
+                        {money(one.amount)}
+                      </Text>
+                      {!one.paid && (
+                        <Row gap={5}>
+                          <Icon name="clock" size={13} color={theme.late} />
+                          <Text kind="small" tone="late">
+                            {t("expense.toPay")}
+                          </Text>
+                        </Row>
+                      )}
+                    </View>
+                  </Pressable>
+                )}
+              </LongList>
             </View>
           ) : (
             <Empty title={t("expense.none")} message={t("expense.noneText")} />
