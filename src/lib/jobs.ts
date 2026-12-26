@@ -1,5 +1,5 @@
 import type { Media } from "./media";
-import type { Capture } from "./types";
+import type { Capture, Draft } from "./types";
 
 const KEEP_MS = 7 * 24 * 3600_000;
 
@@ -14,7 +14,17 @@ export interface Job {
   /** Positions that were saved or left out */
   done: number[];
   problem?: string;
+  /** Another one that waits, and that the AI is changing. It shows in the place of it */
+  replaces?: { key: string; draft: Draft };
 }
+
+/** The last change that was asked in something that waits */
+export const changeOf = (jobs: Job[], key: string): Job | undefined =>
+  jobs.find(({ replaces }) => replaces?.key === key);
+
+/** The ones that show by themselves */
+export const ownJobs = (jobs: Job[]): Job[] =>
+  jobs.filter(({ replaces }) => !replaces);
 
 export const leftOf = ({ found, done }: Job): number =>
   (found?.drafts.length ?? 0) - done.length;

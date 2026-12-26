@@ -41,6 +41,16 @@ export interface Me {
   companies: Company[];
   invitations: Invitation[];
   deleted_companies: Company[];
+  limits?: Limits;
+}
+
+/** Of what is sent to the AI */
+export interface Limits {
+  /** Seconds */
+  short_audio: number;
+  longest_audio: number;
+  photo_mb: number;
+  files: number;
 }
 
 export type FieldType =
@@ -421,7 +431,8 @@ export interface AiQuality {
 }
 
 /** What the AI does that costs credits */
-export type CreditAction = "photo" | "audio" | "text" | "question";
+export type CreditAction =
+  "photo" | "audio" | "audio_long" | "text" | "question";
 
 export interface Credits {
   credits: number;

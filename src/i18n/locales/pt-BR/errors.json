@@ -73,5 +73,6 @@
   "NO_PRICE": "Informe o valor.",
   "NO_EMAIL_THERE": "A conta selecionada não compartilha o e-mail. Utilize outra forma de acesso.",
   "BAD_EMAIL": "E-mail inválido.",
-  "READING_LOST": "O processamento não foi concluído. Envie novamente."
+  "READING_LOST": "O processamento não foi concluído. Envie novamente.",
+  "AUDIO_TOO_LONG": "O áudio excede a duração máxima."
 }

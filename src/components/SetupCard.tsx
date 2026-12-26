@@ -23,6 +23,7 @@ import { StatusMark } from "./Marks";
 import { ShareButton } from "./CopyLink";
 import { RoleSelect } from "./RoleSelect";
 import { Failed } from "./Toasts";
+import { AdjustDraft, type AskForChange } from "./AdjustWithAi";
 import { What } from "./What";
 import { Button, Field, Icon, type IconName, Panel, Row, Text } from "./ui";
 
@@ -42,6 +43,15 @@ const ICONS: Record<SetupKind, IconName> = {
   reply: "message-circle",
   found: "search",
 };
+/** Who has access, and what is deleted, isn't something to describe better */
+const WITH_AI: SetupKind[] = [
+  "partner",
+  "category",
+  "form",
+  "field",
+  "glossary",
+  "company",
+];
 const REMOVES: SetupKind[] = ["remove", "uninvite", "leave"];
 
 export const isSetup = (draft: Draft): draft is Draft & { kind: SetupKind } =>
@@ -53,25 +63,29 @@ export const isSetup = (draft: Draft): draft is Draft & { kind: SetupKind } =>
  */
 export function SetupCard({
   draft,
+  onAsk,
   onDone,
 }: {
   draft: Draft & { kind: SetupKind };
+  onAsk: AskForChange;
   onDone: (how: "saved" | "left") => void;
 }) {
   const { kind } = draft;
   if (kind === "found") {
     return <FoundCard fields={draft.fields} onClose={() => onDone("left")} />;
   }
-  return <ToConfirm draft={{ ...draft, kind }} onDone={onDone} />;
+  return <ToConfirm draft={{ ...draft, kind }} onAsk={onAsk} onDone={onDone} />;
 }
 
 type Changing = Exclude<SetupKind, "found">;
 
 function ToConfirm({
   draft,
+  onAsk,
   onDone,
 }: {
   draft: Draft & { kind: Changing };
+  onAsk: AskForChange;
   onDone: (how: "saved" | "left") => void;
 }) {
   const { t } = useTranslation();
@@ -252,6 +266,9 @@ function ToConfirm({
             label={t("capture.leaveOut")}
             onPress={() => onDone("left")}
           />
+          {WITH_AI.includes(kind) && (
+            <AdjustDraft onAsk={onAsk} current={() => ({ ...draft, fields })} />
+          )}
           {(!!page || isShort) && !isOpen && (
             <Button icon="edit-2" label={t("common.review")} onPress={edit} />
           )}

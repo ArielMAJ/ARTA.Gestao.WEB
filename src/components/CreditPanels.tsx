@@ -4,10 +4,13 @@ import { View } from "react-native";
 import { CREDIT_ACTIONS, readAmount } from "@/lib/credits";
 import { useAdminChange, useCompanyCredits, useCreditRules } from "@/lib/data";
 import { number } from "@/lib/money";
+import { useLimits } from "@/lib/me";
+import { toast } from "@/lib/toasts";
 import type {
   AdminCredits,
   CreditAction,
   CreditRules,
+  Limits,
   OwnCreditRules,
 } from "@/lib/types";
 import { CreditLines } from "./Credits";
@@ -209,6 +212,97 @@ function RulesForm({ rules }: { rules: CreditRules }) {
         />
       </Row>
     </View>
+  );
+}
+
+const LIMITS = [
+  ["short_audio", 1, 120],
+  ["longest_audio", 5, 120],
+  ["photo_mb", 0.5, 4],
+  ["files", 1, 4],
+] as const;
+
+/** Of what is sent to the AI, for every company. */
+export function LimitsPanel() {
+  const limits = useLimits();
+  return <LimitsForm key={JSON.stringify(limits)} limits={limits} />;
+}
+
+function LimitsForm({ limits }: { limits: Limits }) {
+  const { t } = useTranslation();
+  const [written, setWritten] = useState(
+    () =>
+      Object.fromEntries(
+        LIMITS.map(([name]) => [name, String(limits[name]).replace(".", ",")])
+      ) as Record<keyof Limits, string>
+  );
+  const save = useAdminChange<Limits>((body) => [
+    "limits",
+    { method: "PUT", body },
+  ]);
+  const read = Object.fromEntries(
+    LIMITS.map(([name]) => [
+      name,
+      Number(written[name].replace(",", ".") || NaN),
+    ])
+  ) as unknown as Limits;
+  const problems = Object.fromEntries(
+    LIMITS.map(([name, least, most]) => {
+      const value = read[name];
+      const isRight =
+        value >= least &&
+        value <= most &&
+        (name === "photo_mb" || Number.isInteger(value));
+      if (!isRight) {
+        return [
+          name,
+          t("platform.between", { least: number(least), most: number(most) }),
+        ];
+      }
+      return name === "short_audio" && value > read.longest_audio
+        ? [name, t("platform.shortIsLonger")]
+        : [name, undefined];
+    })
+  );
+  return (
+    <Panel>
+      <Label
+        kind="heading"
+        tip={{ title: t("platform.uploads"), text: t("platform.uploadsText") }}
+      >
+        {t("platform.uploads")}
+      </Label>
+      <Amounts>
+        {LIMITS.map(([name]) => (
+          <View
+            key={name}
+            style={{ flexGrow: 1, flexBasis: 200, maxWidth: 320 }}
+          >
+            <Field
+              label={t(`platform.upload.${name}`)}
+              error={problems[name]}
+              keyboardType="decimal-pad"
+              value={written[name]}
+              onChangeText={(text) => setWritten({ ...written, [name]: text })}
+            />
+          </View>
+        ))}
+      </Amounts>
+      <Failed error={save.error} />
+      <Row>
+        <Button
+          kind="main"
+          label={t("platform.saveUploads")}
+          disabled={Object.values(problems).some(Boolean)}
+          busy={save.isPending}
+          onPress={() =>
+            save.mutate(read, {
+              onSuccess: () => toast.show(t("platform.uploadsSaved"), "info"),
+            })
+          }
+        />
+      </Row>
+    </Panel>
   );
 }
 

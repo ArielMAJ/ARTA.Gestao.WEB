@@ -3,13 +3,16 @@ import type { CreditAction, Credits } from "./types";
 export const CREDIT_ACTIONS: CreditAction[] = [
   "photo",
   "audio",
+  "audio_long",
   "text",
   "question",
 ];
 
 /** What each page can spend */
 export const actionsFor = (page: "capture" | "assistant"): CreditAction[] =>
-  page === "capture" ? ["photo", "audio", "text"] : ["question", "photo"];
+  page === "capture"
+    ? ["photo", "audio", "audio_long", "text"]
+    : ["question", "photo"];
 
 /** The free ones too, which are used first, and never more than what is left of the day */
 export function availableOf(credits: Credits): number {

@@ -5,5 +5,6 @@ export const MAKER = "ARTA";
 export const AUTHOR = {
   name: "Ariel Menezes",
   portfolio: "https://ariel.artadevs.tech",
+  email: "ariel.menezes@artadevs.tech",
   code: "https://github.com/ArielMAJ/ARTA.Gestao.Sys",
 };
