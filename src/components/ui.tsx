@@ -38,6 +38,7 @@ import {
   useTheme,
 } from "@/lib/theme";
 import { Toasts } from "./Toasts";
+import { useOwnFocus } from "@/lib/focus";
 import { useVisibleArea } from "@/lib/visible-area";
 import { useWayBack } from "@/lib/way-back";
 import {
@@ -1093,6 +1094,7 @@ export function Sheet({
     isNext,
     onClose,
   });
+  const own = useOwnFocus(isPresent);
   const area = useVisibleArea(isPresent);
   // While it leaves it shows what it had, and not what is left after it closed
   const now = { title, action, children, footer };
@@ -1136,6 +1138,7 @@ export function Sheet({
             />
           </Animated.View>
           <Animated.View
+            ref={own}
             testID="sheet"
             accessibilityViewIsModal
             onLayout={onLayout}
