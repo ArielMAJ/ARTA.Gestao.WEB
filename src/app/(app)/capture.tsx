@@ -1,4 +1,4 @@
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
@@ -21,9 +21,16 @@ export default function CapturePage() {
   const canRead = useFeature("ai-capture");
   const [media, setMedia] = useState<Media[]>([]);
   const [note, setNote] = useState("");
-  const { jobs, start, finish, tidy } = useReadings();
+  const { jobs, start, finish, tidy, open } = useReadings();
+  const { open: asked } = useLocalSearchParams<{ open?: string }>();
   // What was finished before this visit doesn't show again
   useEffect(tidy, []); // eslint-disable-line
+  useEffect(() => {
+    if (!asked) return;
+    // Prepared by another assistant, which gave the link
+    open(asked);
+    router.setParams({ open: undefined });
+  }, [asked]); // eslint-disable-line
   const ready = jobs.filter(({ state }) => state === "ready");
   const others = jobs.filter(({ state }) => state !== "ready");
   const [before] = useState(
@@ -67,7 +74,14 @@ export default function CapturePage() {
           onAllDone={(kind) => {
             // While something else is read, this is where it shows
             if (others.length) return;
-            router.navigate(kind === "expense" ? "/expenses" : "/services");
+            if (kind === "reply") return;
+            router.navigate(
+              kind === "expense"
+                ? "/expenses"
+                : kind === "service"
+                  ? "/services"
+                  : "/"
+            );
           }}
         />
       )}

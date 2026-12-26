@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from "expo-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { FieldInput } from "@/components/FieldInput";
@@ -21,6 +21,7 @@ import { useArchive, useForms, usePartners, useSavePartner } from "@/lib/data";
 import { writeNumber } from "@/lib/money";
 import { showFirstProblem } from "@/lib/in-sight";
 import { pick } from "@/lib/picked";
+import { forgetProposed, proposedFor, savedProposed } from "@/lib/proposed";
 import { useIsWide } from "@/lib/theme";
 import { goBackTo } from "@/lib/way-back";
 import type { Form, Partner, PartnerIn } from "@/lib/types";
@@ -64,15 +65,19 @@ function PartnerForm({ partner, forms }: { partner?: Partner; forms: Form[] }) {
   const wide = useIsWide();
   const { changesAll } = useRights();
   const { then } = useLocalSearchParams<{ then?: string }>();
-  const [name, setName] = useState(partner?.name ?? "");
-  const [contact, setContact] = useState(partner?.contact ?? "");
-  const [notes, setNotes] = useState(partner?.notes ?? "");
+  const page = `partners/${partner?.id ?? "new"}`;
+  // What an assistant prepared, to be corrected here
+  const [start] = useState(() => proposedFor<PartnerIn>(page) ?? partner);
+  useEffect(() => () => void forgetProposed(page), [page]);
+  const [name, setName] = useState(start?.name ?? "");
+  const [contact, setContact] = useState(start?.contact ?? "");
+  const [notes, setNotes] = useState(start?.notes ?? "");
   const [written, setWritten] = useState<Record<string, Written>>(() =>
     Object.fromEntries(
       forms.map((form) => [
         form.id,
         Object.fromEntries(
-          Object.entries(partner?.rates[form.id] ?? {}).map(([key, value]) => [
+          Object.entries(start?.rates[form.id] ?? {}).map(([key, value]) => [
             key,
             writeNumber(
               value,
@@ -117,6 +122,7 @@ function PartnerForm({ partner, forms }: { partner?: Partner; forms: Form[] }) {
     };
     save.mutate(body, {
       onSuccess: ({ id }) => {
+        if (savedProposed(page)) return goBackTo("/capture");
         if (then !== "back") return router.replace("/partners");
         pick("partner", id);
         goBackTo("/services/new");

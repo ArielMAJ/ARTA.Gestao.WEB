@@ -1,5 +1,9 @@
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { router } from "expo-router";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
+import { useCompany, useRights } from "@/lib/company";
 import {
   useForms,
   useSaveForm,
@@ -7,25 +11,44 @@ import {
   useSaveSettings,
   useSettings,
 } from "@/lib/data";
+import { fullDay } from "@/lib/dates";
 import { money, number } from "@/lib/money";
+import { propose } from "@/lib/proposed";
+import { useSession } from "@/lib/session";
 import { useTheme } from "@/lib/theme";
 import { toast } from "@/lib/toasts";
-import type { Draft, SetupKind } from "@/lib/types";
+import type { Draft, Setup, SetupKind } from "@/lib/types";
 import { keyFrom } from "@/lib/values";
+import { ShareButton } from "./CopyLink";
+import { RoleSelect } from "./RoleSelect";
 import { Failed } from "./Toasts";
-import { Button, Icon, type IconName, Panel, Row, Text } from "./ui";
+import { What } from "./What";
+import { Button, Field, Icon, type IconName, Panel, Row, Text } from "./ui";
 
 const ICONS: Record<SetupKind, IconName> = {
   partner: "briefcase",
   category: "tag",
   form: "clipboard",
   field: "edit-3",
+  glossary: "book-open",
+  company: "home",
+  remove: "trash-2",
+  restore: "rotate-ccw",
+  invite: "user-plus",
+  uninvite: "user-x",
+  role: "shield",
+  leave: "user-minus",
+  reply: "message-circle",
 };
+const REMOVES: SetupKind[] = ["remove", "uninvite", "leave"];
 
 export const isSetup = (draft: Draft): draft is Draft & { kind: SetupKind } =>
   draft.kind in ICONS;
 
-/** Something that the AI understood as a change in how the company works. */
+/**
+ * What isn't a service or an expense: something to register, change or delete, or an
+ * answer. The short ones are corrected here, and the others in their own page.
+ */
 export function SetupCard({
   draft,
   onDone,
@@ -35,14 +58,225 @@ export function SetupCard({
 }) {
   const { t } = useTranslation();
   const theme = useTheme();
-  const { kind, fields } = draft;
-  const forms = useForms().data ?? [];
-  const settings = useSettings(kind === "category").data;
-  const savePartner = useSavePartner(fields.id);
-  const saveForm = useSaveForm(fields.id);
-  const saveSettings = useSaveSettings();
-  const all = [savePartner, saveForm, saveSettings];
+  const { kind } = draft;
+  const [fields, setFields] = useState(draft.fields);
+  const [isOpen, setIsOpen] = useState(false);
+  const [invitation, setInvitation] = useState<string | null>(null);
+  const company = useCompany();
+  const { isAdmin } = useRights();
+  const save = useApply(draft.kind, fields);
+  const set = (next: Partial<Setup>) => setFields({ ...fields, ...next });
 
+  const isNew = !fields.id;
+  const about = useAbout(kind, fields, isNew);
+  const name =
+    kind === "invite"
+      ? fields.email
+      : kind === "glossary" || kind === "reply"
+        ? ""
+        : draft.name ||
+          (fields.label ?? fields.form?.name ?? fields.name ?? "");
+  const title =
+    !isNew && (kind === "partner" || kind === "category")
+      ? t(`setup.${kind}Change`)
+      : t(`setup.${kind}`);
+
+  const confirm = () =>
+    save.mutate(undefined, {
+      onSuccess: (link) => {
+        toast.show(t("setup.done"), "info");
+        // It is only shown once
+        if (link) setInvitation(link);
+        else onDone("saved");
+      },
+    });
+  /** The ones with many fields are corrected where they always are */
+  const page =
+    kind === "partner"
+      ? (`partners/${fields.id ?? "new"}` as const)
+      : kind === "form" || kind === "field"
+        ? (`forms/${fields.id ?? "new"}` as const)
+        : null;
+  const isShort = [
+    "category",
+    "glossary",
+    "company",
+    "invite",
+    "role",
+  ].includes(kind);
+  const edit = () => {
+    if (!page) return setIsOpen(!isOpen);
+    propose(page, kind === "partner" ? partnerOf(fields) : fields.form, () =>
+      onDone("saved")
+    );
+    router.navigate(
+      (page[0] === "p" ? `/${page}` : `/settings/${page}`) as "/"
+    );
+  };
+
+  if (kind === "reply") {
+    return (
+      <Panel>
+        <View style={{ flexDirection: "row", gap: 12 }}>
+          <Icon name={ICONS.reply} size={20} color={theme.accent} />
+          <View style={{ flex: 1, gap: 4 }}>
+            <Text kind="small" tone="muted">
+              {title}
+            </Text>
+            {draft.problems.includes("NOT_DONE") && (
+              <Text tone="danger">{t("setup.askAgain")}</Text>
+            )}
+            <Text selectable>
+              {fields.text?.replace(/\*\*(.+?)\*\*/g, "$1")}
+            </Text>
+          </View>
+        </View>
+        <Row style={{ justifyContent: "flex-end" }}>
+          <Button label={t("common.close")} onPress={() => onDone("left")} />
+        </Row>
+      </Panel>
+    );
+  }
+  return (
+    <Panel>
+      <View style={{ flexDirection: "row", gap: 12 }}>
+        <Icon
+          name={ICONS[kind]}
+          size={20}
+          color={REMOVES.includes(kind) ? theme.danger : theme.accent}
+        />
+        <View style={{ flex: 1, gap: 4 }}>
+          <Text kind="small" tone="muted">
+            {title}
+          </Text>
+          {!!name && <Text kind="heading">{name}</Text>}
+          {!isOpen &&
+            draft.changes?.map((one) => (
+              <What key={one.field + one.label + one.before} change={one} />
+            ))}
+          {about.filter(Boolean).map((line) => (
+            <Text key={line}>{line}</Text>
+          ))}
+          {(kind === "remove" || kind === "leave") && (
+            <Text kind="small" tone="muted">
+              {t(`setup.${kind}Text`)}
+            </Text>
+          )}
+        </View>
+      </View>
+      {isOpen && (
+        <View style={{ gap: 10 }}>
+          {kind === "category" && (
+            <Field
+              label={t("history.fields.name")}
+              value={fields.label ?? ""}
+              maxLength={40}
+              onChangeText={(label) => set({ label })}
+            />
+          )}
+          {kind === "glossary" && (
+            <Field
+              label={t("history.fields.vocabulary")}
+              multiline
+              value={fields.text ?? ""}
+              maxLength={4000}
+              onChangeText={(text) => set({ text })}
+            />
+          )}
+          {kind === "company" &&
+            (["name", "phone", "city"] as const).map((key) => (
+              <Field
+                key={key}
+                label={t(`history.fields.${key}`)}
+                value={fields[key] ?? ""}
+                maxLength={key === "name" ? 120 : key === "city" ? 80 : 30}
+                onChangeText={(text) => set({ [key]: text })}
+              />
+            ))}
+          {kind === "invite" && (
+            <Field
+              label={t("common.email")}
+              autoCapitalize="none"
+              autoCorrect={false}
+              keyboardType="email-address"
+              value={fields.email ?? ""}
+              onChangeText={(email) => set({ email: email.trim() })}
+            />
+          )}
+          {(kind === "invite" || kind === "role") && (
+            <RoleSelect
+              value={fields.role ?? "staff"}
+              roles={isAdmin ? ["staff", "manager", "admin"] : ["staff"]}
+              onChange={(role) => set({ role })}
+            />
+          )}
+        </View>
+      )}
+      <Failed error={save.error} />
+      {invitation ? (
+        <>
+          <Text kind="small" tone="muted">
+            {t("team.linkText", { email: fields.email })}
+          </Text>
+          <Row wrap style={{ justifyContent: "flex-end" }}>
+            <ShareButton
+              kind="main"
+              link={invitation}
+              text={t("team.shareText", { company: company.name })}
+              label={t("team.share")}
+            />
+            <Button label={t("setup.finish")} onPress={() => onDone("saved")} />
+          </Row>
+        </>
+      ) : (
+        <Row wrap style={{ justifyContent: "flex-end" }}>
+          <Button
+            label={t("capture.leaveOut")}
+            onPress={() => onDone("left")}
+          />
+          {(!!page || isShort) && !isOpen && (
+            <Button icon="edit-2" label={t("common.review")} onPress={edit} />
+          )}
+          <Button
+            kind={REMOVES.includes(kind) ? "danger" : "main"}
+            icon="check"
+            label={t(
+              isNew && kind !== "invite" ? "common.save" : "setup.confirm"
+            )}
+            disabled={!save.isReady}
+            busy={save.isPending}
+            onPress={confirm}
+          />
+        </Row>
+      )}
+    </Panel>
+  );
+}
+
+const partnerOf = (fields: Partial<Setup>) => ({
+  name: fields.name ?? "",
+  contact: fields.contact ?? "",
+  notes: fields.notes ?? "",
+  rates: fields.rates ?? {},
+});
+
+/** What tells this one from the others, besides its name. */
+function useAbout(kind: SetupKind, fields: Draft["fields"], isNew: boolean) {
+  const { t } = useTranslation();
+  const forms = useForms().data ?? [];
+  if (kind === "invite") return [t(`roles.${fields.role ?? "staff"}`)];
+  if (kind === "remove" || kind === "restore") {
+    return [
+      [fields.date && fullDay(fields.date), fields.total && money(fields.total)]
+        .filter(Boolean)
+        .join(" · "),
+    ];
+  }
+  if (kind === "form") {
+    return [fields.form?.fields.map(({ label }) => label).join(", ")];
+  }
+  if (kind === "field") return [fields.new?.join(", ")];
+  if (kind !== "partner" || !isNew) return [];
   const rates = Object.entries(fields.rates ?? {}).flatMap(([id, prices]) => {
     const form = forms.find((one) => one.id === id);
     const found = (form?.fields ?? [])
@@ -55,80 +289,120 @@ export function SetupCard({
       );
     return found.length ? [`${form!.name}: ${found.join(", ")}`] : [];
   });
-  const about =
-    kind === "partner"
-      ? [fields.contact, ...rates]
-      : kind === "form"
-        ? [fields.form?.fields.map(({ label }) => label).join(", ")]
-        : kind === "field"
-          ? [fields.new?.join(", ")]
-          : [];
-  const name = fields.label ?? fields.form?.name ?? fields.name ?? "";
+  return [fields.contact, ...rates];
+}
 
-  const save = () => {
-    const done = {
-      onSuccess: () => {
-        toast.show(t("setup.saved", { name }), "info");
-        onDone("saved");
-      },
-    };
-    if (kind === "partner") {
-      savePartner.mutate(
-        {
-          name,
-          contact: fields.contact ?? "",
-          notes: fields.notes ?? "",
-          rates: fields.rates ?? {},
-        },
-        done
-      );
-    } else if (kind === "category") {
-      if (!settings) return;
-      const key = keyFrom(
-        name,
-        settings.categories.map((one) => one.key)
-      );
-      const old = settings.categories.find(({ label }) => label === name);
-      const categories = old
-        ? settings.categories.map((one) =>
-            one === old ? { ...one, archived: false } : one
-          )
-        : [...settings.categories, { key, label: name, archived: false }];
-      saveSettings.mutate({ ...settings, categories }, done);
-    } else if (fields.form) saveForm.mutate(fields.form, done);
+/** Saves it as its own page does. An invitation answers with its link. */
+function useApply(kind: SetupKind, fields: Draft["fields"]) {
+  const { id: company } = useCompany();
+  const { request } = useSession();
+  const queries = useQueryClient();
+  const isSetting =
+    kind === "category" ||
+    kind === "glossary" ||
+    (kind === "remove" && fields.module === "categories");
+  const settings = useSettings(isSetting).data;
+  const savePartner = useSavePartner(fields.id);
+  const saveForm = useSaveForm(fields.id);
+  const saveSettings = useSaveSettings();
+  const at = (path: string) => `/companies/${company}${path}`;
+
+  const apply = async (): Promise<string | void> => {
+    const id = fields.id;
+    if (isSetting && settings) {
+      const { categories, vocabulary } = settings;
+      if (kind === "glossary") {
+        await saveSettings.mutateAsync({
+          categories,
+          vocabulary: fields.text ?? "",
+        });
+        return;
+      }
+      const label = (fields.label ?? "").trim();
+      const old =
+        id ?? categories.find((one) => one.label === label)?.key ?? null;
+      const next = {
+        key: keyFrom(
+          label,
+          categories.map((one) => one.key)
+        ),
+        label,
+        archived: false,
+      };
+      await saveSettings.mutateAsync({
+        vocabulary,
+        categories: old
+          ? categories.map((one) =>
+              one.key !== old
+                ? one
+                : kind === "remove"
+                  ? { ...one, archived: true }
+                  : { ...one, label, archived: false }
+            )
+          : [...categories, next],
+      });
+      return;
+    }
+    switch (kind) {
+      case "partner":
+        await savePartner.mutateAsync(partnerOf(fields));
+        return;
+      case "form":
+      case "field":
+        await saveForm.mutateAsync(fields.form!);
+        return;
+      case "company": {
+        const { name, phone, city, color, currency } = fields;
+        await request(at(""), {
+          method: "PUT",
+          body: { name, phone, city, color, currency },
+        });
+        return;
+      }
+      case "invite": {
+        const { email, role } = fields;
+        const made = await request<{ link: string }>(at("/invitations"), {
+          body: { email, role },
+        });
+        return made.link;
+      }
+      case "uninvite":
+        await request(at(`/invitations/${id}`), { method: "DELETE" });
+        return;
+      case "role":
+        await request(at(`/team/${id}`), {
+          method: "PUT",
+          body: { role: fields.role },
+        });
+        return;
+      case "leave":
+        await request(at(`/team/${id}`), { method: "DELETE" });
+        return;
+      case "remove":
+      case "restore": {
+        const path = `/${fields.module}/${id}`;
+        const isRemoved = kind === "remove";
+        if (fields.module === "partners" || fields.module === "forms") {
+          await request(at(`${path}/archive`), {
+            method: "POST",
+            query: { archived: isRemoved },
+          });
+        } else if (isRemoved) {
+          await request(at(path), { method: "DELETE" });
+        } else {
+          await request(at(`${path}/restore`), { method: "POST" });
+        }
+      }
+    }
   };
-  return (
-    <Panel>
-      <View style={{ flexDirection: "row", gap: 12 }}>
-        <Icon name={ICONS[kind]} size={20} color={theme.accent} />
-        <View style={{ flex: 1, gap: 4 }}>
-          <Text kind="small" tone="muted">
-            {t(
-              fields.id && kind === "partner"
-                ? "setup.partnerPrices"
-                : `setup.${kind}`
-            )}
-          </Text>
-          <Text kind="heading">{name}</Text>
-          {about.filter(Boolean).map((line) => (
-            <Text key={line}>{line}</Text>
-          ))}
-        </View>
-      </View>
-      {all.map(({ error }, index) => (
-        <Failed key={index} error={error} />
-      ))}
-      <Row wrap style={{ justifyContent: "flex-end" }}>
-        <Button label={t("capture.leaveOut")} onPress={() => onDone("left")} />
-        <Button
-          kind="main"
-          icon="check"
-          label={t("common.save")}
-          disabled={kind === "category" && !settings}
-          busy={all.some(({ isPending }) => isPending)}
-          onPress={save}
-        />
-      </Row>
-    </Panel>
-  );
+  const change = useMutation({
+    mutationFn: apply,
+    onSuccess: () => {
+      void queries.invalidateQueries({ queryKey: ["company", company] });
+      if (kind === "company") {
+        void queries.invalidateQueries({ queryKey: ["me"] });
+      }
+    },
+  });
+  return { ...change, isReady: !isSetting || !!settings };
 }

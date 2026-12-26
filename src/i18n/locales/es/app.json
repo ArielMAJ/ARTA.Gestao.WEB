@@ -67,7 +67,7 @@
     "leaveText": "Perderá el acceso a {{company}}. Sus registros se conservarán en la empresa."
   },
   "assistant": {
-    "intro": "Consulte servicios y gastos o describa un registro para prepararlo.",
+    "intro": "Haga una consulta o solicite un registro o una modificación en cualquier parte del sistema. Nada se guarda sin su confirmación.",
     "write": "Escriba su mensaje",
     "send": "Enviar",
     "thinking": "Procesando…",
@@ -79,7 +79,7 @@
     "examples": {
       "one": "¿Cuáles son los ingresos de este mes?",
       "two": "¿Qué servicios están pendientes de facturar?",
-      "three": "¿Cuál es el valor de un servicio de 120 km?"
+      "three": "Registrar un nuevo pagador"
     },
     "tools": {
       "get_overview": "resumen del mes",
@@ -89,7 +89,21 @@
       "list_partners": "pagadores",
       "describe_company": "tipos de servicio",
       "create_service": "borrador de servicio",
-      "create_expense": "borrador de gasto"
+      "create_expense": "borrador de gasto",
+      "change_service": "servicios",
+      "change_expense": "gastos",
+      "save_partner": "pagadores",
+      "save_service_type": "tipos de servicio",
+      "save_category": "categorías",
+      "save_glossary": "glosario",
+      "change_company": "datos de la empresa",
+      "remove_item": "eliminación",
+      "list_deleted": "elementos eliminados",
+      "restore_item": "restauración",
+      "list_team": "equipo",
+      "invite_person": "invitación",
+      "change_access": "nivel de acceso",
+      "remove_person": "retiro del equipo"
     }
   },
   "auth": {
@@ -148,7 +162,7 @@
   },
   "capture": {
     "title": "Registro automático",
-    "subtitle": "Envíe una foto, un audio o un texto. Los servicios, gastos y registros se identifican automáticamente, para su revisión.",
+    "subtitle": "Envíe una foto, un audio o un texto para registrar servicios y gastos, dar de alta o modificar datos, o hacer una consulta. Nada se guarda sin su confirmación.",
     "takePhoto": "Tomar foto",
     "choosePhotos": "Seleccionar fotos",
     "record": "Grabar audio",
@@ -289,11 +303,11 @@
     "newKey": "Generar clave",
     "appName": "Nombre de la aplicación",
     "onlyOnce": "Copie la clave ahora. Se muestra una sola vez y es válida por un año.",
-    "letWrite": "Permitir registros",
-    "letWriteText": "Permite registrar servicios y gastos. De lo contrario, el acceso es solo de consulta.",
+    "letWrite": "Permitir cambios",
+    "letWriteText": "Permite registrar y modificar datos, siempre con su confirmación. El acceso del equipo solo se confirma aquí. De lo contrario, el acceso es solo de consulta.",
     "mine": "Sus integraciones",
     "none": "Ninguna integración.",
-    "canWrite": "Consulta y registro",
+    "canWrite": "Consulta y modificación",
     "onlyReads": "Solo consulta",
     "used": "Último uso el {{date}}",
     "neverUsed": "Sin uso",
@@ -758,11 +772,29 @@
   },
   "setup": {
     "partner": "Nuevo pagador",
-    "partnerPrices": "Precios acordados",
     "category": "Nueva categoría de gasto",
     "form": "Nuevo tipo de servicio",
-    "field": "Nuevo campo",
-    "saved": "{{name}}: registro guardado."
+    "field": "Modificación de tipo de servicio",
+    "saved": "{{name}}: registro guardado.",
+    "partnerChange": "Modificación de pagador",
+    "categoryChange": "Modificación de categoría",
+    "glossary": "Modificación del glosario para lectura por IA",
+    "company": "Modificación de los datos de la empresa",
+    "changeService": "Modificación de servicio",
+    "changeExpense": "Modificación de gasto",
+    "remove": "Eliminación",
+    "restore": "Restauración",
+    "invite": "Invitación al equipo",
+    "uninvite": "Cancelación de invitación",
+    "role": "Modificación del nivel de acceso",
+    "leave": "Retiro del equipo",
+    "reply": "Respuesta del asistente",
+    "removeText": "El elemento podrá restaurarse posteriormente.",
+    "leaveText": "El usuario perderá el acceso a la empresa.",
+    "done": "Operación completada.",
+    "confirm": "Confirmar",
+    "finish": "Finalizar",
+    "askAgain": "Esta solicitud no se completó. Envíela nuevamente."
   },
   "terms": {
     "form": {
@@ -903,7 +935,8 @@
       "city": "Ciudad",
       "color": "Color",
       "currency": "Moneda",
-      "role": "Nivel de acceso"
+      "role": "Nivel de acceso",
+      "price": "Ítem del cálculo"
     }
   },
   "form": {
@@ -914,5 +947,12 @@
     "orPayer": "Obligatorio cuando no hay pagador seleccionado.",
     "forPrice": "Necesario para calcular el valor.",
     "oneField": "Agregue al menos un campo."
+  },
+  "adjust": {
+    "title": "Ajustar con IA",
+    "text": "Describa la modificación por texto o audio. El resultado se mostrará para su confirmación.",
+    "what": "Modificación solicitada",
+    "example": "Ej.: fueron 80 km, y ya fue pagado",
+    "send": "Preparar modificación"
   }
 }

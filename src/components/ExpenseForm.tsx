@@ -9,6 +9,7 @@ import { showFirstProblem } from "@/lib/in-sight";
 import { readMoney, writeNumber } from "@/lib/money";
 import { toast } from "@/lib/toasts";
 import type { Expense, ExpenseIn } from "@/lib/types";
+import { AdjustWithAi } from "./AdjustWithAi";
 import { ShareButton } from "./CopyLink";
 import { DateField } from "./DateField";
 import { MoneyField } from "./MoneyField";
@@ -214,6 +215,14 @@ export function ExpenseSheet({
           }
         >
           {fields}
+          {expense && (
+            <Row>
+              <AdjustWithAi
+                about={`expenses/${expense.id}`}
+                onSaved={onClose}
+              />
+            </Row>
+          )}
         </Sheet>
       )}
     </ExpenseForm>

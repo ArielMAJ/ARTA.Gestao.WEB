@@ -1,6 +1,7 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { Linking, View } from "react-native";
+import { AdjustWithAi } from "@/components/AdjustWithAi";
 import { Bill } from "@/components/Bill";
 import { ShareButton } from "@/components/CopyLink";
 import { Plate, SkeletonList, StatusMark } from "@/components/Marks";
@@ -154,6 +155,16 @@ function Details({ service, form }: { service: Service; form?: Form }) {
             </Text>
             <StatusMark status={service.status} />
           </Row>
+          {service.can_edit && (
+            <Row>
+              <AdjustWithAi
+                about={`services/${service.id}`}
+                onSaved={(kind) => {
+                  if (kind === "remove") router.replace("/services");
+                }}
+              />
+            </Row>
+          )}
           {service.can_edit && STEPS.includes(service.status) && (
             <Choice
               name={t("service.status")}
