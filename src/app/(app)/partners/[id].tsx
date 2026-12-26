@@ -25,7 +25,7 @@ import { showFirstProblem } from "@/lib/in-sight";
 import { pick } from "@/lib/picked";
 import { forgetProposed, proposedFor, savedProposed } from "@/lib/proposed";
 import { useIsWide } from "@/lib/theme";
-import { goBackTo } from "@/lib/way-back";
+import { goBackTo, leaveTo } from "@/lib/way-back";
 import type { Form, Partner, PartnerIn } from "@/lib/types";
 import { type Written, readWritten } from "@/lib/values";
 import { Failed } from "@/components/Toasts";
@@ -47,7 +47,12 @@ export default function PartnerPage() {
     setFilled(({ count }) => ({ value, count: count + 1 }));
   return (
     <Screen
-      title={isNew ? t("partners.add") : (partner?.name ?? t("nav.partners"))}
+      narrow="form"
+      title={
+        isNew
+          ? t("partners.add")
+          : (partner?.name ?? t("settings.areas.partners"))
+      }
     >
       <Fetched query={partners} placeholder={<SkeletonList height={150} />}>
         {() => (
@@ -148,14 +153,14 @@ function PartnerForm({
     save.mutate(current(), {
       onSuccess: ({ id }) => {
         if (savedProposed(page)) return goBackTo("/capture");
-        if (then !== "back") return router.replace("/partners");
+        if (then !== "back") return leaveTo("/partners");
         pick("partner", id);
         goBackTo("/services/new");
       },
     });
   };
   return (
-    <View style={{ maxWidth: 760, gap: 14 }}>
+    <View style={{ gap: 14 }}>
       <Panel>
         <Field
           label={t("partners.name")}
@@ -234,7 +239,7 @@ function PartnerForm({
               onPress={() =>
                 archive.mutate(
                   { id: partner.id, archived: !partner.archived_at },
-                  { onSuccess: () => router.replace("/partners") }
+                  { onSuccess: () => leaveTo("/partners") }
                 )
               }
             />
@@ -251,7 +256,7 @@ function PartnerForm({
                   hasUnsaved={!!filled || JSON.stringify(current()) !== first}
                   onReview={({ fields }) => onBegin(partnerOf(fields))}
                   onSaved={(kind) =>
-                    kind === "remove" ? router.replace("/partners") : onBegin()
+                    kind === "remove" ? leaveTo("/partners") : onBegin()
                   }
                 />
               ) : (
@@ -260,7 +265,7 @@ function PartnerForm({
                   kind="partner"
                   current={current}
                   onFill={({ draft }) => onBegin(partnerOf(draft.fields))}
-                  onSaved={() => router.replace("/partners")}
+                  onSaved={() => leaveTo("/partners")}
                 />
               )
             }

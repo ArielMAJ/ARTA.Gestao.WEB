@@ -30,11 +30,11 @@ export default function History() {
   const history = useHistory(toFilters(chosen));
   const items = itemsOf(history.data);
   const dayOf = ({ created_at }: HistoryEvent) => today(new Date(created_at));
-  if (!seesSettings) return <Redirect href="/" />;
+  if (!seesSettings) return <Redirect href="/settings" />;
   return (
     <Screen
-      title={t("nav.history")}
-      tip={{ title: t("nav.history"), text: t("history.subtitle") }}
+      title={t("settings.areas.history")}
+      tip={{ title: t("settings.areas.history"), text: t("history.subtitle") }}
       actions={isAdmin && <AskAi isShort about="history" />}
     >
       <HistoryFilters

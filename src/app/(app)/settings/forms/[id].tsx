@@ -1,4 +1,4 @@
-import { Redirect, router, useLocalSearchParams } from "expo-router";
+import { Redirect, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AdjustWithAi, FillWithAi } from "@/components/AdjustWithAi";
@@ -10,7 +10,7 @@ import { useForms, useSaveForm } from "@/lib/data";
 import { pick } from "@/lib/picked";
 import { forgetProposed, proposedFor, savedProposed } from "@/lib/proposed";
 import type { FormIn } from "@/lib/types";
-import { goBackTo } from "@/lib/way-back";
+import { goBackTo, leaveTo } from "@/lib/way-back";
 
 const EMPTY = { name: "", icon: "clipboard", fields: [], lines: [] };
 
@@ -33,11 +33,11 @@ export default function FormPage() {
     setCount(count + 1);
   };
   useEffect(() => () => void forgetProposed(page), [page]);
-  if (!seesSettings) return <Redirect href="/" />;
+  if (!seesSettings) return <Redirect href="/settings" />;
   return (
     <Screen
-      title={isNew ? t("forms.add") : (form?.name ?? t("settings.forms"))}
-      tip={{ title: t("settings.forms"), text: t("forms.subtitle") }}
+      title={isNew ? t("forms.add") : (form?.name ?? t("settings.areas.forms"))}
+      tip={{ title: t("settings.areas.forms"), text: t("forms.subtitle") }}
     >
       <Fetched query={forms} placeholder={<SkeletonList height={150} />}>
         {() =>
@@ -58,7 +58,7 @@ export default function FormPage() {
                     hasUnsaved={hasUnsaved}
                     onReview={({ fields }) => begin(fields.form)}
                     onSaved={(kind) =>
-                      kind === "remove" ? router.replace("/settings") : begin()
+                      kind === "remove" ? leaveTo("/settings/forms") : begin()
                     }
                   />
                 ) : (
@@ -67,7 +67,7 @@ export default function FormPage() {
                     kind="form"
                     current={() => ({ form: current() })}
                     onFill={({ draft }) => begin(draft.fields.form)}
-                    onSaved={() => router.replace("/settings")}
+                    onSaved={() => leaveTo("/settings/forms")}
                   />
                 )
               }
@@ -76,7 +76,7 @@ export default function FormPage() {
                   onSuccess: (saved) => {
                     forget();
                     if (savedProposed(page)) return goBackTo("/capture");
-                    if (then !== "back") return router.replace("/settings");
+                    if (then !== "back") return leaveTo("/settings/forms");
                     pick("form", saved.id);
                     goBackTo("/services/new");
                   },
