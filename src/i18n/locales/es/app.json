@@ -169,7 +169,13 @@
       "symbol": "1 símbolo"
     },
     "pitchPhone": "Registre por foto o audio",
-    "pitchPhoneText": "Nuestra IA completa y calcula el valor por usted."
+    "pitchPhoneText": "Nuestra IA completa y calcula el valor por usted.",
+    "full": "Registro no disponible: se alcanzó el límite de cuentas.",
+    "invited": "El registro está restringido a correos autorizados.",
+    "closed": "Los nuevos registros no están disponibles en este momento.",
+    "ask": "Solicitar una cuenta",
+    "askText": "Contáctenos e indique el correo que desea usar.",
+    "askSubject": "solicitud de cuenta"
   },
   "bill": {
     "agreed": "Precio cerrado",

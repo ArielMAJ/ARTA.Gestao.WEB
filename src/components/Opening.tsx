@@ -15,7 +15,7 @@ export function Opening() {
     >
       <Image
         source={require("../../assets/icon.png")}
-        accessibilityLabel="ARTA Gestão de Serviços"
+        accessibilityLabel="ARTA Gestão de Empresas"
         style={{ width: 84, height: 84, borderRadius: 19 }}
       />
     </View>

@@ -169,7 +169,13 @@
       "symbol": "1 symbol"
     },
     "pitchPhone": "Record it by photo or voice",
-    "pitchPhoneText": "Our AI fills it in and works out the price for you."
+    "pitchPhoneText": "Our AI fills it in and works out the price for you.",
+    "full": "Registration is unavailable: the account limit has been reached.",
+    "invited": "Registration is restricted to authorized email addresses.",
+    "closed": "New registrations are currently unavailable.",
+    "ask": "Request an account",
+    "askText": "Contact us and state the email address you wish to use.",
+    "askSubject": "account request"
   },
   "bill": {
     "agreed": "Closed price",
