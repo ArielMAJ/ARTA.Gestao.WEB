@@ -1258,7 +1258,6 @@ export function Screen({
   subtitle,
   actions,
   main,
-  aside,
   children,
   footer,
   full,
@@ -1273,8 +1272,6 @@ export function Screen({
   actions?: ReactNode;
   /** What people come here to do. On a phone it stays by the thumb */
   main?: { icon: IconName; label: string; onPress: () => void };
-  /** Beside it, such as what the AI can do here */
-  aside?: ReactNode;
   children: ReactNode;
   /** Stays visible below the content */
   footer?: ReactNode;
@@ -1293,7 +1290,7 @@ export function Screen({
   const around = wide ? (full ? 16 : 28) : 14;
   /** The buttons take the room of the text */
   const isTight = !wide && !!actions;
-  const floats = (!!main || !!aside) && !wide;
+  const floats = main && !wide;
   return (
     <View style={{ flex: 1, backgroundColor: theme.ground }}>
       <ScrollView
@@ -1337,10 +1334,9 @@ export function Screen({
               </Label>
               {subtitle && !isTight && <Text tone="muted">{subtitle}</Text>}
             </View>
-            {(actions || ((main || aside) && wide)) && (
+            {(actions || (main && wide)) && (
               <Row wrap gap={6}>
                 {actions}
-                {wide && aside}
                 {main && wide && <Button kind="main" {...main} />}
               </Row>
             )}
@@ -1371,8 +1367,7 @@ export function Screen({
             gap: 10,
           }}
         >
-          {aside}
-          {main && <MainButton {...main} />}
+          <MainButton {...main} />
         </View>
       )}
       {footer}

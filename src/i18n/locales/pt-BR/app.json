@@ -52,11 +52,22 @@
   },
   "about": {
     "link": "Sobre este sistema, por {{maker}}",
-    "what": "Gestão dos serviços e das despesas da empresa, com valores calculados conforme as regras definidas por ela.",
-    "ai": "Fotos, áudios e mensagens podem ser lidos por inteligência artificial, que preenche os registros. Nada é salvo sem revisão.",
-    "privacy": "Privacidade",
-    "privacyText": "Os dados de cada empresa são mantidos separados. Os administradores da plataforma podem consultá-los para prestar suporte, sem alterá-los. Fotos e áudios não são armazenados após a leitura.",
-    "who": "Desenvolvimento",
+    "headline": "Menos papelada. Mais controle do seu negócio.",
+    "what": "Da anotação ao valor a receber: serviços, despesas e equipe em um só lugar, no celular ou no computador.",
+    "aiTitle": "Registre em segundos",
+    "ai": "Envie uma foto, um áudio ou uma mensagem. A inteligência artificial preenche tudo, e você apenas confirma.",
+    "priceTitle": "Cobre sempre o valor certo",
+    "price": "O total é calculado com as regras da sua empresa e os preços acordados com cada pagador.",
+    "moneyTitle": "Saiba quanto falta receber",
+    "money": "Receitas, despesas e saldo do mês sempre atualizados, sem planilhas.",
+    "fitTitle": "Do jeito da sua empresa",
+    "fit": "Tipos de serviço, campos, preços e acessos da equipe definidos por você.",
+    "contact": "Fale com quem desenvolve",
+    "contactText": "Encontrou um problema ou precisa de um recurso novo? Escreva para {{email}}.",
+    "bug": "Relatar problema",
+    "feature": "Sugerir recurso",
+    "bugSubject": "{{app}}: relato de problema",
+    "featureSubject": "{{app}}: sugestão de recurso",
     "whoText": "Sistema da {{maker}}, desenvolvido por {{author}}.",
     "portfolio": "Portfólio",
     "code": "Código-fonte"
@@ -591,7 +602,19 @@
     "usualHint": "Em branco, aplica-se a configuração geral.",
     "unlimited": "Ilimitado",
     "unlimitedHint": "O uso é apenas contabilizado.",
-    "saveCredits": "Salvar limites"
+    "saveCredits": "Salvar limites",
+    "uploads": "Limites de envio à IA",
+    "uploadsText": "Valem para todas as empresas. O áudio que passar da duração máxima é cortado. As alterações têm efeito em até 15 segundos.",
+    "saveUploads": "Salvar limites de envio",
+    "uploadsSaved": "Limites de envio atualizados.",
+    "between": "Informe um valor de {{least}} a {{most}}.",
+    "shortIsLonger": "Deve ser menor ou igual à duração máxima.",
+    "upload": {
+      "short_audio": "Áudio curto, até (segundos)",
+      "longest_audio": "Duração máxima do áudio (segundos)",
+      "photo_mb": "Tamanho máximo da foto (MB)",
+      "files": "Arquivos por envio"
+    }
   },
   "preferences": {
     "title": "Idioma e aparência",
@@ -692,9 +715,12 @@
       "photo_zero": "foto: gratuito",
       "photo_one": "foto: {{count}} crédito",
       "photo_other": "foto: {{count}} créditos",
-      "audio_zero": "áudio: gratuito",
-      "audio_one": "áudio: {{count}} crédito",
-      "audio_other": "áudio: {{count}} créditos",
+      "audio_zero": "áudio até {{seconds}} s: gratuito",
+      "audio_one": "áudio até {{seconds}} s: {{count}} crédito",
+      "audio_other": "áudio até {{seconds}} s: {{count}} créditos",
+      "audio_long_zero": "áudio até {{seconds}} s: gratuito",
+      "audio_long_one": "áudio até {{seconds}} s: {{count}} crédito",
+      "audio_long_other": "áudio até {{seconds}} s: {{count}} créditos",
       "text_zero": "texto: gratuito",
       "text_one": "texto: {{count}} crédito",
       "text_other": "texto: {{count}} créditos",
@@ -719,6 +745,7 @@
     "actions": {
       "photo": "Foto",
       "audio": "Áudio",
+      "audio_long": "Áudio longo",
       "text": "Texto",
       "question": "Pergunta"
     },
@@ -1007,6 +1034,7 @@
     "example": "Ex.: foram 80 km, e já foi pago",
     "send": "Preparar alteração",
     "short": "IA",
-    "unsaved": "As alterações não salvas serão descartadas quando o ajuste for salvo."
+    "unsaved": "As alterações não salvas serão descartadas quando o ajuste for salvo.",
+    "working": "Ajustando com IA…"
   }
 }

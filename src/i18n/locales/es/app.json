@@ -52,11 +52,22 @@
   },
   "about": {
     "link": "Acerca de este sistema, por {{maker}}",
-    "what": "Gestión de los servicios y gastos de la empresa, con valores calculados según las reglas definidas por ella.",
-    "ai": "Las fotos, los audios y los mensajes pueden ser leídos por inteligencia artificial, que completa los registros. Nada se guarda sin revisión.",
-    "privacy": "Privacidad",
-    "privacyText": "Los datos de cada empresa se mantienen separados. Los administradores de la plataforma pueden consultarlos para brindar soporte, sin modificarlos. Las fotos y los audios no se almacenan después de la lectura.",
-    "who": "Desarrollo",
+    "headline": "Menos papeleo. Más control de su negocio.",
+    "what": "De la anotación al valor por cobrar: servicios, gastos y equipo en un solo lugar, en el celular o en la computadora.",
+    "aiTitle": "Registre en segundos",
+    "ai": "Envíe una foto, un audio o un mensaje. La inteligencia artificial completa todo, y usted solo confirma.",
+    "priceTitle": "Cobre siempre el valor correcto",
+    "price": "El total se calcula con las reglas de su empresa y los precios acordados con cada pagador.",
+    "moneyTitle": "Sepa cuánto falta cobrar",
+    "money": "Ingresos, gastos y saldo del mes siempre actualizados, sin planillas.",
+    "fitTitle": "A la medida de su empresa",
+    "fit": "Tipos de servicio, campos, precios y accesos del equipo definidos por usted.",
+    "contact": "Hable con quien lo desarrolla",
+    "contactText": "¿Encontró un problema o necesita una función nueva? Escriba a {{email}}.",
+    "bug": "Informar un problema",
+    "feature": "Sugerir una función",
+    "bugSubject": "{{app}}: informe de problema",
+    "featureSubject": "{{app}}: sugerencia de función",
     "whoText": "Sistema de {{maker}}, desarrollado por {{author}}.",
     "portfolio": "Portafolio",
     "code": "Código fuente"
@@ -591,7 +602,19 @@
     "usualHint": "En blanco, se aplica la configuración general.",
     "unlimited": "Ilimitado",
     "unlimitedHint": "El uso solo se contabiliza.",
-    "saveCredits": "Guardar límites"
+    "saveCredits": "Guardar límites",
+    "uploads": "Límites de envío a la IA",
+    "uploadsText": "Se aplican a todas las empresas. El audio que supere la duración máxima se corta. Los cambios se aplican en hasta 15 segundos.",
+    "saveUploads": "Guardar límites de envío",
+    "uploadsSaved": "Límites de envío actualizados.",
+    "between": "Ingrese un valor de {{least}} a {{most}}.",
+    "shortIsLonger": "Debe ser menor o igual a la duración máxima.",
+    "upload": {
+      "short_audio": "Audio corto, hasta (segundos)",
+      "longest_audio": "Duración máxima del audio (segundos)",
+      "photo_mb": "Tamaño máximo de la foto (MB)",
+      "files": "Archivos por envío"
+    }
   },
   "preferences": {
     "title": "Idioma y apariencia",
@@ -692,9 +715,12 @@
       "photo_zero": "foto: gratuito",
       "photo_one": "foto: {{count}} crédito",
       "photo_other": "foto: {{count}} créditos",
-      "audio_zero": "audio: gratuito",
-      "audio_one": "audio: {{count}} crédito",
-      "audio_other": "audio: {{count}} créditos",
+      "audio_zero": "audio hasta {{seconds}} s: gratuito",
+      "audio_one": "audio hasta {{seconds}} s: {{count}} crédito",
+      "audio_other": "audio hasta {{seconds}} s: {{count}} créditos",
+      "audio_long_zero": "audio hasta {{seconds}} s: gratuito",
+      "audio_long_one": "audio hasta {{seconds}} s: {{count}} crédito",
+      "audio_long_other": "audio hasta {{seconds}} s: {{count}} créditos",
       "text_zero": "texto: gratuito",
       "text_one": "texto: {{count}} crédito",
       "text_other": "texto: {{count}} créditos",
@@ -719,6 +745,7 @@
     "actions": {
       "photo": "Foto",
       "audio": "Audio",
+      "audio_long": "Audio largo",
       "text": "Texto",
       "question": "Pregunta"
     },
@@ -1007,6 +1034,7 @@
     "example": "Ej.: fueron 80 km, y ya fue pagado",
     "send": "Preparar modificación",
     "short": "IA",
-    "unsaved": "Los cambios no guardados se descartarán cuando se guarde el ajuste."
+    "unsaved": "Los cambios no guardados se descartarán cuando se guarde el ajuste.",
+    "working": "Ajustando con IA…"
   }
 }

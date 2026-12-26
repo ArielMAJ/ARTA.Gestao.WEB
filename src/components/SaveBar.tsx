@@ -1,5 +1,10 @@
 import type { ReactNode } from "react";
-import { Platform, View, type ViewStyle } from "react-native";
+import {
+  Platform,
+  View,
+  type ViewStyle,
+  useWindowDimensions,
+} from "react-native";
 import { useKeyboardArea } from "@/lib/in-sight";
 import { RADIUS, useIsWide, useTheme } from "@/lib/theme";
 import { Button } from "./ui";
@@ -35,11 +40,14 @@ export function SaveBar({
   const theme = useTheme();
   const wide = useIsWide();
   const isWriting = !!useKeyboardArea();
+  const isTiny = useWindowDimensions().width < 360;
   const button = (
     <Button
       kind="main"
       roomy
       icon="check"
+      // Beside a total and another button, the word doesn't fit in a small phone
+      iconOnly={isTiny && !!aside}
       label={label}
       busy={busy}
       disabled={disabled}

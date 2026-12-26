@@ -70,5 +70,6 @@
   "NO_PRICE": "Enter the price.",
   "NO_EMAIL_THERE": "The selected account does not share an email. Use another login method.",
   "BAD_EMAIL": "Invalid email.",
-  "READING_LOST": "Processing was not completed. Please send it again."
+  "READING_LOST": "Processing was not completed. Please send it again.",
+  "AUDIO_TOO_LONG": "The audio is longer than the maximum length."
 }
