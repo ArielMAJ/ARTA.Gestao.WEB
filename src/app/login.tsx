@@ -9,11 +9,16 @@ import {
   PasswordField,
   TextLink,
 } from "@/components/auth/AuthScreen";
+import {
+  AskForAccount,
+  canAskForAccount,
+} from "@/components/auth/AskForAccount";
 import { ModeSwitch, type Mode } from "@/components/auth/ModeSwitch";
 import { PasswordRules } from "@/components/auth/PasswordRules";
 import { ProviderButton } from "@/components/auth/ProviderButton";
 import { Reveal } from "@/components/motion";
-import { Button, Text } from "@/components/ui";
+import { Button, Notice, Text } from "@/components/ui";
+import { ApiError } from "@/lib/api";
 import { useLoginMethods, useProviders } from "@/lib/login-methods";
 import { useSomeHave } from "@/lib/me";
 import { isGoodPassword } from "@/lib/password";
@@ -45,7 +50,10 @@ export default function Login() {
   const hasOthers = providers.length > 0;
   // Until it is known, it is what there almost always is
   const withPassword = !hasOthers || !!methods?.password;
-  const registering = mode === "register";
+  const canRegister = methods?.registration !== "nobody";
+  const registering = mode === "register" && canRegister;
+  const isFull = registering && methods?.registration === "full";
+  const isByInvitation = registering && methods?.registration === "list";
 
   const { ended } = session;
   useEffect(() => {
@@ -70,6 +78,9 @@ export default function Login() {
       if (registering) await session.register(name, email, password);
       else await session.login(email, password);
     } catch (problem) {
+      if (problem instanceof ApiError && problem.code === "ACCOUNT_CREATED") {
+        setMode("login");
+      }
       setError(problem as Error);
     } finally {
       setBusy(false);
@@ -82,13 +93,15 @@ export default function Login() {
     >
       <Reveal open={withPassword} gap={FORM_GAP}>
         <View style={{ gap: FORM_GAP }}>
-          <ModeSwitch
-            mode={mode}
-            onChange={(next) => {
-              setMode(next);
-              setError(null);
-            }}
-          />
+          <Reveal open={canRegister} gap={FORM_GAP}>
+            <ModeSwitch
+              mode={mode}
+              onChange={(next) => {
+                setMode(next);
+                setError(null);
+              }}
+            />
+          </Reveal>
           <Reveal open={registering} gap={FORM_GAP}>
             <AuthField
               label={t("auth.name")}
@@ -119,6 +132,12 @@ export default function Login() {
           />
           <Reveal open={registering} gap={FORM_GAP}>
             <PasswordRules password={password} />
+          </Reveal>
+          <Reveal open={isFull} gap={FORM_GAP}>
+            <Notice tone="late">{t("auth.full")}</Notice>
+          </Reveal>
+          <Reveal open={isByInvitation} gap={FORM_GAP}>
+            <Notice tone="late">{t("auth.invited")}</Notice>
           </Reveal>
         </View>
       </Reveal>
@@ -161,6 +180,14 @@ export default function Login() {
           label={t("auth.forgot")}
           onPress={() => router.push("/forgot-password")}
         />
+      </Reveal>
+      <Reveal open={!canRegister} gap={FORM_GAP}>
+        <Text tone="muted" style={{ textAlign: "center" }}>
+          {t("auth.closed")}
+        </Text>
+      </Reveal>
+      <Reveal open={isFull || canAskForAccount(error)} gap={FORM_GAP}>
+        <AskForAccount />
       </Reveal>
     </AuthScreen>
   );

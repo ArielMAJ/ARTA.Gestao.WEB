@@ -2,6 +2,10 @@ import { useQuery } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import {
+  AskForAccount,
+  canAskForAccount,
+} from "@/components/auth/AskForAccount";
 import { AuthScreen } from "@/components/auth/AuthScreen";
 import { ProveIt } from "@/components/auth/ProveIt";
 import { Button, Loading, Notice } from "@/components/ui";
@@ -126,6 +130,7 @@ export default function BackFromArta() {
       {problem ? (
         <>
           <Notice tone={gaveUp ? "late" : undefined}>{problem}</Notice>
+          {canAskForAccount(opening.error) && <AskForAccount />}
           <Button kind="main" roomy label={t("common.back")} onPress={back} />
         </>
       ) : (
