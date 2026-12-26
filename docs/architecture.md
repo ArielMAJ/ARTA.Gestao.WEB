@@ -85,7 +85,7 @@ flowchart TD
     has -->|yes| page["The page"]
 ```
 
-Continuing with Google, Apple, GitHub or ARTA opens the same account of here. `/auth/methods` says which ones are on. All of them go through
+Continuing with Google, Apple, GitHub or ARTA opens the same account of here. `/auth/methods` says which ones are on. It also says who can create an account now, so the page hides the registration, or explains why it is restricted or full. All of them go through
 ARTA and come back to the same page, so this app never talks to Google, Apple or GitHub. `lib/arta.web.ts` keeps
 `state` and the PKCE verifier in the tab, goes to ARTA, and `/login/arta` sends what comes back to the API. If there is
 already an account with that email, `components/auth/ProveIt` asks once to show that it is theirs, with its password, a code

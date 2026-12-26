@@ -120,6 +120,12 @@
     }
   },
   "auth": {
+    "full": "Cadastro indisponível: o limite de contas foi atingido.",
+    "invited": "O cadastro é restrito a e-mails autorizados.",
+    "closed": "Novos cadastros não estão disponíveis no momento.",
+    "ask": "Solicitar uma conta",
+    "askText": "Entre em contato e informe o e-mail que deseja usar.",
+    "askSubject": "solicitação de conta",
     "pitch": "Serviços e finanças da sua empresa sob controle.",
     "pitchText": "Fotografe a anotação: o total de {{total}} é calculado automaticamente, para sua conferência.",
     "pageCar": "Gol prata",
