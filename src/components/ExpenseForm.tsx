@@ -144,12 +144,10 @@ export function ExpenseForm({
 export function ExpenseSheet({
   expense,
   onClose,
-  onDeleted = onClose,
 }: {
   /** Null for a new one */
   expense: Expense | null;
   onClose: () => void;
-  onDeleted?: () => void;
 }) {
   const { t } = useTranslation();
   const company = useCompany();
@@ -199,7 +197,7 @@ export function ExpenseSheet({
                   label={t("common.delete")}
                   busy={remove.isPending}
                   onPress={() =>
-                    remove.mutate(expense.id, { onSuccess: onDeleted })
+                    remove.mutate(expense.id, { onSuccess: onClose })
                   }
                 />
               )}
