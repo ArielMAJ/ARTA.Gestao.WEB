@@ -23,7 +23,7 @@ interface Answer {
   is_email_sent: boolean | null;
 }
 
-/** Where ARTA, Google and Apple come back to. */
+/** Where ARTA, Google, Apple and GitHub come back to. */
 export default function BackFromArta() {
   const { t } = useTranslation();
   const [{ provider, isNew, given, gaveUp, failed, connecting }] =
