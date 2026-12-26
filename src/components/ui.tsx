@@ -243,6 +243,7 @@ export function Button({
   iconOnly,
   roomy,
   wait = 0,
+  round,
   faces,
 }: {
   label: string;
@@ -263,6 +264,8 @@ export function Button({
   roomy?: boolean;
   /** Seconds until it can be pressed, which it counts */
   wait?: number;
+  /** For an icon inside of a box that already has a border. Only the main one is filled */
+  round?: boolean;
   /** Everything it can show, when it answers in its own place. `label` is the one now */
   faces?: { label: string; icon: IconName }[];
 }) {
@@ -301,26 +304,32 @@ export function Button({
         minHeight: roomy ? 50 : height,
         minWidth: height,
         maxWidth: "100%",
-        paddingHorizontal: iconOnly ? 8 : 14,
+        paddingHorizontal: round ? 0 : iconOnly ? 8 : 14,
         flexDirection: "row",
         alignItems: "center",
         justifyContent: "center",
         gap: brand ? 10 : 6,
-        borderRadius: roomy ? 10 : RADIUS.control,
-        borderWidth: kind === "main" ? 0 : 1,
+        borderRadius: round ? height / 2 : roomy ? 10 : RADIUS.control,
+        borderWidth: kind === "main" || round ? 0 : 1,
         borderColor: brand ? brand.line : theme.line,
         backgroundColor: brand
           ? brand.fill
           : kind === "main"
             ? theme.fill
-            : theme.surface,
+            : round
+              ? "transparent"
+              : theme.surface,
         opacity: inactive ? 0.5 : pressed ? 0.75 : 1,
+        ...(round && FADES),
       })}
     >
       {busy ? (
         <ActivityIndicator size="small" color={color} />
       ) : (
-        (mark ?? (!faces && icon && <Icon name={icon} color={color} />))
+        (mark ??
+        (!faces && icon && (
+          <Icon name={icon} size={round ? 20 : undefined} color={color} />
+        )))
       )}
       {faces ? (
         <Morph names={faces.map((face) => face.label)} shown={label}>
@@ -342,6 +351,10 @@ export function Button({
   );
 }
 
+/** Only on the web, from one state to the other */
+const FADES = Platform.select({
+  web: { transitionProperty: "opacity", transitionDuration: "180ms" } as object,
+});
 const COUNTDOWN_WIDTH = 42;
 
 /** Beside the name of a button. It opens and closes little by little. */
