@@ -113,7 +113,7 @@ function FirstSteps() {
   const { seesAll, seesSettings, isAdmin } = useRights();
   const steps: [boolean, IconName, "partners" | "forms" | "team", string][] = [
     [seesAll, "briefcase", "partners", "/partners/new"],
-    [seesSettings, "sliders", "forms", "/settings"],
+    [seesSettings, "sliders", "forms", "/settings/forms"],
     [isAdmin, "users", "team", "/team"],
   ];
   const shown = steps.filter(([can]) => can);

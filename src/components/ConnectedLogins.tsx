@@ -29,7 +29,7 @@ export function ConnectedLogins() {
   const logins = useConnected();
   if (!hasOthers) return null;
   return (
-    <Panel style={{ maxWidth: 560 }}>
+    <Panel>
       <View style={{ gap: 2 }}>
         <Text kind="heading">{t("arta.others")}</Text>
         <Text tone="muted">{t("connected.text")}</Text>

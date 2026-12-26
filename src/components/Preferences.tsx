@@ -59,7 +59,7 @@ export function PreferencesBar({ night }: { night?: boolean }) {
   const { t, i18n } = useTranslation();
   const [open, setOpen] = useState(false);
   return (
-    <View style={{ flexDirection: "row", gap: 6 }}>
+    <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
       <BarButton
         night={night}
         picture={<Flag of={i18n.language as Language} />}
@@ -145,14 +145,15 @@ function BarButton({
         flexGrow: night ? 1 : 0,
         flexDirection: "row",
         alignItems: "center",
-        justifyContent: "center",
-        gap: night ? 6 : 8,
-        minHeight: 38,
+        // In line with the names of the menu, where it is one more of them
+        justifyContent: night ? "flex-start" : "center",
+        gap: night ? 7 : 8,
+        minHeight: night ? 44 : 38,
         minWidth: 42,
-        paddingHorizontal: night ? 8 : 12,
+        paddingHorizontal: 12,
         borderRadius: RADIUS.control,
-        borderWidth: 1,
-        borderColor: night ? theme.sideCell : theme.line,
+        borderWidth: night ? 0 : 1,
+        borderColor: theme.line,
         opacity: pressed ? 0.7 : 1,
       })}
     >

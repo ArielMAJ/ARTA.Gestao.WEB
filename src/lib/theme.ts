@@ -51,6 +51,11 @@ export function paintBrowser(mode: Mode): void {
 export const WIDE = 900;
 export const useIsWide = (): boolean => useWindowDimensions().width >= WIDE;
 
+/** The width that a page has, without the menu on the side */
+export const MENU_WIDTH = 236;
+export const useRoom = (): number =>
+  useWindowDimensions().width - (useIsWide() ? MENU_WIDTH : 0);
+
 /** Height of buttons and fields: fingers need more than a mouse. */
 export const useControlHeight = (): number => (useIsWide() ? 36 : 44);
 
