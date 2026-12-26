@@ -20,6 +20,8 @@ import {
 import { useRights } from "@/lib/company";
 import { useCategories, useOverview } from "@/lib/data";
 import { shortMonth, thisMonth } from "@/lib/dates";
+import { MOST_SLICES, isEmpty, monthBefore } from "@/lib/home-shape";
+import { useHomeShape } from "@/lib/use-home-shape";
 import { useFeature } from "@/lib/me";
 import { money } from "@/lib/money";
 import { RADIUS, useIsWide, useTheme } from "@/lib/theme";
@@ -32,6 +34,7 @@ export default function Home() {
   const hasAssistant = useFeature("ai-assistant") && canWrite;
   const [month, setMonth] = useState(thisMonth());
   const overview = useOverview(month);
+  const shape = useHomeShape(overview.data);
   const months = useMonthsWindow(month);
   const choose = (next: string) => {
     setMonth(next);
@@ -61,7 +64,7 @@ export default function Home() {
       top={!wide && <CompanyButton />}
     >
       <ReadingsSummary />
-      <Fetched query={overview} placeholder={<HomeSkeleton />}>
+      <Fetched query={overview} placeholder={<HomeSkeleton shape={shape} />}>
         {(data) => (
           <>
             <Balance data={data} />
@@ -102,12 +105,6 @@ export default function Home() {
     </Screen>
   );
 }
-
-const isEmpty = ({ history, services, ...data }: Overview) =>
-  !services &&
-  // These are of any month
-  !(data.to_bill.count || data.to_receive.count || data.to_pay.count) &&
-  history.every(({ income, expenses }) => !Number(income) && !Number(expenses));
 
 /** What a new company does before its first service. */
 function FirstSteps() {
@@ -160,9 +157,7 @@ function Balance({ data }: { data: Overview }) {
   const theme = useTheme();
   const wide = useIsWide();
   const left = Number(data.income) - Number(data.expenses);
-  const before = data.history[data.history.length - 2];
-  const hadBefore =
-    before && (Number(before.income) > 0 || Number(before.expenses) > 0);
+  const before = monthBefore(data);
   const side = (label: string, value: string, tone: "income" | "ink") => (
     <View style={{ gap: 2 }}>
       <Text tone="muted">{label}</Text>
@@ -193,7 +188,7 @@ function Balance({ data }: { data: Overview }) {
         >
           {money(left)}
         </Text>
-        {hadBefore && (
+        {before && (
           <Text kind="small" tone="muted">
             {t("home.before", {
               month: shortMonth(before.month),
@@ -296,7 +291,7 @@ function Slices({
   return (
     <Panel>
       <Text kind="heading">{title}</Text>
-      {slices.slice(0, 6).map(({ key, amount }) => (
+      {slices.slice(0, MOST_SLICES).map(({ key, amount }) => (
         <View key={key} style={{ gap: 4 }}>
           <View style={{ flexDirection: "row", gap: 10 }}>
             <Text style={{ flex: 1 }} numberOfLines={1}>

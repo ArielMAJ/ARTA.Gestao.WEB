@@ -1,33 +1,39 @@
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
+import { useRights } from "@/lib/company";
+import type { HomeShape } from "@/lib/home-shape";
 import { RADIUS, useIsWide, useTheme } from "@/lib/theme";
 import { Line, Skeleton } from "./Marks";
 import { MonthsSkeleton } from "./MonthsChart";
 import { Panel } from "./ui";
 
 /** The home page that is coming: the same boxes, with a light where there will be text. */
-export function HomeSkeleton() {
+export function HomeSkeleton({ shape }: { shape?: HomeShape }) {
   const { t } = useTranslation();
   const wide = useIsWide();
+  if (!shape) return null;
   return (
     <View accessibilityLabel={t("common.loading")} style={{ gap: 14 }}>
-      <Balance />
-      <View style={{ flexDirection: wide ? "row" : "column", gap: 10 }}>
-        <Waiting width={64} />
-        <Waiting width={88} />
-        <Waiting width={76} />
-      </View>
+      <Balance before={shape.before} />
+      {shape.waiting > 0 && (
+        <View style={{ flexDirection: wide ? "row" : "column", gap: 10 }}>
+          {[64, 88, 76].slice(0, shape.waiting).map((width) => (
+            <Waiting key={width} width={width} />
+          ))}
+        </View>
+      )}
       <View style={{ flexDirection: wide ? "row" : "column", gap: 14 }}>
-        <MonthsSkeleton />
-        <View style={{ flex: wide ? 1 : undefined }}>
-          <Slices />
+        {shape.empty ? <FirstSteps /> : <MonthsSkeleton />}
+        <View style={{ flex: wide ? 1 : undefined, gap: 14 }}>
+          <Slices rows={shape.partners} title={164} />
+          <Slices rows={shape.categories} title={176} />
         </View>
       </View>
     </View>
   );
 }
 
-function Balance() {
+function Balance({ before }: { before: boolean }) {
   const wide = useIsWide();
   const side = (label: number, value: number) => (
     <View style={{ gap: 2 }}>
@@ -44,11 +50,11 @@ function Balance() {
           bar={wide ? 34 : 30}
           width={wide ? 260 : 210}
         />
-        <Line height={17} bar={11} width={150} />
+        {before && <Line height={17} bar={11} width={172} />}
       </View>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 28 }}>
-        {side(58, 92)}
-        {side(52, 84)}
+        {side(58, 108)}
+        {side(60, 98)}
         {side(56, 30)}
       </View>
     </Panel>
@@ -82,21 +88,62 @@ function Waiting({ width }: { width: number }) {
   );
 }
 
-function Slices() {
+/** What a new company does before its first service. */
+function FirstSteps() {
+  const theme = useTheme();
+  const { seesAll, seesSettings, isAdmin } = useRights();
+  const steps = [seesAll, seesSettings, isAdmin].filter(Boolean).length;
+  if (!steps) return null;
+  return (
+    <Panel style={{ flex: 1 }}>
+      <Line height={24} bar={16} width={150} />
+      <View>
+        {[112, 136, 96].slice(0, steps).map((width) => (
+          <View
+            key={width}
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              gap: 14,
+              paddingVertical: 12,
+              borderTopWidth: 1,
+              borderColor: theme.edge,
+            }}
+          >
+            <Skeleton height={20} width={20} />
+            <View style={{ flex: 1 }}>
+              <Line height={21} bar={13} width={width} />
+              <Line height={17} bar={11} width="80%" />
+            </View>
+          </View>
+        ))}
+      </View>
+    </Panel>
+  );
+}
+
+function Slices({ rows, title }: { rows: number; title: number }) {
+  if (!rows) return null;
   return (
     <Panel>
-      <Line height={24} bar={16} width={140} />
-      {([72, 54, 38, 26] as const).map((share, index) => (
-        <View key={share} style={{ gap: 4 }}>
-          <View
-            style={{ flexDirection: "row", justifyContent: "space-between" }}
-          >
-            <Line height={22} bar={12} width={[104, 82, 118, 70][index]} />
-            <Line height={22} bar={14} width={72} />
+      <Line height={24} bar={16} width={title} />
+      {([96, 72, 54, 38, 26, 18] as const)
+        .slice(0, rows)
+        .map((share, index) => (
+          <View key={share} style={{ gap: 4 }}>
+            <View
+              style={{ flexDirection: "row", justifyContent: "space-between" }}
+            >
+              <Line
+                height={22}
+                bar={12}
+                width={[118, 82, 104, 70, 96, 78][index]}
+              />
+              <Line height={22} bar={14} width={72} />
+            </View>
+            <Skeleton height={5} width={`${share}%`} />
           </View>
-          <Skeleton height={5} width={`${share}%`} />
-        </View>
-      ))}
+        ))}
     </Panel>
   );
 }

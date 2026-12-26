@@ -369,11 +369,32 @@ export interface Capture {
   heard?: string;
 }
 
-export interface AssistantAnswer {
+export interface ChatSummary {
+  id: string;
+  title: string;
+  updated_at: string;
+  is_writing: boolean;
+}
+
+export interface ChatMessage {
+  id: string;
+  role: "user" | "model";
   text: string;
+  /** How many there were. They aren't kept */
+  files: number;
+  state: "writing" | "done" | "failed";
+  /** The code of why it failed */
+  problem: string | null;
   used: string[];
   capture_id: string | null;
   drafts: Draft[];
+  /** What was already done with each draft, by its position */
+  settled: Record<string, "saved" | "left">;
+  created_at: string;
+}
+
+export interface Chat extends ChatSummary {
+  messages: ChatMessage[];
 }
 
 export interface Connection {
