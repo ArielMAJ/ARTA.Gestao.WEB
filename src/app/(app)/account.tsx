@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ConnectedLogins } from "@/components/ConnectedLogins";
 import { useAskPassword, useConnected } from "@/lib/connected";
+import { Entry, useHasConnections } from "@/components/Places";
 import { Preferences } from "@/components/Preferences";
 import { Button, ConfirmSheet, Panel, Screen, Text } from "@/components/ui";
 import { useCompanies } from "@/lib/company";
@@ -16,6 +17,7 @@ export default function Account() {
   const { request, logout } = useSession();
   const { company, visit } = useCompanies();
   const queries = useQueryClient();
+  const hasConnections = useHasConnections();
   const hasEmails = useFeature("emails");
   const [isLeaving, setIsLeaving] = useState(false);
   const isMember = company && company.role !== "platform";
@@ -34,8 +36,8 @@ export default function Account() {
     onSettled: () => setIsLeaving(false),
   });
   return (
-    <Screen title={t("nav.account")}>
-      <Panel style={{ maxWidth: 560 }}>
+    <Screen narrow="panels" title={t("nav.account")}>
+      <Panel>
         <Text kind="heading">{user.name}</Text>
         <Text tone="muted">{user.email}</Text>
         {hasEmails && hasPassword && (
@@ -50,12 +52,22 @@ export default function Account() {
         <Button icon="log-out" label={t("nav.logOut")} onPress={logout} />
       </Panel>
       <ConnectedLogins />
-      <Panel style={{ maxWidth: 560 }}>
+      {hasConnections && (
+        <Panel style={{ paddingVertical: 6 }}>
+          <Entry
+            href="/connections"
+            icon="link"
+            name={t("nav.connections")}
+            text={t("connections.about")}
+          />
+        </Panel>
+      )}
+      <Panel>
         <Text kind="heading">{t("preferences.title")}</Text>
         <Preferences />
       </Panel>
       {isMember && (
-        <Panel style={{ maxWidth: 560 }}>
+        <Panel>
           <Text kind="heading">{company.name}</Text>
           <Text tone="muted">
             {t(`roles.${company.role}Text` as "roles.staffText")}

@@ -18,7 +18,7 @@ export function AboutLink({ color }: { color?: string }) {
           alignSelf: "center",
           justifyContent: "center",
           minHeight: 32,
-          paddingHorizontal: 12,
+          paddingHorizontal: 4,
           opacity: pressed ? 0.6 : 1,
         })}
       >

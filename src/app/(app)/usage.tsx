@@ -44,8 +44,8 @@ export default function Usage() {
   const currency = credits.data?.currency;
   return (
     <Screen
-      title={t("usage.title")}
-      tip={{ title: t("usage.title"), text: t("usage.text") }}
+      title={t("settings.areas.usage")}
+      tip={{ title: t("settings.areas.usage"), text: t("usage.text") }}
       actions={<MonthPicker month={month} onChange={setMonth} />}
     >
       <Fetched query={usage} placeholder={<SkeletonList rows={3} />}>

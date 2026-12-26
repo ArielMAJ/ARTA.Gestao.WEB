@@ -38,18 +38,14 @@
     "account": "Minha conta",
     "add": "Novo registro",
     "assistant": "Assistente",
+    "company": "Minha empresa",
     "connections": "Integrações",
     "expenses": "Despesas",
     "home": "Início",
     "logOut": "Sair",
     "more": "Menu",
-    "partners": "Pagadores",
     "platform": "Plataforma",
-    "services": "Serviços",
-    "settings": "Configurações",
-    "team": "Equipe",
-    "history": "Histórico",
-    "usage": "Consumo da IA"
+    "services": "Serviços"
   },
   "about": {
     "link": "Sobre este sistema, por {{maker}}",
@@ -304,8 +300,8 @@
     "manager": "Acesso total",
     "staff": "Acesso restrito",
     "platform": "Consulta da plataforma, somente leitura",
-    "adminText": "Consulta e altera tudo, inclusive configurações e equipe.",
-    "managerText": "Consulta e altera todos os serviços, despesas e preços, exceto as configurações da empresa.",
+    "adminText": "Consulta e altera tudo, inclusive os dados da empresa e a equipe.",
+    "managerText": "Consulta e altera todos os serviços, despesas e preços. Não altera os dados da empresa, os tipos de serviço nem as categorias de despesa.",
     "staffText": "Consulta somente os próprios registros e os serviços compartilhados.",
     "platformText": "Consulta tudo, sem permissão para alterar."
   },
@@ -320,13 +316,14 @@
     "title": "Autorizar integração",
     "text": "{{name}} solicita acesso aos dados da empresa. A autorização será enviada para {{address}}. Autorize somente se você fez esta solicitação.",
     "company": "Empresa",
-    "sees": "O aplicativo terá o mesmo acesso que você nesta empresa. A autorização pode ser revogada a qualquer momento em Integrações.",
+    "sees": "O aplicativo terá o mesmo acesso que você nesta empresa. A autorização pode ser revogada a qualquer momento em Minha conta > Integrações.",
     "allow": "Autorizar",
     "refuse": "Recusar",
     "done": "Autorizado. Retornando ao aplicativo…"
   },
   "connections": {
     "subtitle": "Acesso aos dados da empresa por assistentes como Claude e Gemini.",
+    "about": "Claude, Gemini e outros aplicativos conectados à empresa.",
     "how": "Endereço do servidor",
     "howText": "Adicione este endereço ao assistente. A autorização será solicitada aqui.",
     "claude": "Configurações > Conectores > Adicionar conector personalizado.",
@@ -700,17 +697,39 @@
     }
   },
   "settings": {
-    "subtitle": "Disponível somente para administradores.",
-    "forms": "Tipos de serviço",
+    "subtitle": "Cadastros, acessos e acompanhamento da empresa.",
+    "groups": {
+      "company": "Empresa",
+      "registers": "Cadastros",
+      "followUp": "Acompanhamento"
+    },
+    "areas": {
+      "details": "Dados da empresa",
+      "team": "Equipe",
+      "partners": "Pagadores",
+      "forms": "Tipos de serviço",
+      "categories": "Categorias de despesa",
+      "vocabulary": "Glossário da IA",
+      "history": "Histórico",
+      "usage": "Consumo da IA"
+    },
+    "about": {
+      "details": "Nome, contato, cor e moeda.",
+      "team": "Usuários e níveis de acesso.",
+      "partners": "Clientes e preços acordados.",
+      "forms": "Campos e cálculo do valor.",
+      "categories": "Classificação das despesas.",
+      "vocabulary": "Siglas e termos utilizados.",
+      "history": "Ações realizadas pelos usuários.",
+      "usage": "Utilização mensal e saldo."
+    },
     "formsText": "Campos e cálculo do valor de cada tipo.",
-    "vocabulary": "Glossário para leitura por IA",
     "vocabularyText": "Siglas e termos utilizados nos registros da empresa, considerados pela IA em cada leitura.",
-    "categories": "Categorias de despesa",
     "newCategory": "Nova categoria",
     "removeCategory": "Remover {{name}}",
-    "company": "Dados da empresa",
     "delete": "Excluir empresa",
     "deleteForever": "Excluir definitivamente",
+    "deleteAbout": "Encerra o acesso de todos. A empresa poderá ser restaurada.",
     "deleteText": "Todos os usuários perderão o acesso a {{name}}. A empresa poderá ser restaurada posteriormente, na lista de empresas.",
     "writeCnpj": "Digite {{cnpj}} para confirmar",
     "eraseText": "Todos os dados de {{name}} serão excluídos definitivamente, inclusive serviços, despesas, preços e usuários. Esta ação não pode ser desfeita."
@@ -888,7 +907,7 @@
     "saved": "{{name}}: cadastro salvo.",
     "partnerChange": "Alteração de pagador",
     "categoryChange": "Alteração de categoria",
-    "glossary": "Alteração do glossário para leitura por IA",
+    "glossary": "Alteração do glossário da IA",
     "company": "Alteração dos dados da empresa",
     "changeService": "Alteração de serviço",
     "changeExpense": "Alteração de despesa",
@@ -934,7 +953,6 @@
   },
   "history": {
     "subtitle": "Registro das ações dos usuários da empresa. Itens excluídos podem ser restaurados.",
-    "open": "Consultar histórico",
     "where": "Área",
     "what": "Ação",
     "who": "Usuário",
@@ -954,7 +972,7 @@
       "partners": "Pagadores",
       "team": "Equipe",
       "forms": "Tipos de serviço",
-      "settings": "Configurações",
+      "settings": "Dados da empresa",
       "connections": "Integrações",
       "logins": "Acessos"
     },
@@ -1010,7 +1028,7 @@
       },
       "settings": {
         "created": "cadastrou a empresa",
-        "changed": "alterou as configurações",
+        "changed": "alterou os dados da empresa",
         "deleted": "excluiu a empresa",
         "restored": "restaurou a empresa"
       },
@@ -1040,7 +1058,7 @@
       "contact": "Contato",
       "rates": "Preços acordados",
       "field": "Campo",
-      "vocabulary": "Glossário para leitura por IA",
+      "vocabulary": "Glossário da IA",
       "phone": "Telefone",
       "city": "Cidade",
       "color": "Cor",
@@ -1068,7 +1086,7 @@
       "partners": "Cadastro de pagadores e preços acordados.",
       "team": "Convites, níveis de acesso e remoção de usuários.",
       "forms": "Campos e cálculo do valor de cada tipo de serviço.",
-      "settings": "Dados da empresa, categorias e glossário.",
+      "settings": "Nome, contato, categorias de despesa e glossário.",
       "connections": "Aplicativos autorizados a acessar os dados, como o Claude.",
       "logins": "Entradas dos usuários no sistema."
     },
@@ -1147,7 +1165,6 @@
   },
   "usage": {
     "see": "Ver consumo",
-    "title": "Consumo da IA",
     "text": "Quanto a empresa utilizou com leituras e perguntas à IA em cada mês. Usos que falharam não são cobrados e não aparecem aqui.",
     "used": "Utilizado no mês",
     "left": "Disponível",

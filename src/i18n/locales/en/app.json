@@ -38,18 +38,14 @@
     "account": "My account",
     "add": "New entry",
     "assistant": "Assistant",
+    "company": "My company",
     "connections": "Integrations",
     "expenses": "Expenses",
     "home": "Home",
     "logOut": "Log out",
     "more": "Menu",
-    "partners": "Payers",
     "platform": "Platform",
-    "services": "Services",
-    "settings": "Settings",
-    "team": "Team",
-    "history": "History",
-    "usage": "AI usage"
+    "services": "Services"
   },
   "about": {
     "link": "About this system, by {{maker}}",
@@ -304,8 +300,8 @@
     "manager": "Full access",
     "staff": "Restricted access",
     "platform": "Platform view, read-only",
-    "adminText": "Views and changes everything, including settings and team.",
-    "managerText": "Views and changes all services, expenses and prices, except the company settings.",
+    "adminText": "Views and changes everything, including the company details and the team.",
+    "managerText": "Views and changes all services, expenses and prices. Does not change the company details, service types or expense categories.",
     "staffText": "Views only their own entries and the services shared with them.",
     "platformText": "Views everything, without permission to change."
   },
@@ -320,13 +316,14 @@
     "title": "Authorize integration",
     "text": "{{name}} requests access to the company's data. The authorization will be sent to {{address}}. Authorize only if you made this request.",
     "company": "Company",
-    "sees": "The application will have the same access as you in this company. It can be revoked at any time in Integrations.",
+    "sees": "The application will have the same access as you in this company. It can be revoked at any time in My account > Integrations.",
     "allow": "Authorize",
     "refuse": "Decline",
     "done": "Authorized. Returning to the application…"
   },
   "connections": {
     "subtitle": "Access to the company's data by assistants such as Claude and Gemini.",
+    "about": "Claude, Gemini and other applications connected to the company.",
     "how": "Server address",
     "howText": "Add this address to the assistant. Authorization will be requested here.",
     "claude": "Settings > Connectors > Add custom connector.",
@@ -699,17 +696,39 @@
     }
   },
   "settings": {
-    "subtitle": "Available only to administrators.",
-    "forms": "Service types",
+    "subtitle": "Records, access and activity of the company.",
+    "groups": {
+      "company": "Company",
+      "registers": "Records",
+      "followUp": "Activity"
+    },
+    "areas": {
+      "details": "Company details",
+      "team": "Team",
+      "partners": "Payers",
+      "forms": "Service types",
+      "categories": "Expense categories",
+      "vocabulary": "AI glossary",
+      "history": "History",
+      "usage": "AI usage"
+    },
+    "about": {
+      "details": "Name, contact, color and currency.",
+      "team": "Users and access levels.",
+      "partners": "Customers and agreed prices.",
+      "forms": "Fields and price calculation.",
+      "categories": "Classification of expenses.",
+      "vocabulary": "Abbreviations and terms in use.",
+      "history": "Actions performed by users.",
+      "usage": "Monthly use and balance."
+    },
     "formsText": "Fields and price calculation of each type.",
-    "vocabulary": "AI reading glossary",
     "vocabularyText": "Abbreviations and terms used in the company's records, considered by the AI in each reading.",
-    "categories": "Expense categories",
     "newCategory": "New category",
     "removeCategory": "Remove {{name}}",
-    "company": "Company details",
     "delete": "Delete company",
     "deleteForever": "Delete permanently",
+    "deleteAbout": "Ends the access of all users. The company can be restored.",
     "deleteText": "All users will lose access to {{name}}. The company can be restored later, in the list of companies.",
     "writeCnpj": "Enter {{cnpj}} to confirm",
     "eraseText": "All data of {{name}} will be permanently deleted, including services, expenses, prices and users. This action cannot be undone."
@@ -926,7 +945,6 @@
   },
   "history": {
     "subtitle": "Record of the actions of the company's users. Deleted entries can be restored.",
-    "open": "View history",
     "where": "Area",
     "what": "Action",
     "who": "User",
@@ -946,7 +964,7 @@
       "partners": "Payers",
       "team": "Team",
       "forms": "Service types",
-      "settings": "Settings",
+      "settings": "Company details",
       "connections": "Integrations",
       "logins": "Access"
     },
@@ -1002,7 +1020,7 @@
       },
       "settings": {
         "created": "registered the company",
-        "changed": "changed the settings",
+        "changed": "changed the company details",
         "deleted": "deleted the company",
         "restored": "restored the company"
       },
@@ -1032,7 +1050,7 @@
       "contact": "Contact",
       "rates": "Agreed prices",
       "field": "Field",
-      "vocabulary": "AI reading glossary",
+      "vocabulary": "AI glossary",
       "phone": "Phone",
       "city": "City",
       "color": "Color",
@@ -1060,7 +1078,7 @@
       "partners": "Payers and agreed prices.",
       "team": "Invitations, access levels and removal of users.",
       "forms": "Fields and price calculation of each service type.",
-      "settings": "Company details, categories and glossary.",
+      "settings": "Name, contact, expense categories and glossary.",
       "connections": "Applications authorized to access the data, such as Claude.",
       "logins": "User logins to the system."
     },
@@ -1139,7 +1157,6 @@
   },
   "usage": {
     "see": "See usage",
-    "title": "AI usage",
     "text": "How much the company used on AI readings and questions each month. Uses that failed are not charged and don't show here.",
     "used": "Used this month",
     "left": "Available",

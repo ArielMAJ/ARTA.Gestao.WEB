@@ -4,69 +4,19 @@ import { useTranslation } from "react-i18next";
 import { Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useCompanies, useRights } from "@/lib/company";
-import { useFeature, useMe } from "@/lib/me";
+import { useMe } from "@/lib/me";
+import { MORE, hrefOf, sectionOf } from "@/lib/places";
 import { useSession } from "@/lib/session";
-import { RADIUS, useIsWide, useTheme } from "@/lib/theme";
+import { MENU_WIDTH, RADIUS, useIsWide, useTheme } from "@/lib/theme";
 import type { Company } from "@/lib/types";
 import { AboutLink } from "./About";
 import { useAdd } from "./Add";
 import { DeletedCompanies } from "./DeletedCompanies";
 import { CompanyMark } from "./Marks";
+import { softPress } from "./motion";
+import { SECTION_ICONS, useSections } from "./Places";
 import { PreferencesBar } from "./Preferences";
 import { Avatar, Button, Icon, type IconName, Sheet, Text } from "./ui";
-
-export interface Section {
-  href: string;
-  label:
-    | "home"
-    | "services"
-    | "expenses"
-    | "assistant"
-    | "partners"
-    | "team"
-    | "settings"
-    | "connections"
-    | "history"
-    | "usage"
-    | "platform"
-    | "account";
-  icon: IconName;
-}
-
-/** The pages that this person can open, in the company that is open. */
-export function useSections(): Section[] {
-  const { seesAll, seesSettings, canWrite } = useRights();
-  const user = useMe().data;
-  const hasAssistant = useFeature("ai-assistant");
-  const hasMcp = useFeature("mcp");
-  const hasCredits = useFeature("ai-capture") || hasAssistant;
-  const all: [boolean, Section][] = [
-    [true, { href: "/", label: "home", icon: "home" }],
-    [true, { href: "/services", label: "services", icon: "clipboard" }],
-    [true, { href: "/expenses", label: "expenses", icon: "shopping-bag" }],
-    [
-      hasAssistant && canWrite,
-      { href: "/assistant", label: "assistant", icon: "message-circle" },
-    ],
-    [true, { href: "/partners", label: "partners", icon: "briefcase" }],
-    [seesAll, { href: "/team", label: "team", icon: "users" }],
-    [seesSettings, { href: "/settings", label: "settings", icon: "sliders" }],
-    [seesSettings, { href: "/history", label: "history", icon: "clock" }],
-    [
-      seesAll && hasCredits,
-      { href: "/usage", label: "usage", icon: "bar-chart-2" },
-    ],
-    [
-      hasMcp && canWrite,
-      { href: "/connections", label: "connections", icon: "link" },
-    ],
-    [!!user?.is_admin, { href: "/platform", label: "platform", icon: "globe" }],
-  ];
-  return all.filter(([can]) => can).map(([, section]) => section);
-}
-
-const isIn = (path: string, href: string) =>
-  href === "/" ? path === "/" : path.startsWith(href);
 
 /** The company that is open. With more than one, pressing it changes to another. */
 export function CompanyButton({ onSide }: { onSide?: boolean }) {
@@ -187,19 +137,26 @@ function SideMenu() {
   const { t } = useTranslation();
   const theme = useTheme();
   const insets = useSafeAreaInsets();
-  const path = usePathname();
   const { logout } = useSession();
   const user = useMe().data;
   const { canWrite } = useRights();
   const sections = useSections();
   const { openMenu } = useAdd();
+  const current = sectionOf(usePathname());
+  const cell = (isOn: boolean) => [
+    {
+      borderRadius: RADIUS.control,
+      backgroundColor: isOn ? theme.sideCell : "transparent",
+    },
+    softPress,
+  ];
   return (
     <View
       style={{
-        width: 236,
+        width: MENU_WIDTH,
         padding: 14,
         paddingTop: 18 + insets.top,
-        gap: 14,
+        gap: 16,
         backgroundColor: theme.side,
       }}
     >
@@ -212,96 +169,100 @@ function SideMenu() {
           onPress={openMenu}
         />
       )}
-      <View accessibilityRole="tablist" style={{ flex: 1, gap: 2 }}>
-        {sections.map(({ href, label, icon }) => {
-          const current = isIn(path, href);
+      <View accessibilityRole="tablist" style={{ flex: 1, gap: 4 }}>
+        {sections.map((section) => {
+          const isCurrent = section === current;
+          const color = isCurrent ? theme.onSide : theme.onSideQuiet;
           return (
             <Pressable
-              key={href}
+              key={section}
               accessibilityRole="tab"
-              aria-selected={current}
-              onPress={() => router.navigate(href as "/")}
-              style={({ pressed }) => ({
-                flexDirection: "row",
-                alignItems: "center",
-                gap: 12,
-                minHeight: 40,
-                paddingHorizontal: 12,
-                borderRadius: RADIUS.control,
-                backgroundColor:
-                  current || pressed ? theme.sideCell : "transparent",
-              })}
+              accessibilityLabel={t(`nav.${section}`)}
+              aria-selected={isCurrent}
+              onPress={() => router.navigate(hrefOf(section) as "/")}
+              style={({ pressed }) => [
+                {
+                  flexDirection: "row",
+                  alignItems: "center",
+                  gap: 12,
+                  minHeight: 44,
+                  paddingHorizontal: 12,
+                },
+                // Not of the company, but of all of them
+                section === "platform" && { marginTop: 12 },
+                cell(isCurrent || pressed),
+              ]}
             >
-              <Icon
-                name={icon}
-                size={18}
-                color={current ? theme.onSide : theme.onSideQuiet}
-              />
-              <Text
-                kind="strong"
-                style={{ color: current ? theme.onSide : theme.onSideQuiet }}
-              >
-                {t(`nav.${label}`)}
+              <Icon name={SECTION_ICONS[section]} size={18} color={color} />
+              <Text kind="strong" style={{ color }}>
+                {t(`nav.${section}`)}
               </Text>
             </Pressable>
           );
         })}
       </View>
-      {user && (
-        <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t("nav.account")}
-            onPress={() => router.navigate("/account")}
-            style={({ pressed }) => ({
-              flex: 1,
-              flexDirection: "row",
-              alignItems: "center",
-              gap: 10,
-              minHeight: 46,
-              padding: 6,
-              borderRadius: RADIUS.control,
-              backgroundColor:
-                isIn(path, "/account") || pressed
-                  ? theme.sideCell
-                  : "transparent",
-            })}
-          >
-            <Avatar name={user.name} />
-            <Text
-              kind="strong"
-              numberOfLines={1}
-              style={{ flex: 1, color: theme.onSide }}
+      <View
+        style={{
+          gap: 4,
+          paddingTop: 10,
+          borderTopWidth: 1,
+          borderColor: theme.sideCell,
+        }}
+      >
+        {user && (
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t("nav.account")}
+              onPress={() => router.navigate("/account")}
+              style={({ pressed }) => [
+                {
+                  flex: 1,
+                  flexDirection: "row",
+                  alignItems: "center",
+                  gap: 10,
+                  minHeight: 46,
+                  padding: 6,
+                },
+                cell(current === "account" || pressed),
+              ]}
             >
-              {user.name}
-            </Text>
-          </Pressable>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t("nav.logOut")}
-            onPress={logout}
-            style={({ pressed }) => ({
-              width: 36,
-              height: 36,
-              alignItems: "center",
-              justifyContent: "center",
-              borderRadius: RADIUS.control,
-              borderWidth: 1,
-              borderColor: theme.sideCell,
-              backgroundColor: pressed ? theme.sideCell : "transparent",
-            })}
-          >
-            <Icon name="log-out" size={16} color={theme.onSideQuiet} />
-          </Pressable>
-        </View>
-      )}
-      <View style={{ gap: 2 }}>
+              <Avatar name={user.name} />
+              <Text
+                kind="strong"
+                numberOfLines={1}
+                style={{ flex: 1, color: theme.onSide }}
+              >
+                {user.name}
+              </Text>
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t("nav.logOut")}
+              onPress={logout}
+              style={({ pressed }) => [
+                {
+                  width: 44,
+                  height: 44,
+                  alignItems: "center",
+                  justifyContent: "center",
+                },
+                cell(pressed),
+              ]}
+            >
+              <Icon name="log-out" size={17} color={theme.onSideQuiet} />
+            </Pressable>
+          </View>
+        )}
         <PreferencesBar night />
         <AboutLink color={theme.onSideQuiet} />
       </View>
     </View>
   );
 }
+
+/** How many of the sections are in the bar of a phone. The others are in its menu */
+export const IN_BAR = 3;
 
 function BottomBar() {
   const { t } = useTranslation();
@@ -310,8 +271,9 @@ function BottomBar() {
   const path = usePathname();
   const { canWrite } = useRights();
   const { openMenu } = useAdd();
-  const main = useSections().slice(0, 3);
-  const isMore = !main.some(({ href }) => isIn(path, href));
+  const main = useSections().slice(0, IN_BAR);
+  const current = sectionOf(path);
+  const isMore = !main.some((section) => section === current);
   const tab = (
     href: string,
     icon: IconName,
@@ -344,8 +306,13 @@ function BottomBar() {
       </Text>
     </Pressable>
   );
-  const tabs = main.map(({ href, icon, label }) =>
-    tab(href, icon, t(`nav.${label}`), isIn(path, href))
+  const tabs = main.map((section) =>
+    tab(
+      hrefOf(section),
+      SECTION_ICONS[section],
+      t(`nav.${section}`),
+      section === current
+    )
   );
   if (canWrite) {
     tabs.splice(
@@ -389,12 +356,7 @@ function BottomBar() {
       }}
     >
       {tabs}
-      {tab(
-        "/more",
-        "menu",
-        t("nav.more"),
-        isMore && !path.startsWith("/capture")
-      )}
+      {tab(MORE, "menu", t("nav.more"), isMore && !path.startsWith("/capture"))}
     </View>
   );
 }
