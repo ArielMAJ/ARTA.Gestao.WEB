@@ -1,9 +1,16 @@
-import { type ComponentRef, useLayoutEffect, useRef, useState } from "react";
+import {
+  type ComponentRef,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { useTranslation } from "react-i18next";
 import { Platform, TextInput, View } from "react-native";
 import type { Media } from "@/lib/media";
 import { font, useIsWide, useTheme } from "@/lib/theme";
 import { toast } from "@/lib/toasts";
+import { typing, watchTouch } from "@/lib/typing";
 import { MediaButtons } from "./MediaButtons";
 import { Button, Icon } from "./ui";
 
@@ -31,6 +38,7 @@ export function MessageBox({
   const wide = useIsWide();
   const [focused, setFocused] = useState(false);
   const field = useRef<ComponentRef<typeof TextInput>>(null);
+  useEffect(() => watchTouch(field.current), []);
   useLayoutEffect(() => {
     // Phones already do it by themselves. Browsers only say how tall the text is
     if (Platform.OS !== "web") return;
@@ -54,6 +62,8 @@ export function MessageBox({
     >
       <TextInput
         ref={field}
+        // The page already makes room for it
+        {...{ dataSet: { stays: "" } }}
         accessibilityLabel={t("assistant.write")}
         placeholder={t("assistant.write")}
         placeholderTextColor={theme.muted}
@@ -62,8 +72,14 @@ export function MessageBox({
         value={text}
         maxLength={4000}
         onChangeText={onChangeText}
-        onFocus={() => setFocused(true)}
-        onBlur={() => setFocused(false)}
+        onFocus={() => {
+          setFocused(true);
+          typing.begin();
+        }}
+        onBlur={() => {
+          setFocused(false);
+          typing.end();
+        }}
         onKeyPress={(event) => {
           const { key, shiftKey } =
             event.nativeEvent as unknown as KeyboardEvent;

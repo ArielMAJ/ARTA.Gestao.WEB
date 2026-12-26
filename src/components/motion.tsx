@@ -485,6 +485,18 @@ export const softPress = Platform.select({
   } as object,
 });
 
+/** Together with the keyboard of a phone, which moves like this. Only on the web. */
+export const softHeight = Platform.select({
+  web: {
+    transitionProperty: "height",
+    transitionDuration: "280ms",
+    transitionTimingFunction: "cubic-bezier(0.38, 0.7, 0.125, 1)",
+  } as object,
+});
+export const softOpacity = Platform.select({
+  web: { transitionProperty: "opacity", transitionDuration: "120ms" } as object,
+});
+
 /** Behind the chosen one of some options with the same width. */
 export function Thumb({
   position,

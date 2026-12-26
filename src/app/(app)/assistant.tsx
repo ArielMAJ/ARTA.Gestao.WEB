@@ -83,7 +83,8 @@ export default function Assistant() {
     if (!chat) open(id);
   };
   const follow = () => {
-    if (isNearEnd.current) list.current?.scrollToEnd({ animated: false });
+    if (chat && isNearEnd.current)
+      list.current?.scrollToEnd({ animated: false });
   };
   const chats = (
     <ChatList
@@ -176,6 +177,8 @@ export default function Assistant() {
               NEAR;
           }}
           onContentSizeChange={follow}
+          // Also when the keyboard takes a part of the page
+          onLayout={follow}
           contentContainerStyle={{
             flexGrow: 1,
             alignItems: "center",
