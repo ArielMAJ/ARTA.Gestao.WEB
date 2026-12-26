@@ -29,6 +29,7 @@ const ICONS: Record<CreditAction, IconName> = {
   audio_long: "mic",
   text: "type",
   question: "message-circle",
+  mcp: "link",
 };
 type Currency = string | null | undefined;
 

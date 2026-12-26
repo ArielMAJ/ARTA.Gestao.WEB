@@ -7,6 +7,7 @@ export const CREDIT_ACTIONS: CreditAction[] = [
   "audio_long",
   "text",
   "question",
+  "mcp",
 ];
 
 /** What each page can spend */

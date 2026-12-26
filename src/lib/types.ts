@@ -51,6 +51,8 @@ export interface Limits {
   longest_audio: number;
   photo_mb: number;
   files: number;
+  /** Of the apps that a company connected */
+  mcp_daily: number;
 }
 
 export type FieldType =
@@ -432,7 +434,7 @@ export interface AiQuality {
 
 /** What the AI does that costs credits */
 export type CreditAction =
-  "photo" | "audio" | "audio_long" | "text" | "question";
+  "photo" | "audio" | "audio_long" | "text" | "question" | "mcp";
 
 export interface Credits {
   credits: number;

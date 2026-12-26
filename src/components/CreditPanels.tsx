@@ -324,6 +324,7 @@ const LIMITS = [
   ["longest_audio", 5, 120],
   ["photo_mb", 0.5, 4],
   ["files", 1, 4],
+  ["mcp_daily", 10, 100_000],
 ] as const;
 
 /** Of what is sent to the AI, for every company. */

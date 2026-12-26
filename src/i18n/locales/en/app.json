@@ -619,7 +619,8 @@
       "short_audio": "Short audio, up to (seconds)",
       "longest_audio": "Maximum audio length (seconds)",
       "photo_mb": "Maximum photo size (MB)",
-      "files": "Files per upload"
+      "files": "Files per upload",
+      "mcp_daily": "Integration calls per day, per company"
     },
     "usedMoney": "Used today: {{amount}}.",
     "wrongMoney": "Enter an amount of up to 10,000.00.",
@@ -742,7 +743,9 @@
       "text_one": "text: {{count}} credit",
       "text_other": "text: {{count}} credits",
       "question_one": "question: {{count}} credit",
-      "question_other": "question: {{count}} credits"
+      "question_other": "question: {{count}} credits",
+      "mcp_one": "integrations: {{count}} credit every 10 calls",
+      "mcp_other": "integrations: {{count}} credits every 10 calls"
     },
     "what": "Each AI reading or question uses credits, refunded in case of failure. Manual entries are free.",
     "own": "Credits",
@@ -763,7 +766,8 @@
       "audio": "Audio",
       "audio_long": "Long audio",
       "text": "Text",
-      "question": "Question"
+      "question": "Question",
+      "mcp": "Integrations (every 10 calls)"
     },
     "reasons": {
       "welcome": "Initial credits",
@@ -1133,6 +1137,7 @@
     "count_one": "{{count}} use",
     "count_other": "{{count}} uses",
     "none": "No usage this month",
-    "noneText": "AI readings and questions show here."
+    "noneText": "AI readings and questions show here.",
+    "mcp": "{{price}} for every 10 calls made by connected apps."
   }
 }
