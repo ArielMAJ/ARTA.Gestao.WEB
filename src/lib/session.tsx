@@ -11,6 +11,7 @@ import {
 } from "react";
 import { accountOf } from "./account-of";
 import { ApiError, type Request, call, sayError, send } from "./api";
+import { emailWait } from "./email-wait";
 import { toast } from "./toasts";
 import { tokenStorage } from "./token-storage";
 
@@ -102,6 +103,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       change(next);
       if (sent === null) return;
       setEmailSent(sent);
+      if (sent) emailWait.start("confirm", accountOf(next));
       if (!sent) toast.show(sayError("EMAIL_NOT_SENT"));
     },
     [change]

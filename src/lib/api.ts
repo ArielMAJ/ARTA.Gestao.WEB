@@ -11,7 +11,8 @@ export class ApiError extends Error {
     readonly status: number,
     /** The code of the problem of each field */
     readonly fields: Record<string, string> = {},
-    seconds = 0
+    /** How long to wait, when it was too much */
+    readonly seconds = 0
   ) {
     super(sayError(code, seconds));
   }

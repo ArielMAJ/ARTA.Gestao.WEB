@@ -123,12 +123,15 @@ export function MediaButtons({
   onChange,
   onProblem,
   compact,
+  inBox,
 }: {
   media: Media[];
   onChange: (media: Media[]) => void;
   onProblem: (message: string) => void;
   /** Beside a field, only with the icons */
   compact?: boolean;
+  /** Inside the box of a message, which already has a border */
+  inBox?: boolean;
 }) {
   const { t } = useTranslation();
   const theme = useTheme();
@@ -221,11 +224,12 @@ export function MediaButtons({
           />
         </Row>
       ) : (
-        <Row wrap>
+        <Row wrap gap={inBox ? 2 : undefined}>
           {/* On a computer, the same button of the photos already asks for a file */}
           {(Platform.OS !== "web" || !wide) && (
             <Button
               iconOnly={compact}
+              round={inBox}
               icon="camera"
               label={t("capture.takePhoto")}
               disabled={isFull}
@@ -234,6 +238,7 @@ export function MediaButtons({
           )}
           <Button
             iconOnly={compact}
+            round={inBox}
             icon="image"
             label={t("capture.choosePhotos")}
             disabled={isFull}
@@ -241,6 +246,7 @@ export function MediaButtons({
           />
           <Button
             iconOnly={compact}
+            round={inBox}
             icon="mic"
             label={t("capture.record")}
             disabled={isFull}

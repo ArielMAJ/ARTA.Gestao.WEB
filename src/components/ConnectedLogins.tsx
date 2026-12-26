@@ -9,6 +9,7 @@ import {
   useAskPassword,
   useConnected,
 } from "@/lib/connected";
+import { useEmailWait } from "@/lib/email-wait";
 import { useLoginMethods, useProviders } from "@/lib/login-methods";
 import { useFeature, useMe } from "@/lib/me";
 import { NAMES, type Provider } from "@/lib/providers";
@@ -47,6 +48,7 @@ function Logins({ found }: { found: Connected }) {
   const canAddPassword = !!useFeature("emails") && isPasswordOn;
   const hasPassword = isPasswordOn && found.has_password;
   const add = useAskPassword(email);
+  const wait = useEmailWait("reset", email);
   // Only the ones that are on open the account
   const usable = providers.filter(({ provider }) =>
     found.providers.includes(provider)
@@ -86,6 +88,7 @@ function Logins({ found }: { found: Connected }) {
           {!hasPassword && canAddPassword && (
             <Button
               label={t("connected.addPassword")}
+              wait={wait}
               busy={add.isPending}
               onPress={() => add.mutate()}
             />
