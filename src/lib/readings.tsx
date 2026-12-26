@@ -20,11 +20,13 @@ import { type Media, fitTogether } from "./media";
 import { useSession } from "./session";
 import { settings } from "./settings-storage";
 import { toast } from "./toasts";
-import type { Capture } from "./types";
+import type { Capture, Draft } from "./types";
 
-/** The address of a service or expense, or something that waits for a yes */
+/** The page that is open, such as `services/{id}` or `team`, or what waits for a yes */
 export interface Target {
   about?: string;
+  /** What is being filled in by hand, for the AI to go on from there */
+  begun?: Pick<Draft, "kind" | "fields">;
   replaces?: Job["replaces"];
 }
 
@@ -173,6 +175,9 @@ export function ReadingsProvider({ children }: { children: ReactNode }) {
       body.append("today", today());
       body.append("note", note);
       if (of?.about) body.append("about", of.about);
+      if (of?.begun) {
+        body.append("draft", JSON.stringify({ ...of.begun, by_hand: true }));
+      }
       if (of?.replaces) {
         const { kind, fields, changes } = of.replaces.draft;
         body.append(

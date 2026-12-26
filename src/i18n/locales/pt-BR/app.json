@@ -1085,13 +1085,44 @@
     "oneField": "Adicione ao menos um campo."
   },
   "adjust": {
-    "title": "Ajustar com IA",
-    "text": "Descreva a alteração por texto ou áudio. O resultado será exibido para sua confirmação.",
-    "what": "Alteração solicitada",
-    "example": "Ex.: foram 80 km, e já foi pago",
-    "send": "Preparar alteração",
     "short": "IA",
     "unsaved": "As alterações não salvas serão descartadas quando o ajuste for salvo.",
-    "working": "Ajustando com IA…"
+    "working": "Ajustando com IA…",
+    "adjust": {
+      "title": "Ajustar com IA",
+      "text": "Descreva a alteração por texto ou áudio. O resultado será exibido para sua confirmação.",
+      "what": "Alteração solicitada",
+      "send": "Preparar alteração"
+    },
+    "fill": {
+      "title": "Preencher com IA",
+      "text": "Descreva o registro por texto, áudio ou foto. O formulário será preenchido para sua revisão antes de salvar.",
+      "what": "Descrição do registro",
+      "send": "Preencher"
+    },
+    "ask": {
+      "title": "Pedir à IA",
+      "text": "Faça uma consulta ou solicite uma alteração por texto ou áudio. Nada será salvo sem a sua confirmação.",
+      "what": "Solicitação",
+      "send": "Enviar"
+    },
+    "examples": {
+      "service": "Ex.: foram 80 km, e já foi pago",
+      "expense": "Ex.: o valor correto é 850 reais",
+      "partner": "Ex.: o km rodado agora custa 3,60",
+      "form": "Ex.: adicione o campo Número da apólice",
+      "newService": "Ex.: guincho hoje, de Feira a Serrinha, 60 km, saída 200",
+      "newExpense": "Ex.: 850 reais de diesel hoje no Posto São João",
+      "newPartner": "Ex.: Seguradora Sul, saída 200 e km 3,50",
+      "newForm": "Ex.: lavagem de veículos, com preço por veículo",
+      "services": "Ex.: encontre o guincho do Gol prata de novembro",
+      "expenses": "Ex.: quanto gastamos com combustível este mês?",
+      "partners": "Ex.: aumente em 5% a saída da Seguradora Sul",
+      "categories": "Ex.: adicione a categoria Fardas",
+      "vocabulary": "Ex.: ME significa o número da autorização",
+      "company": "Ex.: o telefone mudou para 75 99999-0000",
+      "team": "Ex.: convide ana@exemplo.com como gerente",
+      "history": "Ex.: restaure a despesa excluída ontem"
+    }
   }
 }

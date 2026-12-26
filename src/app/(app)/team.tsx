@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
+import { AskAi } from "@/components/AdjustWithAi";
 import { CopyButton, ShareButton } from "@/components/CopyLink";
 import { SkeletonList } from "@/components/Marks";
 import {
@@ -70,6 +71,7 @@ export default function Team() {
     <Screen
       title={t("nav.team")}
       tip={{ title: t("nav.team"), text: t("team.subtitle") }}
+      actions={changesAll && <AskAi isShort about="team" />}
       main={
         changesAll
           ? {

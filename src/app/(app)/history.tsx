@@ -7,6 +7,7 @@ import {
   NOTHING,
   toFilters,
 } from "@/components/HistoryFilters";
+import { AskAi } from "@/components/AdjustWithAi";
 import { SkeletonList } from "@/components/Marks";
 import { What } from "@/components/What";
 import {
@@ -29,7 +30,7 @@ import type { HistoryEvent, Module } from "@/lib/types";
 export default function History() {
   const { t } = useTranslation();
   const theme = useTheme();
-  const { seesSettings } = useRights();
+  const { seesSettings, isAdmin } = useRights();
   const [chosen, setChosen] = useState(NOTHING);
   const people = useTeam(seesSettings).data?.people ?? [];
   const history = useHistory(toFilters(chosen));
@@ -41,6 +42,7 @@ export default function History() {
     <Screen
       title={t("nav.history")}
       tip={{ title: t("nav.history"), text: t("history.subtitle") }}
+      actions={isAdmin && <AskAi isShort about="history" />}
     >
       <HistoryFilters
         chosen={chosen}
