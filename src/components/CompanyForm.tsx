@@ -7,10 +7,11 @@ import { sayError } from "@/lib/api";
 import { cleanCnpj, isCnpj, showCnpj } from "@/lib/cnpj";
 import { COLOR_NAMES, type Color, THEMES } from "@/lib/colors";
 import { useCompanies } from "@/lib/company";
+import { CURRENCIES, detectCurrency } from "@/lib/currencies";
 import { useSession } from "@/lib/session";
 import { useTheme } from "@/lib/theme";
 import type { Company } from "@/lib/types";
-import { Button, Field, Icon, Text } from "./ui";
+import { Button, Field, Icon, Select, Text } from "./ui";
 import { Failed } from "./Toasts";
 
 /** The app takes the color of the company. */
@@ -23,49 +24,98 @@ export function ColorPicker({
 }) {
   const { t } = useTranslation();
   const theme = useTheme();
+  const [width, setWidth] = useState(0);
+  // The same width and height, in whole pixels, so that they are circles in any browser
+  const cell = Math.floor(Math.min(width / 8, 46));
+  const size = cell - 4;
   return (
     <View style={{ gap: 6 }}>
       <Text kind="strong">{t("company.color")}</Text>
       <View
         accessibilityRole="radiogroup"
         accessibilityLabel={t("company.color")}
-        style={{ gap: 4, maxWidth: 8 * 46 }}
+        onLayout={({ nativeEvent }) => setWidth(nativeEvent.layout.width)}
+        style={{ gap: 4 }}
       >
         {/* Two lines of eight, on any screen. On a phone the circles get smaller */}
-        {[0, 8].map((start) => (
-          <View key={start} style={{ flexDirection: "row" }}>
-            {COLOR_NAMES.slice(start, start + 8).map((color) => (
-              <Pressable
-                key={color}
-                accessibilityRole="radio"
-                accessibilityLabel={t(`colors.${color}`)}
-                aria-checked={value === color}
-                onPress={() => onChange(color)}
-                // All the room is pressed, also around the circle
-                style={{ flex: 1, height: 44, justifyContent: "center" }}
-              >
-                <View
-                  style={{
-                    aspectRatio: 1,
-                    marginHorizontal: 3,
-                    borderRadius: 22,
-                    alignItems: "center",
-                    justifyContent: "center",
-                    backgroundColor: THEMES.light[color].fill,
-                    borderWidth: 3,
-                    borderColor: value === color ? theme.ink : "transparent",
-                  }}
-                >
-                  {value === color && (
-                    <Icon name="check" size={18} color={theme.onFill} />
-                  )}
-                </View>
-              </Pressable>
-            ))}
-          </View>
-        ))}
+        {cell > 4 &&
+          [0, 8].map((start) => (
+            <View key={start} style={{ flexDirection: "row" }}>
+              {COLOR_NAMES.slice(start, start + 8).map((color) => {
+                const isChosen = value === color;
+                const inner = isChosen ? size - 8 : size;
+                return (
+                  <Pressable
+                    key={color}
+                    accessibilityRole="radio"
+                    accessibilityLabel={t(`colors.${color}`)}
+                    aria-checked={isChosen}
+                    onPress={() => onChange(color)}
+                    // All the room is pressed, also around the circle
+                    style={{
+                      width: cell,
+                      height: Math.max(cell, 44),
+                      alignItems: "center",
+                      justifyContent: "center",
+                    }}
+                  >
+                    {/* A ring around the chosen one, with some room between them */}
+                    <View
+                      style={{
+                        width: size,
+                        height: size,
+                        borderRadius: size / 2,
+                        alignItems: "center",
+                        justifyContent: "center",
+                        borderWidth: isChosen ? 2 : 0,
+                        borderColor: theme.ink,
+                      }}
+                    >
+                      <View
+                        style={{
+                          width: inner,
+                          height: inner,
+                          borderRadius: inner / 2,
+                          alignItems: "center",
+                          justifyContent: "center",
+                          backgroundColor: THEMES.light[color].fill,
+                        }}
+                      >
+                        {isChosen && (
+                          <Icon name="check" size={16} color={theme.onFill} />
+                        )}
+                      </View>
+                    </View>
+                  </Pressable>
+                );
+              })}
+            </View>
+          ))}
       </View>
     </View>
+  );
+}
+
+/** For the prices. Guessed from where the device is, and easy to change. */
+export function CurrencySelect({
+  value,
+  onChange,
+}: {
+  value: string;
+  onChange: (currency: string) => void;
+}) {
+  const { t, i18n } = useTranslation();
+  const names = new Intl.DisplayNames([i18n.language], { type: "currency" });
+  return (
+    <Select
+      label={t("company.currency")}
+      options={CURRENCIES.map((one) => ({
+        value: one as string,
+        label: `${names.of(one)} (${one})`,
+      }))}
+      value={value}
+      onChange={onChange}
+    />
   );
 }
 
@@ -81,6 +131,7 @@ export function CompanyForm() {
   const [cnpj, setCnpj] = useState("");
   const [name, setName] = useState("");
   const [color, setColor] = useState<Color>("blue");
+  const [currency, setCurrency] = useState<string>(() => detectCurrency());
   const [template, setTemplate] =
     useState<(typeof TEMPLATES)[number]>("towing");
   const isWhole = cleanCnpj(cnpj).length === 14;
@@ -88,7 +139,13 @@ export function CompanyForm() {
   const create = useMutation({
     mutationFn: () =>
       request<Company>("/companies", {
-        body: { cnpj: cleanCnpj(cnpj), name: name.trim(), color, template },
+        body: {
+          cnpj: cleanCnpj(cnpj),
+          name: name.trim(),
+          color,
+          currency,
+          template,
+        },
       }),
     onSuccess: async ({ id }) => {
       await queries.invalidateQueries({ queryKey: ["me"] });
@@ -115,6 +172,7 @@ export function CompanyForm() {
         onChangeText={setName}
       />
       <ColorPicker value={color} onChange={setColor} />
+      <CurrencySelect value={currency} onChange={setCurrency} />
       <View style={{ gap: 6 }}>
         <Text kind="strong">{t("company.beginWith")}</Text>
         {TEMPLATES.map((one) => (

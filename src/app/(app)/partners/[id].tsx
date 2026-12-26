@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { FieldInput } from "@/components/FieldInput";
 import { SkeletonList } from "@/components/Marks";
+import { SaveBar } from "@/components/SaveBar";
 import {
   Button,
   Empty,
@@ -16,7 +17,9 @@ import {
 import { useRights } from "@/lib/company";
 import { useArchive, useForms, usePartners, useSavePartner } from "@/lib/data";
 import { writeNumber } from "@/lib/money";
+import { pick } from "@/lib/picked";
 import { useIsWide } from "@/lib/theme";
+import { goBackTo } from "@/lib/way-back";
 import type { Form, Partner, PartnerIn } from "@/lib/types";
 import { type Written, readWritten } from "@/lib/values";
 import { Failed } from "@/components/Toasts";
@@ -57,6 +60,7 @@ function PartnerForm({ partner, forms }: { partner?: Partner; forms: Form[] }) {
   const { t } = useTranslation();
   const wide = useIsWide();
   const { changesAll } = useRights();
+  const { then } = useLocalSearchParams<{ then?: string }>();
   const [name, setName] = useState(partner?.name ?? "");
   const [contact, setContact] = useState(partner?.contact ?? "");
   const [notes, setNotes] = useState(partner?.notes ?? "");
@@ -105,7 +109,13 @@ function PartnerForm({ partner, forms }: { partner?: Partner; forms: Form[] }) {
         ),
       },
     };
-    save.mutate(body, { onSuccess: () => router.replace("/partners") });
+    save.mutate(body, {
+      onSuccess: ({ id }) => {
+        if (then !== "back") return router.replace("/partners");
+        pick("partner", id);
+        goBackTo("/services/new");
+      },
+    });
   };
   return (
     <View style={{ maxWidth: 760, gap: 14 }}>
@@ -169,15 +179,6 @@ function PartnerForm({ partner, forms }: { partner?: Partner; forms: Form[] }) {
       <Failed error={save.error ?? archive.error} />
       {changesAll && (
         <>
-          <Button
-            kind="main"
-            roomy
-            icon="check"
-            label={t("common.save")}
-            disabled={!isRight}
-            busy={save.isPending}
-            onPress={submit}
-          />
           {partner && (
             <Button
               icon="archive"
@@ -193,6 +194,12 @@ function PartnerForm({ partner, forms }: { partner?: Partner; forms: Form[] }) {
               }
             />
           )}
+          <SaveBar
+            label={t("common.save")}
+            disabled={!isRight}
+            busy={save.isPending}
+            onPress={submit}
+          />
         </>
       )}
     </View>

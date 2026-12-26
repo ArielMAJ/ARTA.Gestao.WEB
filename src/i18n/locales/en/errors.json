@@ -65,5 +65,7 @@
   "ARTA_OFF": "This type of login is off now.",
   "ARTA_CONNECTED": "This account is already connected to another account here.",
   "ONLY_LOGIN": "Choose a password first, or you can't log in anymore.",
+  "NO_LABEL": "Say who pays, the customer or what it was.",
+  "NO_PRICE": "Fill in the price.",
   "NO_EMAIL_THERE": "Your account there doesn't share an email. Use another way to log in."
 }

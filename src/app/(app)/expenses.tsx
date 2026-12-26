@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, View } from "react-native";
 import { Download } from "@/components/Download";
-import { ExpenseForm, NEW_EXPENSE } from "@/components/ExpenseForm";
+import { useAdd } from "@/components/Add";
 import { SkeletonList, aligned } from "@/components/Marks";
 import { MonthPicker } from "@/components/MonthPicker";
 import {
@@ -14,21 +14,13 @@ import {
   Icon,
   Row,
   Screen,
-  Sheet,
   Text,
 } from "@/components/ui";
 import { useRights } from "@/lib/company";
-import {
-  itemsOf,
-  useCategories,
-  useDelete,
-  useExpenses,
-  useSaveExpense,
-} from "@/lib/data";
+import { itemsOf, useCategories, useExpenses } from "@/lib/data";
 import { fullDay, lastDay, thisMonth } from "@/lib/dates";
 import { money } from "@/lib/money";
 import { RADIUS, useTheme } from "@/lib/theme";
-import type { Expense } from "@/lib/types";
 
 export default function Expenses() {
   const { t } = useTranslation();
@@ -37,7 +29,7 @@ export default function Expenses() {
   const asked = useLocalSearchParams<{ paid?: string }>().paid === "no";
   const [onlyUnpaid, setOnlyUnpaid] = useState(asked);
   const [month, setMonth] = useState(thisMonth());
-  const [open, setOpen] = useState<Expense | "new" | null>(null);
+  const { openExpense } = useAdd();
   const categories = useCategories().data ?? [];
   const expenses = useExpenses(
     onlyUnpaid ? { paid: false } : { start: `${month}-01`, end: lastDay(month) }
@@ -47,15 +39,14 @@ export default function Expenses() {
   return (
     <Screen
       title={t("nav.expenses")}
-      actions={
-        canWrite && (
-          <Button
-            kind="main"
-            icon="plus"
-            label={t("expense.add")}
-            onPress={() => setOpen("new")}
-          />
-        )
+      main={
+        canWrite
+          ? {
+              icon: "plus",
+              label: t("expense.add"),
+              onPress: () => openExpense(null),
+            }
+          : undefined
       }
     >
       <Row wrap gap={12}>
@@ -95,7 +86,7 @@ export default function Expenses() {
                   key={one.id}
                   accessibilityRole="button"
                   disabled={!one.can_edit}
-                  onPress={() => setOpen(one)}
+                  onPress={() => openExpense(one)}
                   style={({ pressed }) => ({
                     flexDirection: "row",
                     alignItems: "center",
@@ -146,69 +137,6 @@ export default function Expenses() {
           )
         }
       </Fetched>
-      {open && (
-        <ExpenseSheet
-          key={open === "new" ? "new" : open.id}
-          expense={open === "new" ? null : open}
-          onClose={() => setOpen(null)}
-        />
-      )}
     </Screen>
-  );
-}
-
-function ExpenseSheet({
-  expense,
-  onClose,
-}: {
-  expense: Expense | null;
-  onClose: () => void;
-}) {
-  const { t } = useTranslation();
-  const save = useSaveExpense();
-  const remove = useDelete("expenses");
-  const [sure, setSure] = useState(false);
-  return (
-    <Sheet
-      open
-      title={t(expense ? "expense.one" : "expense.add")}
-      onClose={onClose}
-    >
-      <ExpenseForm
-        expense={
-          expense
-            ? {
-                category: expense.category,
-                date: expense.date,
-                amount: expense.amount,
-                description: expense.description,
-                supplier: expense.supplier,
-                paid: expense.paid,
-              }
-            : NEW_EXPENSE
-        }
-        isSaving={save.isPending}
-        error={save.error ?? remove.error}
-        onSave={(body) =>
-          save.mutate(
-            { id: expense?.id, expense: body },
-            { onSuccess: onClose }
-          )
-        }
-      />
-      {expense && (
-        <Button
-          kind="danger"
-          icon="trash-2"
-          label={t(sure ? "common.sure" : "common.delete")}
-          busy={remove.isPending}
-          onPress={() =>
-            sure
-              ? remove.mutate(expense.id, { onSuccess: onClose })
-              : setSure(true)
-          }
-        />
-      )}
-    </Sheet>
   );
 }

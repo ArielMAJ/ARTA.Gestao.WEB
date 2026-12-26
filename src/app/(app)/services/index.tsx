@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useDeferredValue, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ScrollView, View } from "react-native";
+import { QuickAdd } from "@/components/Add";
 import { SkeletonList, aligned } from "@/components/Marks";
 import { MonthPicker } from "@/components/MonthPicker";
 import { ServiceCard } from "@/components/ServiceCard";
@@ -55,15 +56,14 @@ export default function Services() {
   return (
     <Screen
       title={t("nav.services")}
-      actions={
-        canWrite && (
-          <Button
-            kind="main"
-            icon="plus"
-            label={t("services.add")}
-            onPress={() => router.navigate("/services/new")}
-          />
-        )
+      main={
+        canWrite
+          ? {
+              icon: "plus",
+              label: t("services.add"),
+              onPress: () => router.navigate("/services/new"),
+            }
+          : undefined
       }
     >
       <Field
@@ -111,12 +111,9 @@ export default function Services() {
               )}
             >
               {canWrite && !text && !status && (
-                <Button
-                  kind="main"
-                  icon="camera"
-                  label={t("home.capture")}
-                  onPress={() => router.navigate("/capture")}
-                />
+                <View style={{ alignSelf: "stretch" }}>
+                  <QuickAdd />
+                </View>
               )}
             </Empty>
           ) : (

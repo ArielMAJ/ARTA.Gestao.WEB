@@ -3,7 +3,7 @@ import { Redirect, router } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, View } from "react-native";
-import { ColorPicker } from "@/components/CompanyForm";
+import { ColorPicker, CurrencySelect } from "@/components/CompanyForm";
 import { SkeletonList } from "@/components/Marks";
 import { Reveal } from "@/components/motion";
 import {
@@ -20,14 +20,7 @@ import {
 } from "@/components/ui";
 import { cleanCnpj, showCnpj } from "@/lib/cnpj";
 import { useCompanies, useCompany, useRights } from "@/lib/company";
-import {
-  useArchive,
-  useChange,
-  useForms,
-  useSettings,
-  useVisitsOfPlatform,
-} from "@/lib/data";
-import { fullDay } from "@/lib/dates";
+import { useArchive, useForms, useSaveSettings, useSettings } from "@/lib/data";
 import { useSession } from "@/lib/session";
 import { useIsWide, useTheme } from "@/lib/theme";
 import type { Company, Settings } from "@/lib/types";
@@ -63,7 +56,11 @@ export default function SettingsPage() {
         </View>
         <View style={{ flex: wide ? 1 : undefined, gap: 14 }}>
           <CompanyPanel />
-          <VisitsPanel />
+          <Button
+            icon="clock"
+            label={t("history.open")}
+            onPress={() => router.navigate("/history")}
+          />
           <DeletePanel />
         </View>
       </View>
@@ -155,12 +152,6 @@ function FormsPanel() {
     </Panel>
   );
 }
-
-const useSaveSettings = () =>
-  useChange<Settings, Settings>((body) => [
-    "settings",
-    { method: "PUT", body },
-  ]);
 
 /** How the company writes, which the AI reads before each photo. */
 function VocabularyPanel({ settings }: { settings: Settings }) {
@@ -308,6 +299,7 @@ function CompanyPanel() {
     phone: company.phone,
     city: company.city,
     color: company.color,
+    currency: company.currency,
   });
   const save = useMutation({
     mutationFn: () =>
@@ -317,9 +309,9 @@ function CompanyPanel() {
       }),
     onSuccess: () => queries.invalidateQueries({ queryKey: ["me"] }),
   });
-  const isChanged = (["name", "phone", "city", "color"] as const).some(
-    (key) => page[key] !== company[key]
-  );
+  const isChanged = (
+    ["name", "phone", "city", "color", "currency"] as const
+  ).some((key) => page[key] !== company[key]);
   return (
     <Panel>
       <Text kind="heading">{t("settings.company")}</Text>
@@ -353,6 +345,12 @@ function CompanyPanel() {
           onChange={(color) => setPage({ ...page, color })}
         />
       )}
+      {isAdmin && (
+        <CurrencySelect
+          value={page.currency}
+          onChange={(currency) => setPage({ ...page, currency })}
+        />
+      )}
       <Failed error={save.error} />
       <Reveal open={isAdmin && isChanged} gap={12}>
         <Button
@@ -363,34 +361,6 @@ function CompanyPanel() {
           onPress={() => save.mutate()}
         />
       </Reveal>
-    </Panel>
-  );
-}
-
-/** Privacy: the company knows when someone of the platform looked at it. */
-function VisitsPanel() {
-  const { t } = useTranslation();
-  const visits = useVisitsOfPlatform();
-  return (
-    <Panel>
-      <Text kind="heading">{t("settings.visits")}</Text>
-      <Text tone="muted">{t("settings.visitsText")}</Text>
-      <Fetched query={visits}>
-        {(all) =>
-          all.length ? (
-            <View style={{ gap: 6 }}>
-              {all.slice(0, 10).map(({ name, day }) => (
-                <Row key={name + day}>
-                  <Text style={{ flex: 1 }}>{name}</Text>
-                  <Text tone="muted">{fullDay(day)}</Text>
-                </Row>
-              ))}
-            </View>
-          ) : (
-            <Text>{t("settings.noVisits")}</Text>
-          )
-        }
-      </Fetched>
     </Panel>
   );
 }
@@ -430,7 +400,7 @@ function DeletePanel() {
         footer={
           <Button
             kind="danger"
-            label={t("settings.deleteForever")}
+            label={t("settings.delete")}
             disabled={cleanCnpj(cnpj) !== company.cnpj}
             busy={remove.isPending}
             onPress={() => remove.mutate()}

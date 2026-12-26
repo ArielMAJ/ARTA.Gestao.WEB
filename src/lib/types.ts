@@ -17,6 +17,7 @@ export interface Company {
   phone: string;
   city: string;
   color: string;
+  currency: string;
   role: Role;
   suspended: boolean;
 }
@@ -39,6 +40,7 @@ export interface Me {
   features: FeatureKey[];
   companies: Company[];
   invitations: Invitation[];
+  deleted_companies: Company[];
 }
 
 export type FieldType =
@@ -210,6 +212,8 @@ export interface TeamPerson {
   name: string;
   email: string;
   role: Role;
+  joined_at: string;
+  seen_at: string;
 }
 
 export interface Team {
@@ -217,10 +221,82 @@ export interface Team {
   invitations: { id: string; email: string; role: Role; expires_at: string }[];
 }
 
+/** How the company works from now on, and not something that happened */
+export type SetupKind = "partner" | "category" | "form" | "field";
+export interface Setup extends PartnerIn {
+  /** Of the one that changes. New ones have none */
+  id: string;
+  label: string;
+  form: FormIn;
+  /** The names of the fields that a type of service gets */
+  new: string[];
+}
+
+export const MODULES = [
+  "services",
+  "expenses",
+  "partners",
+  "team",
+  "forms",
+  "settings",
+  "connections",
+  "logins",
+] as const;
+export const ACTIONS = [
+  "created",
+  "changed",
+  "deleted",
+  "restored",
+  "invited",
+  "cancelled",
+  "joined",
+  "removed",
+  "left",
+  "logged_in",
+  "shared",
+  "exported",
+] as const;
+export type Module = (typeof MODULES)[number];
+export type Action = (typeof ACTIONS)[number];
+
+export interface Change {
+  field: string;
+  /** Of a field that the company made. The others have their names here */
+  label: string;
+  type: FieldType | "status" | "role";
+  before: string | boolean | null;
+  after: string | boolean | null;
+}
+
+/** What someone of the company did */
+export interface HistoryEvent {
+  id: string;
+  person_id: number;
+  person_name: string;
+  module: Module;
+  action: Action;
+  target_id: string;
+  target: string;
+  details: {
+    changes?: Change[];
+    total?: string;
+    date?: string;
+    role?: Role;
+    invited_by?: string;
+    people?: string[];
+    count?: number;
+    start?: string;
+    end?: string;
+  };
+  source: Service["source"];
+  created_at: string;
+  can_restore: boolean;
+}
+
 /** Something that the AI read, before anyone confirms it */
 export interface Draft {
-  kind: "service" | "expense";
-  fields: Partial<ServiceIn> & Partial<ExpenseIn>;
+  kind: "service" | "expense" | SetupKind;
+  fields: Partial<ServiceIn> & Partial<ExpenseIn> & Partial<Setup>;
   unsure: string[];
   problems: string[];
   partner_name: string;
@@ -266,6 +342,7 @@ export interface AdminCompany {
   id: string;
   cnpj: string;
   name: string;
+  currency: string;
   people: number;
   created_at: string;
   suspended: boolean;

@@ -2,6 +2,7 @@ import { router } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, View } from "react-native";
+import { QuickAdd } from "@/components/Add";
 import { Marker, Skeleton, aligned } from "@/components/Marks";
 import { MonthPicker } from "@/components/MonthPicker";
 import { CompanyButton } from "@/components/Navigation";
@@ -17,7 +18,6 @@ import {
 import { useRights } from "@/lib/company";
 import { useCategories, useOverview } from "@/lib/data";
 import { shortMonth, thisMonth } from "@/lib/dates";
-import { useFeature } from "@/lib/me";
 import { money, shortMoney } from "@/lib/money";
 import { RADIUS, useIsWide, useTheme } from "@/lib/theme";
 import type { Overview, Slice } from "@/lib/types";
@@ -38,7 +38,7 @@ export default function Home() {
       actions={<MonthPicker month={month} onChange={setMonth} />}
       top={!wide && <CompanyButton />}
     >
-      {canWrite && <CaptureCall />}
+      {canWrite && <QuickAdd />}
       <Fetched
         query={overview}
         placeholder={
@@ -128,43 +128,6 @@ function FirstSteps() {
         ))}
       </View>
     </Panel>
-  );
-}
-
-/** The easiest way in: a photo of what is already written. */
-function CaptureCall() {
-  const { t } = useTranslation();
-  const theme = useTheme();
-  const canRead = useFeature("ai-capture");
-  return (
-    <Pressable
-      accessibilityRole="button"
-      onPress={() => router.navigate(canRead ? "/capture" : "/services/new")}
-      style={({ pressed }) => ({
-        flexDirection: "row",
-        alignItems: "center",
-        gap: 14,
-        padding: 16,
-        borderRadius: RADIUS.panel,
-        backgroundColor: theme.fill,
-        opacity: pressed ? 0.9 : 1,
-      })}
-    >
-      <Icon
-        name={canRead ? "camera" : "edit-3"}
-        size={26}
-        color={theme.onFill}
-      />
-      <View style={{ flex: 1 }}>
-        <Text kind="heading" tone="onFill">
-          {t(canRead ? "home.capture" : "home.write")}
-        </Text>
-        <Text tone="onFill">
-          {t(canRead ? "home.captureText" : "home.writeText")}
-        </Text>
-      </View>
-      <Icon name="chevron-right" size={22} color={theme.onFill} />
-    </Pressable>
   );
 }
 

@@ -28,11 +28,12 @@
     "save": "Guardar",
     "seconds": "segundos",
     "showMore": "Mostrar más",
-    "sure": "¿Eliminar de verdad?",
     "tryAgain": "Intentar de nuevo",
     "unarchive": "Volver a usar",
     "whatIsThis": "¿Qué es {{title}}?",
-    "yes": "Sí"
+    "yes": "Sí",
+    "linkCopied": "Enlace copiado",
+    "no": "No"
   },
   "nav": {
     "account": "Mi cuenta",
@@ -47,14 +48,15 @@
     "platform": "Plataforma",
     "services": "Servicios",
     "settings": "Configuración",
-    "team": "Equipo"
+    "team": "Equipo",
+    "history": "Historial"
   },
   "about": {
     "link": "Sobre este sistema, por {{maker}}",
     "what": "Guarda los servicios y los gastos de tu empresa, y calcula el valor de cada uno con las reglas que ella eligió.",
     "ai": "Puedes enviar una foto del cuaderno, un audio o un mensaje. Una inteligencia artificial lo lee y completa los campos, y nada se guarda antes de que alguien lo revise.",
     "privacy": "Privacidad",
-    "privacyText": "Lo que escribe cada empresa queda separado de las demás. Quien cuida de la plataforma puede ver los datos para dar soporte, sin cambiar nada, y cada acceso aparece en la configuración de la empresa. Las fotos y los audios se leen y no se guardan.",
+    "privacyText": "Lo que escribe cada empresa queda separado de las otras. Quien cuida la plataforma puede ver los datos para dar soporte, sin cambiar nada. Las fotos y los audios se leen y no se guardan.",
     "who": "Quién lo hizo",
     "whoText": "Es un sistema de {{maker}}, hecho por {{author}}.",
     "portfolio": "Portafolio",
@@ -223,7 +225,9 @@
     "add": "Registrar otra empresa",
     "mine": "Mis empresas",
     "change": "{{name}}. Cambiar de empresa",
-    "stopVisit": "Salir de {{name}}"
+    "stopVisit": "Salir de {{name}}",
+    "currency": "Moneda",
+    "deleted": "Empresas eliminadas"
   },
   "templates": {
     "towing": "Grúa y taxi",
@@ -298,10 +302,10 @@
     "none": "Ningún gasto aquí",
     "noneText": "Combustible, salarios, repuestos, cuentas: anótalos para saber cuánto queda.",
     "count_one": "{{count}} gasto",
-    "count_other": "{{count}} gastos"
+    "count_other": "{{count}} gastos",
+    "saved": "Gasto guardado"
   },
   "fields": {
-    "moneyExample": "0,00",
     "dateExample": "dd/mm/aaaa"
   },
   "features": {
@@ -398,7 +402,7 @@
     "types": {
       "text": "Texto",
       "number": "Número",
-      "money": "Valor en reales",
+      "money": "Dinero",
       "place": "Dirección",
       "phone": "Teléfono",
       "plate": "Placa",
@@ -432,10 +436,6 @@
     "history": "Últimos seis meses",
     "byPartner": "Quién pagó más",
     "byCategory": "En qué se gastó",
-    "capture": "Fotografiar el cuaderno",
-    "captureText": "El sistema lee, completa y calcula",
-    "write": "Anotar un servicio",
-    "writeText": "El valor se calcula al momento",
     "count_one": "{{count}} ítem",
     "count_other": "{{count}} ítems",
     "begin": "Primeros pasos",
@@ -566,14 +566,12 @@
     "details": "Detalles",
     "price": "Valor",
     "notes": "Notas",
-    "agreed": "Valor cerrado",
-    "agreedHint": "Para un paquete o precio acordado, sin hacer la cuenta.",
+    "agreed": "Precio cerrado",
     "agreedTotal": "Valor acordado",
     "extra": "Adicional",
     "amount": "Valor",
-    "addExtra": "Adicional, como patines",
     "check": "Revisa los campos marcados.",
-    "partnersTip": "Registra los precios en Quién paga, y vienen completados aquí."
+    "extraExample": "Patines"
   },
   "services": {
     "one": "Servicio",
@@ -582,11 +580,9 @@
     "search": "Protocolo, placa, cliente, ciudad…",
     "byMonth": "Por mes",
     "none": "Ningún servicio este mes",
-    "noneText": "Fotografía una página del cuaderno para empezar.",
+    "noneText": "Anota el primero, y el precio se calcula al momento.",
     "noneFound": "No se encontró nada",
     "noneFoundText": "Prueba con otra palabra, otra situación u otro mes.",
-    "deleteOne": "¿Eliminar este servicio?",
-    "deleteText": "No se puede deshacer. Si no ocurrió, también puedes marcarlo como cancelado.",
     "billAll": "Marcar todos como facturados",
     "payAll": "Marcar todos como pagados",
     "markAllText_one": "{{count}} servicio, {{total}}, pasa a: {{status}}.",
@@ -608,18 +604,17 @@
     "newCategory": "Nueva categoría",
     "removeCategory": "Quitar {{name}}",
     "company": "Datos de la empresa",
-    "visits": "Accesos de la plataforma",
-    "visitsText": "Cuándo alguien que cuida del sistema miró los datos de esta empresa.",
-    "noVisits": "Ninguno hasta ahora.",
     "delete": "Eliminar empresa",
     "deleteForever": "Eliminar para siempre",
-    "deleteText": "Elimina {{name}} con todos los servicios, gastos, precios y accesos. No se puede deshacer. Descarga las planillas antes.",
-    "writeCnpj": "Escribe {{cnpj}} para confirmar"
+    "deleteText": "{{name}} deja de abrir para todos. Puedes restaurarla después, en la lista de tus empresas.",
+    "writeCnpj": "Escribe {{cnpj}} para confirmar",
+    "eraseText": "Borra {{name}} con todos los servicios, gastos, precios y accesos. Esto no se puede deshacer."
   },
   "share": {
     "title": "Compartir",
-    "text": "Quien ve solo sus propios servicios pasa a ver este también, sin cambiar nada.",
-    "nobody": "Nadie del equipo necesita esto: todos ya ven todos los servicios."
+    "text": "La persona solo lo ve, sin cambiar nada. Quien tiene acceso total ya ve todos los servicios.",
+    "who": "Quién del equipo lo ve",
+    "whoText": "Elige quién más puede ver este servicio."
   },
   "team": {
     "subtitle": "Quién entra en la empresa, y qué ve cada persona.",
@@ -633,7 +628,12 @@
     "emailed": "Enviamos la invitación a {{email}}. Si prefieres, envía también este enlace:",
     "sendLink": "Envía este enlace a la persona, por WhatsApp por ejemplo:",
     "link": "Enlace de la invitación",
-    "linkText": "Solo funciona con la cuenta de {{email}}, una vez, por 7 días."
+    "linkText": "Solo funciona con la cuenta de {{email}}, una vez, por 7 días.",
+    "inviteSomeone": "Invitar a alguien",
+    "share": "Enviar",
+    "shareText": "Te invitaron a {{company}}. Abre el enlace para entrar:",
+    "again": "Enviar otro enlace a {{email}}",
+    "since": "Entró el {{joined}}, última vez aquí el {{seen}}"
   },
   "credits": {
     "title": "Créditos de la IA",
@@ -704,5 +704,178 @@
     "disconnectText": "Ya no entrarás con {{who}}. El correo y la contraseña siguen funcionando.",
     "failed": "El acceso con {{who}} no funciona ahora. Intenta de nuevo pronto, o entra de otra forma.",
     "others": "Otras formas de entrar"
+  },
+  "add": {
+    "title": "Anotar",
+    "photo": "Tomar foto",
+    "talk": "Hablar",
+    "aiText": "La IA descubre si es un servicio, un gasto o un registro. Tú revisas antes de guardar.",
+    "speak": "Cuenta qué pasó, qué gastaste o qué registrar. Ej.: “grúa del Gol de don José, salida 200 y 60 km”.",
+    "ready": "Listo",
+    "paste": "Escribir",
+    "gallery": "Galería"
+  },
+  "calendar": {
+    "title": "Calendario",
+    "open": "{{name}}: abrir el calendario",
+    "today": "Hoy",
+    "yesterday": "Ayer"
+  },
+  "undo": {
+    "button": "Deshacer",
+    "restore": "Restaurar",
+    "done": "Ya volvió",
+    "services": "Servicio eliminado",
+    "expenses": "Gasto eliminado"
+  },
+  "setup": {
+    "partner": "Nuevo pagador",
+    "partnerPrices": "Precios acordados con",
+    "category": "Nueva categoría de gasto",
+    "form": "Nuevo tipo de servicio",
+    "field": "Nuevo campo en",
+    "saved": "{{name}}: guardado"
+  },
+  "terms": {
+    "form": {
+      "title": "Tipo de servicio",
+      "text": "Lo que se hizo, como grúa o taxi. Cada tipo tiene sus campos y su forma de calcular el precio."
+    },
+    "partner": {
+      "title": "Quién paga",
+      "text": "La aseguradora, la rentadora o el cliente al que cobras. Con precios acordados, ya vienen puestos. Quien paga en el momento es particular."
+    },
+    "status": {
+      "title": "Situación",
+      "text": "Por facturar: hecho, y todavía sin enviar a quien paga. Facturado: enviado, esperando el dinero. Pagado: el dinero entró."
+    },
+    "price": {
+      "title": "Valor",
+      "text": "Se calcula con lo que llenas aquí. Abajo ves cómo se formó el total."
+    },
+    "agreed": {
+      "title": "Precio cerrado",
+      "text": "Para un paquete o un precio acordado. Escribes solo el total, sin hacer la cuenta."
+    },
+    "extra": {
+      "title": "Adicional",
+      "text": "Algo que se cobra aparte del precio, como patines, peaje o ayudante. Eliges el nombre y cuánto."
+    }
+  },
+  "history": {
+    "subtitle": "Lo que hizo cada persona en la empresa, y lo que se puede restaurar.",
+    "open": "Ver el historial",
+    "where": "Parte del sistema",
+    "what": "Tipo de cambio",
+    "who": "Persona",
+    "everyone": "Todos",
+    "all": "Todo",
+    "none": "Nada aquí todavía.",
+    "nothing": "vacío",
+    "invitedBy": "invitación de {{name}}",
+    "by": {
+      "capture": "leído por la IA",
+      "assistant": "por el ayudante",
+      "mcp": "por una app conectada"
+    },
+    "modules": {
+      "services": "Servicios",
+      "expenses": "Gastos",
+      "partners": "Quién paga",
+      "team": "Equipo",
+      "forms": "Tipos de servicio",
+      "settings": "Configuración",
+      "connections": "Conexiones",
+      "logins": "Ingresos"
+    },
+    "actions": {
+      "created": "Agregó",
+      "changed": "Cambió",
+      "deleted": "Eliminó",
+      "restored": "Restauró",
+      "invited": "Invitó",
+      "cancelled": "Canceló invitación",
+      "joined": "Entró en la empresa",
+      "removed": "Quitó",
+      "left": "Salió de la empresa",
+      "logged_in": "Inició sesión",
+      "shared": "Compartió",
+      "exported": "Descargó"
+    },
+    "did": {
+      "services": {
+        "created": "anotó un servicio",
+        "changed": "cambió un servicio",
+        "deleted": "eliminó un servicio",
+        "restored": "restauró un servicio",
+        "shared": "cambió quién ve un servicio",
+        "exported": "descargó los servicios"
+      },
+      "expenses": {
+        "created": "anotó un gasto",
+        "changed": "cambió un gasto",
+        "deleted": "eliminó un gasto",
+        "restored": "restauró un gasto",
+        "exported": "descargó los gastos"
+      },
+      "partners": {
+        "created": "registró un pagador",
+        "changed": "cambió un pagador",
+        "deleted": "archivó un pagador",
+        "restored": "volvió a usar un pagador"
+      },
+      "team": {
+        "invited": "invitó a alguien",
+        "cancelled": "canceló una invitación",
+        "joined": "entró en la empresa",
+        "changed": "cambió el acceso de alguien",
+        "removed": "quitó a alguien",
+        "left": "salió de la empresa"
+      },
+      "forms": {
+        "created": "creó un tipo de servicio",
+        "changed": "cambió un tipo de servicio",
+        "deleted": "archivó un tipo de servicio",
+        "restored": "volvió a usar un tipo de servicio"
+      },
+      "settings": {
+        "created": "registró la empresa",
+        "changed": "cambió la configuración",
+        "deleted": "eliminó la empresa",
+        "restored": "restauró la empresa"
+      },
+      "connections": {
+        "created": "conectó una app",
+        "removed": "desconectó una app"
+      },
+      "logins": {
+        "logged_in": "entró al sistema"
+      }
+    },
+    "fields": {
+      "form": "Tipo de servicio",
+      "status": "Situación",
+      "date": "Fecha",
+      "partner": "Quién paga",
+      "agreed_total": "Precio cerrado",
+      "extras": "Adicionales",
+      "notes": "Observaciones",
+      "total": "Total",
+      "category": "Categoría",
+      "amount": "Valor",
+      "description": "Descripción",
+      "supplier": "Dónde o a quién",
+      "paid": "Pagado",
+      "name": "Nombre",
+      "contact": "Contacto",
+      "rates": "Precios acordados",
+      "field": "Campo",
+      "vocabulary": "Cómo escribe la empresa",
+      "phone": "Teléfono",
+      "city": "Ciudad",
+      "color": "Color",
+      "currency": "Moneda",
+      "role": "Acceso"
+    }
   }
 }
