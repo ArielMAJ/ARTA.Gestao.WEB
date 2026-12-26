@@ -8,6 +8,7 @@ import { Failed } from "@/components/Toasts";
 import { Button, Notice, Text } from "@/components/ui";
 import { call } from "@/lib/api";
 import type { Pending } from "@/lib/arta";
+import { emailWait, useEmailWait } from "@/lib/email-wait";
 import { useLoginMethods } from "@/lib/login-methods";
 import { useSomeHave } from "@/lib/me";
 import { NAMES, PROVIDERS } from "@/lib/providers";
@@ -60,13 +61,16 @@ export function ProveIt({
       await onDone(access_token);
     },
   });
+  const wait = useEmailWait("code", email);
   const sending = useMutation({
     mutationFn: () => call("/auth/arta/code", { body: { ticket } }),
     onSuccess: () => {
       setIsSent(true);
+      emailWait.start("code", email);
       setCode("");
       toast.show(t("arta.codeSent", { email }), "info");
     },
+    onError: (error) => emailWait.learn("code", email, error),
   });
 
   const others = PROVIDERS.filter(
@@ -157,6 +161,7 @@ export function ProveIt({
           roomy
           kind={!isSent && !withPassword && !others.length ? "main" : undefined}
           label={isSent ? t("auth.sendAgain") : t("arta.sendCode")}
+          wait={wait}
           busy={sending.isPending}
           onPress={() => sending.mutate()}
         />
