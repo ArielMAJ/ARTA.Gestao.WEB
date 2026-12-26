@@ -27,8 +27,11 @@ export const USUAL_SHAPE: HomeShape = {
 const hasMoney = ({ income, expenses }: Overview["history"][number]) =>
   Number(income) > 0 || Number(expenses) > 0;
 
-export const isEmpty = ({ history, services }: Overview) =>
-  !services && !history.some(hasMoney);
+export const isEmpty = ({ history, services, ...data }: Overview) =>
+  !services &&
+  // These are of any month
+  !(data.to_bill.count || data.to_receive.count || data.to_pay.count) &&
+  !history.some(hasMoney);
 
 export const monthBefore = ({ history }: Overview) => {
   const before = history[history.length - 2];

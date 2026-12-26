@@ -3,12 +3,12 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, View } from "react-native";
 import { AiButton } from "@/components/AiButton";
-import { CHART, HomeSkeleton } from "@/components/HomeSkeleton";
+import { HomeSkeleton } from "@/components/HomeSkeleton";
 import { Marker, aligned } from "@/components/Marks";
 import { MonthPicker } from "@/components/MonthPicker";
+import { MonthsChart, useMonthsWindow } from "@/components/MonthsChart";
 import { CompanyButton } from "@/components/Navigation";
 import { ReadingsSummary } from "@/components/ReadingCards";
-import { useSmooth } from "@/components/motion";
 import {
   Fetched,
   Icon,
@@ -23,10 +23,9 @@ import { shortMonth, thisMonth } from "@/lib/dates";
 import { MOST_SLICES, isEmpty, monthBefore } from "@/lib/home-shape";
 import { useHomeShape } from "@/lib/use-home-shape";
 import { useFeature } from "@/lib/me";
-import { money, shortMoney } from "@/lib/money";
+import { money } from "@/lib/money";
 import { RADIUS, useIsWide, useTheme } from "@/lib/theme";
 import type { Overview, Slice } from "@/lib/types";
-import { Animated } from "react-native";
 
 export default function Home() {
   const { t } = useTranslation();
@@ -36,6 +35,14 @@ export default function Home() {
   const [month, setMonth] = useState(thisMonth());
   const overview = useOverview(month);
   const shape = useHomeShape(overview.data);
+  const months = useMonthsWindow(month);
+  const choose = (next: string) => {
+    setMonth(next);
+    months.follow(next);
+  };
+  // Someone can be looking at months before the first ones of the company
+  const [hasBegun, setHasBegun] = useState(false);
+  if (!hasBegun && overview.data && !isEmpty(overview.data)) setHasBegun(true);
   const categories = useCategories().data ?? [];
   const nameOf = (key: string) =>
     categories.find((one) => one.key === key)?.label ?? key;
@@ -44,7 +51,7 @@ export default function Home() {
       title={seesAll ? t("home.title") : t("home.mine")}
       actions={
         <>
-          <MonthPicker month={month} onChange={setMonth} />
+          <MonthPicker month={month} onChange={choose} />
           {hasAssistant && (
             <AiButton
               label={t("adjust.ask.title")}
@@ -69,7 +76,16 @@ export default function Home() {
                 gap: 14,
               }}
             >
-              {isEmpty(data) ? <FirstSteps /> : <Months data={data} />}
+              {hasBegun || !isEmpty(data) ? (
+                <MonthsChart
+                  data={data}
+                  month={month}
+                  months={months}
+                  onChoose={choose}
+                />
+              ) : (
+                <FirstSteps />
+              )}
               <View style={{ flex: wide ? 1 : undefined, gap: 14 }}>
                 <Slices
                   title={t("home.byPartner")}
@@ -256,105 +272,6 @@ function Waiting({ data }: { data: Overview }) {
         </Pressable>
       ))}
     </View>
-  );
-}
-
-/** What came in and went out, side by side, in the last six months. */
-function Months({ data }: { data: Overview }) {
-  const { t } = useTranslation();
-  const theme = useTheme();
-  const wide = useIsWide();
-  const top = Math.max(
-    1,
-    ...data.history.flatMap(({ income, expenses }) => [
-      Number(income),
-      Number(expenses),
-    ])
-  );
-  const key = (color: string, label: string) => (
-    <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-      <View
-        style={{
-          width: 11,
-          height: 11,
-          borderRadius: 3,
-          backgroundColor: color,
-        }}
-      />
-      <Text kind="small" tone="muted">
-        {label}
-      </Text>
-    </View>
-  );
-  return (
-    <Panel style={{ flex: wide ? 1.3 : undefined, gap: 16 }}>
-      <View
-        style={{
-          flexDirection: "row",
-          flexWrap: "wrap",
-          justifyContent: "space-between",
-          gap: 8,
-        }}
-      >
-        <Text kind="heading">{t("home.history")}</Text>
-        <View style={{ flexDirection: "row", gap: 14 }}>
-          {key(theme.fill, t("home.in"))}
-          {key(theme.waiting, t("home.out"))}
-        </View>
-      </View>
-      <View style={{ flexDirection: "row", gap: 6 }}>
-        {data.history.map(({ month, income, expenses }) => (
-          <View
-            key={month}
-            accessible
-            accessibilityLabel={`${shortMonth(month)}: ${t("home.in")} ${money(income)}, ${t("home.out")} ${money(expenses)}`}
-            style={{ flex: 1, alignItems: "center", gap: 6 }}
-          >
-            <Text
-              kind="small"
-              tone="muted"
-              numberOfLines={1}
-              style={{ minHeight: 18 }}
-            >
-              {Number(income) ? shortMoney(income) : " "}
-            </Text>
-            <View
-              style={{
-                height: CHART,
-                flexDirection: "row",
-                alignItems: "flex-end",
-                gap: 3,
-              }}
-            >
-              <Bar share={Number(income) / top} color={theme.fill} />
-              <Bar share={Number(expenses) / top} color={theme.waiting} />
-            </View>
-            <Text
-              kind="small"
-              tone={month === data.month ? "ink" : "muted"}
-              style={month === data.month && { fontWeight: "600" }}
-            >
-              {shortMonth(month)}
-            </Text>
-          </View>
-        ))}
-      </View>
-    </Panel>
-  );
-}
-
-function Bar({ share, color }: { share: number; color: string }) {
-  const height = useSmooth(Math.max(share * CHART, share ? 3 : 1));
-  return (
-    <Animated.View
-      style={{
-        width: 15,
-        height,
-        borderTopLeftRadius: 4,
-        borderTopRightRadius: 4,
-        backgroundColor: color,
-      }}
-    />
   );
 }
 

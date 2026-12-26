@@ -31,10 +31,11 @@ it("counts what the page shows, and keeps nothing of what it says", () => {
 
 it("knows a company that didn't begin", () => {
   const nothing = [month("0"), month("0.00")];
-  expect(shapeOf({ ...full, services: 0, history: nothing })).toMatchObject({
-    before: false,
-    empty: true,
-  });
+  const quiet = { ...full, services: 0, history: nothing };
+  // What waits can be of a month before these
+  expect(shapeOf(quiet)).toMatchObject({ before: false, empty: false });
+  const none = { to_bill: slice(0), to_pay: slice(0) };
+  expect(shapeOf({ ...quiet, ...none })).toMatchObject({ empty: true });
 });
 
 it("uses the usual one when there is none, or a strange one", () => {
