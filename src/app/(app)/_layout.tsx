@@ -6,6 +6,7 @@ import {
 } from "expo-router";
 import { useEffect, useState } from "react";
 import { View } from "react-native";
+import { AddProvider } from "@/components/Add";
 import { ConfirmEmail } from "@/components/ConfirmEmail";
 import { FirstCompany } from "@/components/FirstCompany";
 import { SkeletonList } from "@/components/Marks";
@@ -52,19 +53,21 @@ export default function AppLayout() {
     );
   }
   // Each company begins again, so nothing of one stays on the screen of another
-  return <Pages key={company.id} />;
+  return <Pages key={`${company.id} ${company.currency}`} />;
 }
 
 function Pages() {
   const wide = useIsWide();
   useVisits();
   return (
-    <View style={{ flex: 1, flexDirection: wide ? "row" : "column-reverse" }}>
-      <Navigation />
-      <View style={{ flex: 1 }}>
-        <Slot />
+    <AddProvider>
+      <View style={{ flex: 1, flexDirection: wide ? "row" : "column-reverse" }}>
+        <Navigation />
+        <View style={{ flex: 1 }}>
+          <Slot />
+        </View>
       </View>
-    </View>
+    </AddProvider>
   );
 }
 

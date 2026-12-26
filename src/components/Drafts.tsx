@@ -19,6 +19,7 @@ import { ExpenseForm } from "./ExpenseForm";
 import { Plate, StatusMark, aligned } from "./Marks";
 import { Reveal } from "./motion";
 import { ServiceEditor } from "./ServiceEditor";
+import { SetupCard, isSetup } from "./SetupCard";
 import { Button, Icon, type IconName, Notice, Panel, Row, Text } from "./ui";
 import { Failed } from "./Toasts";
 
@@ -52,7 +53,7 @@ const toExpense = ({ draft }: Reading): ExpenseIn => ({
 
 /** Nothing to look at: every number agrees and all of it was easy to read */
 const isSure = ({ draft }: Reading) =>
-  !draft.problems.length && !draft.unsure.length;
+  !isSetup(draft) && !draft.problems.length && !draft.unsure.length;
 
 /**
  * What the AI read, to confirm one by one or all at once. Nothing is in the company until
@@ -63,7 +64,7 @@ export function Drafts({
   onAllDone,
 }: {
   readings: Reading[];
-  onAllDone?: () => void;
+  onAllDone?: (kind: Draft["kind"]) => void;
 }) {
   const { t } = useTranslation();
   const forms = useForms().data;
@@ -81,7 +82,7 @@ export function Drafts({
   const finish = (reading: Reading, how: "saved" | "left") => {
     setDone((now) => ({ ...now, [keyOf(reading)]: how }));
     setOpen(null);
-    if (left.length === 1) onAllDone?.();
+    if (left.length === 1) onAllDone?.(reading.draft.kind);
   };
   const formOf = ({ draft }: Reading) =>
     forms.find(({ id }) => id === draft.fields.form_id) ??
@@ -136,15 +137,22 @@ export function Drafts({
         const key = keyOf(reading);
         return (
           <Reveal key={key} open={!done[key]} gap={12}>
-            <DraftCard
-              reading={reading}
-              form={formOf(reading)}
-              forms={forms}
-              isOpen={open === key}
-              problem={failed[key]}
-              onToggle={() => setOpen(open === key ? null : key)}
-              onDone={(how) => finish(reading, how)}
-            />
+            {isSetup(reading.draft) ? (
+              <SetupCard
+                draft={reading.draft}
+                onDone={(how) => finish(reading, how)}
+              />
+            ) : (
+              <DraftCard
+                reading={reading}
+                form={formOf(reading)}
+                forms={forms}
+                isOpen={open === key}
+                problem={failed[key]}
+                onToggle={() => setOpen(open === key ? null : key)}
+                onDone={(how) => finish(reading, how)}
+              />
+            )}
           </Reveal>
         );
       })}

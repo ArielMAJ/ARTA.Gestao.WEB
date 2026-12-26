@@ -9,6 +9,8 @@ import { useSession } from "@/lib/session";
 import { RADIUS, useIsWide, useTheme } from "@/lib/theme";
 import type { Company } from "@/lib/types";
 import { AboutLink } from "./About";
+import { useAdd } from "./Add";
+import { DeletedCompanies } from "./DeletedCompanies";
 import { CompanyMark } from "./Marks";
 import { PreferencesBar } from "./Preferences";
 import { Avatar, Button, Icon, type IconName, Sheet, Text } from "./ui";
@@ -24,6 +26,7 @@ export interface Section {
     | "team"
     | "settings"
     | "connections"
+    | "history"
     | "platform"
     | "account";
   icon: IconName;
@@ -46,6 +49,7 @@ export function useSections(): Section[] {
     [true, { href: "/partners", label: "partners", icon: "briefcase" }],
     [seesAll, { href: "/team", label: "team", icon: "users" }],
     [seesSettings, { href: "/settings", label: "settings", icon: "sliders" }],
+    [seesSettings, { href: "/history", label: "history", icon: "clock" }],
     [
       hasMcp && canWrite,
       { href: "/connections", label: "connections", icon: "link" },
@@ -163,6 +167,7 @@ export function CompanyButton({ onSide }: { onSide?: boolean }) {
             {one.id === company.id && <Icon name="check" />}
           </Pressable>
         ))}
+        <DeletedCompanies />
       </Sheet>
     </>
   );
@@ -181,6 +186,7 @@ function SideMenu() {
   const user = useMe().data;
   const { canWrite } = useRights();
   const sections = useSections();
+  const { openMenu } = useAdd();
   return (
     <View
       style={{
@@ -197,7 +203,7 @@ function SideMenu() {
           kind="main"
           icon="plus"
           label={t("nav.add")}
-          onPress={() => router.navigate("/capture")}
+          onPress={openMenu}
         />
       )}
       <View accessibilityRole="tablist" style={{ flex: 1, gap: 2 }}>
@@ -297,6 +303,7 @@ function BottomBar() {
   const insets = useSafeAreaInsets();
   const path = usePathname();
   const { canWrite } = useRights();
+  const { openMenu } = useAdd();
   const main = useSections().slice(0, 3);
   const isMore = !main.some(({ href }) => isIn(path, href));
   const tab = (
@@ -342,7 +349,7 @@ function BottomBar() {
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={t("nav.add")}
-          onPress={() => router.navigate("/capture")}
+          onPress={openMenu}
           style={({ pressed }) => ({
             width: 54,
             height: 54,

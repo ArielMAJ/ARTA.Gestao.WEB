@@ -7,6 +7,7 @@ import { useSession } from "@/lib/session";
 import type { Invitation } from "@/lib/types";
 import { AuthScreen, TextLink } from "./auth/AuthScreen";
 import { CompanyForm } from "./CompanyForm";
+import { DeletedCompanies } from "./DeletedCompanies";
 import { Button, Panel, Text } from "./ui";
 import { Failed } from "./Toasts";
 
@@ -28,6 +29,7 @@ export function FirstCompany() {
         />
       )}
       <Invitations />
+      <DeletedCompanies />
       <CompanyForm />
       <TextLink label={t("nav.logOut")} onPress={logout} />
     </AuthScreen>

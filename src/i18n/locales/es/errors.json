@@ -65,5 +65,7 @@
   "ARTA_OFF": "Este tipo de acceso está apagado ahora.",
   "ARTA_CONNECTED": "Esta cuenta ya está conectada a otra cuenta de aquí.",
   "ONLY_LOGIN": "Elige una contraseña antes, o ya no podrás entrar.",
+  "NO_LABEL": "Indica quién paga, el cliente o qué fue.",
+  "NO_PRICE": "Completa el valor.",
   "NO_EMAIL_THERE": "Tu cuenta de allá no comparte un correo. Usa otra forma de entrar."
 }

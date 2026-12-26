@@ -78,3 +78,47 @@ export function readDay(text: string, now = new Date()): string | null {
     date.getFullYear() === full;
   return parts.length >= 2 && isReal ? today(date) : null;
 }
+
+/** The slashes come by themselves while someone writes, and not while they erase. */
+export function maskDay(text: string, before: string): string {
+  if (text.length <= before.length) return text;
+  const clean = text.replace(/[^\d/]/g, "");
+  if (/^\d{5,8}$/.test(clean)) {
+    return [clean.slice(0, 2), clean.slice(2, 4), clean.slice(4)].join("/");
+  }
+  return /^(\d{2}|\d{1,2}\/\d{2})$/.test(clean) ? `${clean}/` : clean;
+}
+
+export function daysFrom(day: string, amount: number): string {
+  const date = noon(day);
+  date.setDate(date.getDate() + amount);
+  return today(date);
+}
+
+/** The weeks of a month, from Sunday. The days of the other months are null. */
+export function weeksOf(month: string): (string | null)[][] {
+  const first = `${month}-01`;
+  const empty = noon(first).getDay();
+  const count = Number(lastDay(month).slice(8));
+  const cells = Array.from({ length: Math.ceil((empty + count) / 7) * 7 });
+  const days = cells.map((_, index) => {
+    const day = index - empty + 1;
+    return day >= 1 && day <= count ? `${month}-${pad(day)}` : null;
+  });
+  return Array.from({ length: days.length / 7 }, (_, week) =>
+    days.slice(week * 7, week * 7 + 7)
+  );
+}
+
+/** "D", "S", "T"…, and the whole name for screen readers */
+export const weekDays = (): { short: string; long: string }[] =>
+  // A Sunday
+  Array.from({ length: 7 }, (_, index) => noon(`2026-11-0${index + 1}`)).map(
+    (date) => ({
+      short: date.toLocaleDateString(i18n.language, { weekday: "narrow" }),
+      long: date.toLocaleDateString(i18n.language, { weekday: "long" }),
+    })
+  );
+
+export const timeOf = (iso: string): string =>
+  new Date(iso).toLocaleTimeString(i18n.language, { timeStyle: "short" });

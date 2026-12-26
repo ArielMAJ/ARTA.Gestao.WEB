@@ -9,6 +9,7 @@ import {
 import { Platform } from "react-native";
 import { COLOR_NAMES, type Color } from "./colors";
 import { useMe } from "./me";
+import { setCurrency } from "./money";
 import { useSession } from "./session";
 import { settings } from "./settings-storage";
 import { ColorContext } from "./theme";
@@ -52,6 +53,8 @@ export function CompanyProvider({ children }: { children: ReactNode }) {
   const company =
     visited ?? mine?.find(({ id }) => id === saved) ?? mine?.[0] ?? null;
   const name = company?.name;
+  // Before the pages inside of it are drawn
+  setCurrency(company?.currency ?? "BRL");
   useEffect(() => {
     if (Platform.OS === "web") {
       document.title = name ?? "ARTA Gestão de Serviços";

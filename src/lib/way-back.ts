@@ -10,7 +10,7 @@ const PARENTS: [RegExp, string][] = [
   [/^\/settings\/forms\/./, "/settings"],
   [/^\/about(\/|$)/, "/more"],
   [
-    /^\/(partners|team|settings|connections|account|assistant|platform)$/,
+    /^\/(partners|team|settings|connections|account|assistant|platform|history)$/,
     "/more",
   ],
 ];

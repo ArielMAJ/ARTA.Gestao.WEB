@@ -5,13 +5,15 @@ import { SkeletonList } from "@/components/Marks";
 import { Empty, Fetched, Screen } from "@/components/ui";
 import { useRights } from "@/lib/company";
 import { useForms, useSaveForm } from "@/lib/data";
+import { pick } from "@/lib/picked";
+import { goBackTo } from "@/lib/way-back";
 
 const EMPTY = { name: "", icon: "clipboard", fields: [], lines: [] };
 
 /** What is written about one type of service, and how its price is made. */
 export default function FormPage() {
   const { t } = useTranslation();
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, then } = useLocalSearchParams<{ id: string; then?: string }>();
   const { seesSettings, isAdmin } = useRights();
   const forms = useForms();
   const isNew = id === "new";
@@ -35,9 +37,11 @@ export default function FormPage() {
               error={save.error}
               onSave={(body, forget) =>
                 save.mutate(body, {
-                  onSuccess: () => {
+                  onSuccess: (saved) => {
                     forget();
-                    router.replace("/settings");
+                    if (then !== "back") return router.replace("/settings");
+                    pick("form", saved.id);
+                    goBackTo("/services/new");
                   },
                 })
               }

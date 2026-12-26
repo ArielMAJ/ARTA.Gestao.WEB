@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { router, useLocalSearchParams } from "expo-router";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
-import { CopyButton } from "@/components/CopyLink";
+import { CopyButton, ShareButton } from "@/components/CopyLink";
 import { SkeletonList } from "@/components/Marks";
 import {
   Avatar,
@@ -9,6 +10,7 @@ import {
   ConfirmSheet,
   Fetched,
   Field,
+  Loading,
   Panel,
   Row,
   Screen,
@@ -16,9 +18,9 @@ import {
   Sheet,
   Text,
 } from "@/components/ui";
-import { useRights } from "@/lib/company";
+import { useCompany, useRights } from "@/lib/company";
 import { useChange, useTeam } from "@/lib/data";
-import { fullDay } from "@/lib/dates";
+import { dateAndTime, fullDay, today } from "@/lib/dates";
 import { useMe } from "@/lib/me";
 import { useTheme } from "@/lib/theme";
 import type { Role, TeamPerson } from "@/lib/types";
@@ -31,13 +33,22 @@ interface Invited {
   email: string;
 }
 
+/** Someone who was already invited gets another link */
+interface Again {
+  email?: string;
+  role?: Given;
+}
+
 export default function Team() {
   const { t } = useTranslation();
   const theme = useTheme();
   const team = useTeam();
   const me = useMe().data;
   const { isAdmin, changesAll } = useRights();
-  const [inviting, setInviting] = useState(false);
+  const asked = useLocalSearchParams<{ invite?: string }>().invite === "yes";
+  const [inviting, setInviting] = useState<Again | null>(
+    asked && changesAll ? {} : null
+  );
   const [removing, setRemoving] = useState<TeamPerson | null>(null);
   const remove = useChange<number>((id) => [
     `team/${id}`,
@@ -58,15 +69,14 @@ export default function Team() {
     <Screen
       title={t("nav.team")}
       subtitle={t("team.subtitle")}
-      actions={
-        changesAll && (
-          <Button
-            kind="main"
-            icon="user-plus"
-            label={t("team.invite")}
-            onPress={() => setInviting(true)}
-          />
-        )
+      main={
+        changesAll
+          ? {
+              icon: "user-plus",
+              label: t("team.invite"),
+              onPress: () => setInviting({}),
+            }
+          : undefined
       }
     >
       <Failed error={error} />
@@ -93,11 +103,21 @@ export default function Team() {
                     <Text kind="small" tone="muted">
                       {person.email}
                     </Text>
+                    <Text kind="small" tone="muted">
+                      {t("team.since", {
+                        joined: fullDay(today(new Date(person.joined_at))),
+                        seen: dateAndTime(person.seen_at),
+                      })}
+                    </Text>
                   </View>
                   {isAdmin && person.id !== me?.id ? (
                     <View style={{ minWidth: 190 }}>
                       <RoleSelect
-                        value={person.role as Given}
+                        value={
+                          change.isPending && change.variables.id === person.id
+                            ? change.variables.role
+                            : (person.role as Given)
+                        }
                         roles={["admin", "manager", "staff"]}
                         onChange={(role) =>
                           change.mutate({ id: person.id, role })
@@ -135,6 +155,19 @@ export default function Team() {
                     {canTouch(one.role) && (
                       <Button
                         iconOnly
+                        icon="share-2"
+                        label={t("team.again", { email: one.email })}
+                        onPress={() =>
+                          setInviting({
+                            email: one.email,
+                            role: one.role as Given,
+                          })
+                        }
+                      />
+                    )}
+                    {canTouch(one.role) && (
+                      <Button
+                        iconOnly
                         icon="x"
                         label={t("team.cancel", { email: one.email })}
                         onPress={() => cancel.mutate(one.id)}
@@ -147,7 +180,15 @@ export default function Team() {
           </>
         )}
       </Fetched>
-      {inviting && <InviteSheet onClose={() => setInviting(false)} />}
+      {inviting && (
+        <InviteSheet
+          again={inviting}
+          onClose={() => {
+            setInviting(null);
+            if (asked) router.setParams({ invite: undefined });
+          }}
+        />
+      )}
       <ConfirmSheet
         open={!!removing}
         title={t("team.remove", { name: removing?.name })}
@@ -188,16 +229,36 @@ function RoleSelect({
   );
 }
 
-function InviteSheet({ onClose }: { onClose: () => void }) {
+function InviteSheet({
+  again,
+  onClose,
+}: {
+  again: Again;
+  onClose: () => void;
+}) {
   const { t } = useTranslation();
   const { isAdmin } = useRights();
-  const [email, setEmail] = useState("");
-  const [role, setRole] = useState<Given>("staff");
+  const company = useCompany();
+  const [email, setEmail] = useState(again.email ?? "");
+  const [role, setRole] = useState<Given>(again.role ?? "staff");
   const invite = useChange<{ email: string; role: Given }, Invited>((body) => [
     "invitations",
     { body },
   ]);
   const done = invite.data;
+  const { mutate } = invite;
+  useEffect(() => {
+    if (again.email && again.role) {
+      mutate({ email: again.email, role: again.role });
+    }
+  }, [again, mutate]);
+  if (again.email && !done && !invite.error) {
+    return (
+      <Sheet open title={t("team.invite")} onClose={onClose}>
+        <Loading label={t("common.loading")} />
+      </Sheet>
+    );
+  }
   return (
     <Sheet open title={t("team.invite")} onClose={onClose}>
       {done ? (
@@ -213,7 +274,17 @@ function InviteSheet({ onClose }: { onClose: () => void }) {
             editable={false}
             selectTextOnFocus
           />
-          <CopyButton text={done.link} label={t("common.copyLink")} />
+          <Row>
+            <CopyButton text={done.link} label={t("common.copyLink")} />
+            <View style={{ flex: 1 }}>
+              <ShareButton
+                kind="main"
+                link={done.link}
+                text={t("team.shareText", { company: company.name })}
+                label={t("team.share")}
+              />
+            </View>
+          </Row>
           <Text kind="small" tone="muted">
             {t("team.linkText", { email: done.email })}
           </Text>

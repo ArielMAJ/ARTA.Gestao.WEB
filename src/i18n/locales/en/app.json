@@ -28,11 +28,12 @@
     "save": "Save",
     "seconds": "seconds",
     "showMore": "Show more",
-    "sure": "Really delete?",
     "tryAgain": "Try again",
     "unarchive": "Use again",
     "whatIsThis": "What is {{title}}?",
-    "yes": "Yes"
+    "yes": "Yes",
+    "linkCopied": "Link copied",
+    "no": "No"
   },
   "nav": {
     "account": "My account",
@@ -47,14 +48,15 @@
     "platform": "Platform",
     "services": "Services",
     "settings": "Settings",
-    "team": "Team"
+    "team": "Team",
+    "history": "History"
   },
   "about": {
     "link": "About this system, by {{maker}}",
     "what": "Keeps the services and expenses of your company, and works out the price of each one with the rules that it chose.",
     "ai": "You can send a photo of the notebook, an audio or a message. An artificial intelligence reads it and fills in the fields, and nothing is saved before someone checks it.",
     "privacy": "Privacy",
-    "privacyText": "What each company writes is kept apart from the others. Whoever takes care of the platform can see the data to give support, without changing anything, and each visit shows in the settings of the company. Photos and audios are read and not kept.",
+    "privacyText": "What each company writes is kept apart from the others. Who takes care of the platform can see the data to give support, without changing anything. Photos and audios are read and not kept.",
     "who": "Who made it",
     "whoText": "It is a system of {{maker}}, made by {{author}}.",
     "portfolio": "Portfolio",
@@ -223,7 +225,9 @@
     "add": "Register another company",
     "mine": "My companies",
     "change": "{{name}}. Change company",
-    "stopVisit": "Leave {{name}}"
+    "stopVisit": "Leave {{name}}",
+    "currency": "Currency",
+    "deleted": "Deleted companies"
   },
   "templates": {
     "towing": "Towing and taxi",
@@ -298,10 +302,10 @@
     "none": "No expenses here",
     "noneText": "Fuel, salaries, parts, bills: write them down to know how much is left.",
     "count_one": "{{count}} expense",
-    "count_other": "{{count}} expenses"
+    "count_other": "{{count}} expenses",
+    "saved": "Expense saved"
   },
   "fields": {
-    "moneyExample": "0.00",
     "dateExample": "mm/dd/yyyy"
   },
   "features": {
@@ -398,7 +402,7 @@
     "types": {
       "text": "Text",
       "number": "Number",
-      "money": "Amount in reais",
+      "money": "Money",
       "place": "Address",
       "phone": "Phone",
       "plate": "Plate",
@@ -432,10 +436,6 @@
     "history": "Last six months",
     "byPartner": "Who paid the most",
     "byCategory": "Where it was spent",
-    "capture": "Take a photo of the notebook",
-    "captureText": "The system reads, fills in and does the sums",
-    "write": "Write down a service",
-    "writeText": "The price is made at once",
     "count_one": "{{count}} item",
     "count_other": "{{count}} items",
     "begin": "First steps",
@@ -566,13 +566,11 @@
     "price": "Price",
     "notes": "Notes",
     "agreed": "Closed price",
-    "agreedHint": "For a package or an agreed price, without the sum.",
     "agreedTotal": "Agreed price",
     "extra": "Extra",
     "amount": "Amount",
-    "addExtra": "Extra, such as skates",
     "check": "Check the marked fields.",
-    "partnersTip": "Register the prices in Who pays, and they come filled in here."
+    "extraExample": "Tow dolly"
   },
   "services": {
     "one": "Service",
@@ -581,11 +579,9 @@
     "search": "Protocol, plate, customer, city…",
     "byMonth": "By month",
     "none": "No services this month",
-    "noneText": "Take a photo of a page of the notebook to begin.",
+    "noneText": "Write down the first one, and the price is calculated for you.",
     "noneFound": "Nothing found",
     "noneFoundText": "Try another word, another status or another month.",
-    "deleteOne": "Delete this service?",
-    "deleteText": "It can't be undone. If it didn't happen, you can also mark it as cancelled.",
     "billAll": "Mark all as billed",
     "payAll": "Mark all as paid",
     "markAllText_one": "{{count}} service, {{total}}, becomes: {{status}}.",
@@ -607,18 +603,17 @@
     "newCategory": "New category",
     "removeCategory": "Remove {{name}}",
     "company": "About the company",
-    "visits": "Visits of the platform",
-    "visitsText": "When someone who takes care of the system looked at the data of this company.",
-    "noVisits": "None until now.",
     "delete": "Delete company",
     "deleteForever": "Delete forever",
-    "deleteText": "Deletes {{name}} with every service, expense, price and access. It can't be undone. Download the spreadsheets first.",
-    "writeCnpj": "Write {{cnpj}} to confirm"
+    "deleteText": "{{name}} stops opening for everyone. You can bring it back later, in the list of your companies.",
+    "writeCnpj": "Write {{cnpj}} to confirm",
+    "eraseText": "Erases {{name}} with all its services, expenses, prices and people. This can't be undone."
   },
   "share": {
     "title": "Share",
-    "text": "Who only sees their own services sees this one too, without changing anything.",
-    "nobody": "Nobody in the team needs this: everyone already sees every service."
+    "text": "They only look at it, without changing anything. Who has full access already sees every service.",
+    "who": "Who of the team sees it",
+    "whoText": "Choose who else can look at this service."
   },
   "team": {
     "subtitle": "Who gets into the company, and what each person sees.",
@@ -632,7 +627,12 @@
     "emailed": "We sent the invitation to {{email}}. If you prefer, send this link too:",
     "sendLink": "Send this link to the person, by WhatsApp for example:",
     "link": "Link of the invitation",
-    "linkText": "It only works with the account of {{email}}, once, for 7 days."
+    "linkText": "It only works with the account of {{email}}, once, for 7 days.",
+    "inviteSomeone": "Invite someone",
+    "share": "Send",
+    "shareText": "You were invited to {{company}}. Open the link to come in:",
+    "again": "Send {{email}} another link",
+    "since": "Came in on {{joined}}, last here on {{seen}}"
   },
   "credits": {
     "title": "Credits of the AI",
@@ -698,5 +698,178 @@
     "disconnectText": "{{who}} won't open this account anymore. The email and the password still do.",
     "failed": "The login with {{who}} isn't working now. Try again soon, or log in another way.",
     "others": "Other ways to log in"
+  },
+  "add": {
+    "title": "Write down",
+    "photo": "Take a picture",
+    "talk": "Talk",
+    "aiText": "The AI finds out if it is a service, an expense or something to register. You check before saving.",
+    "speak": "Say what happened, what you spent or what to register. Like: “towed Mr. Joe's Gol, 200 for the exit and 60 km”.",
+    "ready": "Done",
+    "paste": "Write",
+    "gallery": "Photos"
+  },
+  "calendar": {
+    "title": "Calendar",
+    "open": "{{name}}: open the calendar",
+    "today": "Today",
+    "yesterday": "Yesterday"
+  },
+  "undo": {
+    "button": "Undo",
+    "restore": "Restore",
+    "done": "It is back",
+    "services": "Service deleted",
+    "expenses": "Expense deleted"
+  },
+  "setup": {
+    "partner": "New payer",
+    "partnerPrices": "Prices agreed with",
+    "category": "New category of expense",
+    "form": "New type of service",
+    "field": "New field in",
+    "saved": "{{name}} saved"
+  },
+  "terms": {
+    "form": {
+      "title": "Type of service",
+      "text": "What was done, such as towing or a taxi ride. Each type has its own fields and its own way of making the price."
+    },
+    "partner": {
+      "title": "Who pays",
+      "text": "The insurer, rental company or customer that you charge. With agreed prices, they come filled in. Someone who pays on the spot is a private customer."
+    },
+    "status": {
+      "title": "Status",
+      "text": "To bill: done, and still not sent to who pays. Billed: sent, and waiting for the money. Paid: the money came in."
+    },
+    "price": {
+      "title": "Price",
+      "text": "It is calculated with what you fill in here. Below you see how the total was made."
+    },
+    "agreed": {
+      "title": "Closed price",
+      "text": "For a package or a price that was agreed. You write only the total, and nothing is calculated."
+    },
+    "extra": {
+      "title": "Extra",
+      "text": "Something charged on top of the price, such as a tow dolly, a toll or a helper. You choose the name and the amount."
+    }
+  },
+  "history": {
+    "subtitle": "What each person did in the company, and what can be brought back.",
+    "open": "See the history",
+    "where": "Part of the system",
+    "what": "Type of change",
+    "who": "Person",
+    "everyone": "Everyone",
+    "all": "All",
+    "none": "Nothing here yet.",
+    "nothing": "empty",
+    "invitedBy": "invited by {{name}}",
+    "by": {
+      "capture": "read by the AI",
+      "assistant": "by the assistant",
+      "mcp": "by a connected app"
+    },
+    "modules": {
+      "services": "Services",
+      "expenses": "Expenses",
+      "partners": "Who pays",
+      "team": "Team",
+      "forms": "Types of service",
+      "settings": "Settings",
+      "connections": "Connections",
+      "logins": "Logins"
+    },
+    "actions": {
+      "created": "Added",
+      "changed": "Changed",
+      "deleted": "Deleted",
+      "restored": "Restored",
+      "invited": "Invited",
+      "cancelled": "Cancelled an invitation",
+      "joined": "Came in",
+      "removed": "Removed",
+      "left": "Left",
+      "logged_in": "Logged in",
+      "shared": "Shared",
+      "exported": "Downloaded"
+    },
+    "did": {
+      "services": {
+        "created": "wrote down a service",
+        "changed": "changed a service",
+        "deleted": "deleted a service",
+        "restored": "restored a service",
+        "shared": "changed who sees a service",
+        "exported": "downloaded the services"
+      },
+      "expenses": {
+        "created": "wrote down an expense",
+        "changed": "changed an expense",
+        "deleted": "deleted an expense",
+        "restored": "restored an expense",
+        "exported": "downloaded the expenses"
+      },
+      "partners": {
+        "created": "registered a payer",
+        "changed": "changed a payer",
+        "deleted": "archived a payer",
+        "restored": "restored a payer"
+      },
+      "team": {
+        "invited": "invited someone",
+        "cancelled": "cancelled an invitation",
+        "joined": "came into the company",
+        "changed": "changed the access of someone",
+        "removed": "removed someone",
+        "left": "left the company"
+      },
+      "forms": {
+        "created": "made a type of service",
+        "changed": "changed a type of service",
+        "deleted": "archived a type of service",
+        "restored": "restored a type of service"
+      },
+      "settings": {
+        "created": "registered the company",
+        "changed": "changed the settings",
+        "deleted": "deleted the company",
+        "restored": "restored the company"
+      },
+      "connections": {
+        "created": "connected an app",
+        "removed": "disconnected an app"
+      },
+      "logins": {
+        "logged_in": "logged in"
+      }
+    },
+    "fields": {
+      "form": "Type of service",
+      "status": "Status",
+      "date": "Date",
+      "partner": "Who pays",
+      "agreed_total": "Closed price",
+      "extras": "Extras",
+      "notes": "Notes",
+      "total": "Total",
+      "category": "Category",
+      "amount": "Amount",
+      "description": "Description",
+      "supplier": "Where or to whom",
+      "paid": "Paid",
+      "name": "Name",
+      "contact": "Contact",
+      "rates": "Agreed prices",
+      "field": "Field",
+      "vocabulary": "How the company writes",
+      "phone": "Phone",
+      "city": "City",
+      "color": "Color",
+      "currency": "Currency",
+      "role": "Access"
+    }
   }
 }

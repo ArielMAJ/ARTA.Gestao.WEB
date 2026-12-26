@@ -6,10 +6,13 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
 import type { Request } from "./api";
 import { useCompany } from "./company";
 import { useSession } from "./session";
+import { toast } from "./toasts";
 import type {
+  Action,
   AdminCompany,
   AdminCredits,
   AiQuality,
@@ -24,6 +27,8 @@ import type {
   FeatureRules,
   Form,
   FormIn,
+  HistoryEvent,
+  Module,
   Overview,
   Page,
   Partner,
@@ -57,7 +62,9 @@ function useOf<T>(
 
 /** Changes something of the company, and asks again for what could be different. */
 export function useChange<Input, Output = void>(
-  toRequest: (input: Input) => [path: string, request?: Request]
+  toRequest: (input: Input) => [path: string, request?: Request],
+  /** Puts the answer in a list at once, without waiting for it to be asked again */
+  keepIn?: "partners" | "forms"
 ) {
   const { id } = useCompany();
   const { request } = useSession();
@@ -67,7 +74,14 @@ export function useChange<Input, Output = void>(
       const [path, options] = toRequest(input);
       return request<Output>(`/companies/${id}/${path}`, options);
     },
-    onSuccess: () => {
+    onSuccess: (output) => {
+      if (keepIn) {
+        const saved = output as { id: string };
+        queries.setQueryData<{ id: string }[]>(
+          ["company", id, keepIn, {}],
+          (all) => all && [...all.filter((one) => one.id !== saved.id), saved]
+        );
+      }
       void queries.invalidateQueries({ queryKey: ["company", id] });
     },
     // Someone else of the company may have used the last ones
@@ -84,9 +98,8 @@ export const useCategories = () => useOf<Category[]>("categories");
 export const usePartners = () => useOf<Partner[]>("partners");
 export const useTeam = (enabled = true) =>
   useOf<Team>("team", undefined, { enabled });
-export const useSettings = () => useOf<Settings>("settings");
-export const useVisitsOfPlatform = () =>
-  useOf<{ name: string; day: string }[]>("visits");
+export const useSettings = (enabled = true) =>
+  useOf<Settings>("settings", undefined, { enabled });
 export const useConnections = () =>
   useOf<{ address: string; connections: Connection[] }>("connections");
 export const useCredits = () => useOf<Credits>("credits");
@@ -141,13 +154,97 @@ export const useSaveService = (id?: string) =>
   useChange<ServiceIn, Service>((body) =>
     id ? [`services/${id}`, { method: "PUT", body }] : ["services", { body }]
   );
-export const useChangeStatus = () =>
-  useChange<{ id: string; status: Status }, Service>(({ id, status }) => [
-    `services/${id}/status`,
-    { method: "PUT", body: { status } },
+
+/**
+ * It changes on the screen at once, and goes back only if it doesn't work. One goes after
+ * the other, so that the last one that was pressed is the one that stays.
+ */
+export function useChangeStatus() {
+  const { id: company } = useCompany();
+  const { request } = useSession();
+  const queries = useQueryClient();
+  const mutationKey = ["company", company, "status"];
+  return useMutation({
+    mutationKey,
+    scope: { id: `status.${company}` },
+    mutationFn: ({ id, status }: { id: string; status: Status }) =>
+      request<Service>(`/companies/${company}/services/${id}/status`, {
+        method: "PUT",
+        body: { status },
+      }),
+    onMutate: async ({ id, status }) => {
+      const key = ["company", company, `services/${id}`, {}];
+      // What was asked before this would bring the old one back
+      await queries.cancelQueries({ queryKey: key });
+      const before = queries.getQueryData<Service>(key);
+      if (before) queries.setQueryData(key, { ...before, status });
+      return { key, before };
+    },
+    onError: (_error, _input, context) => {
+      if (context?.before && queries.isMutating({ mutationKey }) === 1) {
+        queries.setQueryData(context.key, context.before);
+      }
+    },
+    onSettled: () => {
+      if (queries.isMutating({ mutationKey }) === 1) {
+        void queries.invalidateQueries({ queryKey: ["company", company] });
+      }
+    },
+  });
+}
+
+/** Without asking before, as it can be undone right after and also in the history. */
+export function useDelete(kind: "services" | "expenses") {
+  const { t } = useTranslation();
+  const restore = useRestore();
+  const remove = useChange<string>((id) => [
+    `${kind}/${id}`,
+    { method: "DELETE" },
   ]);
-export const useDelete = (kind: "services" | "expenses") =>
-  useChange<string>((id) => [`${kind}/${id}`, { method: "DELETE" }]);
+  return {
+    ...remove,
+    mutate: (id: string, options: { onSuccess?: () => void } = {}) =>
+      remove.mutate(id, {
+        onSuccess: () => {
+          // The page of this one may close now, and the button still has to work
+          toast.show(t(`undo.${kind}`), "info", {
+            label: t("undo.button"),
+            onPress: () => void restore({ kind, id }),
+          });
+          options.onSuccess?.();
+        },
+      }),
+  };
+}
+
+/** Brings back something that was deleted or put away. */
+export function useRestore() {
+  const { id: company } = useCompany();
+  const { request } = useSession();
+  const queries = useQueryClient();
+  const { t } = useTranslation();
+  return async ({ kind, id }: { kind: Module; id: string }) => {
+    const isAway = kind === "partners" || kind === "forms";
+    try {
+      await request(
+        `/companies/${company}/${kind}/${id}/${isAway ? "archive" : "restore"}`,
+        { method: "POST", query: isAway ? { archived: false } : undefined }
+      );
+      toast.show(t("undo.done"), "info");
+    } catch (error) {
+      toast.show((error as Error).message);
+    }
+    await queries.invalidateQueries({ queryKey: ["company", company] });
+  };
+}
+
+export interface HistoryFilters {
+  module?: Module;
+  action?: Action;
+  person_id?: number;
+}
+export const useHistory = (filters: HistoryFilters) =>
+  usePages<HistoryEvent>("history", { ...filters });
 export const useSaveExpense = () =>
   useChange<{ id?: string; expense: ExpenseIn }, Expense>(({ id, expense }) =>
     id
@@ -155,13 +252,22 @@ export const useSaveExpense = () =>
       : ["expenses", { body: expense }]
   );
 export const useSavePartner = (id?: string) =>
-  useChange<PartnerIn, Partner>((body) =>
-    id ? [`partners/${id}`, { method: "PUT", body }] : ["partners", { body }]
+  useChange<PartnerIn, Partner>(
+    (body) =>
+      id ? [`partners/${id}`, { method: "PUT", body }] : ["partners", { body }],
+    "partners"
   );
 export const useSaveForm = (id?: string) =>
-  useChange<FormIn, Form>((body) =>
-    id ? [`forms/${id}`, { method: "PUT", body }] : ["forms", { body }]
+  useChange<FormIn, Form>(
+    (body) =>
+      id ? [`forms/${id}`, { method: "PUT", body }] : ["forms", { body }],
+    "forms"
   );
+export const useSaveSettings = () =>
+  useChange<Settings, Settings>((body) => [
+    "settings",
+    { method: "PUT", body },
+  ]);
 export const useArchive = (kind: "forms" | "partners") =>
   useChange<{ id: string; archived: boolean }>(({ id, archived }) => [
     `${kind}/${id}/archive`,

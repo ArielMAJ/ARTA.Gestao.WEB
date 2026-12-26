@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { router } from "expo-router";
+import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { ApiError, sayError } from "@/lib/api";
@@ -6,9 +7,11 @@ import { useRights } from "@/lib/company";
 import { usePartners } from "@/lib/data";
 import { fullDay, readDay, today } from "@/lib/dates";
 import { useDraft, useKeepDraft } from "@/lib/drafts";
-import { readNumber, writeNumber } from "@/lib/money";
+import { whatIsMissing } from "@/lib/enough";
+import { money, readMoney, writeNumber } from "@/lib/money";
+import { takePicked } from "@/lib/picked";
 import { priceOf } from "@/lib/price";
-import { useIsWide, useTheme } from "@/lib/theme";
+import { useIsWide } from "@/lib/theme";
 import {
   type CaptureRef,
   type Form,
@@ -19,11 +22,27 @@ import {
 } from "@/lib/types";
 import { type Written, beginWith, isNumeric, readWritten } from "@/lib/values";
 import { Bill } from "./Bill";
+import { DateField } from "./DateField";
 import { DraftNotice } from "./DraftNotice";
 import { FieldInput, Unsure } from "./FieldInput";
+import { aligned } from "./Marks";
+import { MoneyField } from "./MoneyField";
 import { Reveal } from "./motion";
-import { Button, Field, Notice, Panel, Row, Select, Text, Toggle } from "./ui";
+import { SaveBar } from "./SaveBar";
 import { Failed } from "./Toasts";
+import {
+  Button,
+  Field,
+  Label,
+  Notice,
+  Panel,
+  Row,
+  Select,
+  Text,
+  Tip,
+  Toggle,
+  useTerm,
+} from "./ui";
 
 /** Addresses don't fit in half of a phone */
 const isLong = ({ type }: FormField) => type === "place" || type === "yes_no";
@@ -136,8 +155,8 @@ function Editor({
 }) {
   const { t } = useTranslation();
   const wide = useIsWide();
-  const theme = useTheme();
-  const { changesAll } = useRights();
+  const term = useTerm();
+  const { changesAll, isAdmin } = useRights();
   const partners = usePartners().data ?? [];
   const usable = forms.filter(
     ({ archived, id }) => !archived || id === service.form_id
@@ -165,9 +184,9 @@ function Editor({
   );
   const extras = page.extras.map((extra) => ({
     name: extra.name.trim(),
-    amount: readNumber(extra.amount),
+    amount: readMoney(extra.amount),
   }));
-  const agreed = page.isAgreed ? readNumber(page.agreed) : "";
+  const agreed = page.isAgreed ? readMoney(page.agreed) : "";
   const day = readDay(page.date);
   const bill = priceOf(
     form,
@@ -180,7 +199,19 @@ function Editor({
     ...fromServer,
     ...(showsProblems ? read.problems : {}),
   };
+  const missing = whatIsMissing(
+    form,
+    {
+      partner_id: page.partner_id || null,
+      notes: page.notes.trim(),
+      values: read.values,
+      status: page.status,
+      agreed_total: agreed || null,
+    },
+    bill.total
+  );
   const isRight =
+    !missing.length &&
     !Object.keys(read.problems).length &&
     !!day &&
     extras.every(({ name, amount }) => name && amount) &&
@@ -211,6 +242,19 @@ function Editor({
       written: { ...page.written, ...toWritten(form, rates) },
     });
   };
+
+  // What was missing, and was registered in its own page
+  useEffect(() => {
+    const newForm = takePicked("form");
+    const newPartner = takePicked("partner");
+    if (newForm && usable.some(({ id }) => id === newForm)) chooseForm(newForm);
+    if (newPartner) choosePartner(newPartner);
+    // Only when the page opens
+    // eslint-disable-next-line
+  }, []);
+  /** What was written stays as a draft. Without one, it would be lost */
+  const goAndAdd = (path: "/partners/new" | "/settings/forms/new") =>
+    router.navigate(`${path}?then=back` as "/");
 
   const save = () => {
     setShowsProblems(true);
@@ -269,25 +313,27 @@ function Editor({
 
   const billPanel = (
     <Panel>
-      <Text kind="heading">{t("service.price")}</Text>
+      <Row style={{ justifyContent: "space-between" }}>
+        <Label kind="heading" tip={term("price")}>
+          {t("service.price")}
+        </Label>
+        <Toggle
+          label={t("service.agreed")}
+          tip={term("agreed")}
+          value={page.isAgreed}
+          onChange={(isAgreed) => set({ isAgreed })}
+        />
+      </Row>
+      <Reveal open={page.isAgreed} gap={12}>
+        <MoneyField
+          label={t("service.agreedTotal")}
+          value={page.agreed}
+          onChange={(text) => set({ agreed: text })}
+          error={showsProblems && !agreed ? sayError("NO_PRICE") : undefined}
+        />
+      </Reveal>
       <Reveal open={!page.isAgreed && prices.length > 0} gap={12}>
         {group(prices)}
-      </Reveal>
-      <Toggle
-        label={t("service.agreed")}
-        hint={t("service.agreedHint")}
-        value={page.isAgreed}
-        onChange={(isAgreed) => set({ isAgreed })}
-      />
-      <Reveal open={page.isAgreed} gap={12}>
-        <Field
-          label={t("service.agreedTotal")}
-          keyboardType="decimal-pad"
-          placeholder={t("fields.moneyExample")}
-          value={page.agreed}
-          onChangeText={(text) => set({ agreed: text })}
-          error={showsProblems && !agreed ? sayError("BAD_NUMBER") : undefined}
-        />
       </Reveal>
       {page.extras.map((extra, index) => {
         const change = (next: Partial<typeof extra>) =>
@@ -298,21 +344,21 @@ function Editor({
           });
         return (
           <Row key={index} style={{ alignItems: "flex-end" }}>
-            <View style={{ flex: 2 }}>
+            <View style={{ flex: 1 }}>
               <Field
                 label={index ? undefined : t("service.extra")}
+                placeholder={t("service.extraExample")}
                 name={t("service.extra")}
                 value={extra.name}
                 onChangeText={(name) => change({ name })}
               />
             </View>
-            <View style={{ flex: 1 }}>
-              <Field
+            <View style={{ flex: 1.15 }}>
+              <MoneyField
                 label={index ? undefined : t("service.amount")}
                 name={t("service.amount")}
-                keyboardType="decimal-pad"
                 value={extra.amount}
-                onChangeText={(amount) => change({ amount })}
+                onChange={(amount) => change({ amount })}
               />
             </View>
             <Button
@@ -329,12 +375,13 @@ function Editor({
       <Row>
         <Button
           icon="plus"
-          label={t("service.addExtra")}
+          label={t("service.extra")}
           disabled={page.extras.length >= 20}
           onPress={() =>
             set({ extras: [...page.extras, { name: "", amount: "" }] })
           }
         />
+        <Tip about={term("extra")} />
       </Row>
       <Bill lines={bill.lines} total={bill.total} />
       {unsure.includes("total") && <Unsure />}
@@ -342,20 +389,30 @@ function Editor({
   );
 
   const saveButton = (
-    <View style={{ gap: 10 }}>
-      <Failed error={error} />
-      <Reveal open={showsProblems && !isRight && !error} gap={10}>
-        <Notice>{t("service.check")}</Notice>
-      </Reveal>
-      <Button
-        kind="main"
-        roomy
-        icon="check"
-        label={saveLabel ?? t("common.save")}
-        busy={isSaving}
-        onPress={save}
-      />
-    </View>
+    <SaveBar
+      label={saveLabel ?? t("common.save")}
+      busy={isSaving}
+      onPress={save}
+      notice={
+        <>
+          <Failed error={error} />
+          <Reveal open={showsProblems && !isRight && !error} gap={8}>
+            <Notice>
+              {missing.length
+                ? missing.map((code) => sayError(code)).join(" ")
+                : t("service.check")}
+            </Notice>
+          </Reveal>
+        </>
+      }
+    >
+      <Text kind="small" tone="muted">
+        {t("bill.total")}
+      </Text>
+      <Text kind="figure" style={[{ fontSize: 20 }, aligned]}>
+        {money(bill.total)}
+      </Text>
+    </SaveBar>
   );
 
   return (
@@ -380,6 +437,15 @@ function Editor({
               <Half wide={wide}>
                 <Select
                   label={t("service.form")}
+                  tip={term("form")}
+                  addNew={
+                    isAdmin && draftId
+                      ? {
+                          label: t("forms.add"),
+                          onPress: () => goAndAdd("/settings/forms/new"),
+                        }
+                      : undefined
+                  }
                   options={usable.map(({ id, name }) => ({
                     value: id,
                     label: name,
@@ -390,11 +456,10 @@ function Editor({
                 {unsure.includes("form_id") && <Unsure />}
               </Half>
               <Half wide={wide}>
-                <Field
+                <DateField
                   label={t("service.date")}
-                  placeholder={t("fields.dateExample")}
                   value={page.date}
-                  onChangeText={(date) => set({ date })}
+                  onChange={(date) => set({ date })}
                   error={day ? undefined : sayError("BAD_DATE")}
                 />
                 {unsure.includes("date") && <Unsure />}
@@ -402,6 +467,15 @@ function Editor({
               <Half wide={wide}>
                 <Select
                   label={t("service.partner")}
+                  tip={term("partner")}
+                  addNew={
+                    changesAll && draftId
+                      ? {
+                          label: t("partners.add"),
+                          onPress: () => goAndAdd("/partners/new"),
+                        }
+                      : undefined
+                  }
                   options={[
                     { value: "", label: t("service.noPartner") },
                     ...partners
@@ -417,6 +491,7 @@ function Editor({
               <Half wide={wide}>
                 <Select
                   label={t("service.status")}
+                  tip={term("status")}
                   options={STATUSES.map((value) => ({
                     value,
                     label: t(`status.${value}`),
@@ -426,19 +501,15 @@ function Editor({
                 />
               </Half>
             </View>
-            {!partners.length && changesAll && (
-              <Text kind="small" tone="muted">
-                {t("service.partnersTip")}
-              </Text>
-            )}
           </Panel>
+          {/* Near the top, as it is what everyone comes to write */}
+          {!wide && billPanel}
           {about.length > 0 && (
             <Panel>
               <Text kind="heading">{t("service.details")}</Text>
               {group(about)}
             </Panel>
           )}
-          {!wide && billPanel}
           <Panel>
             <Field
               label={t("service.notes")}
@@ -448,15 +519,16 @@ function Editor({
               style={{ minHeight: 88, textAlignVertical: "top" }}
             />
           </Panel>
-          {!wide && saveButton}
         </View>
         {wide && (
-          <View style={{ flex: 1, gap: 14, borderColor: theme.edge }}>
+          <View style={{ flex: 1, gap: 14 }}>
             {billPanel}
             {saveButton}
           </View>
         )}
       </View>
+      {/* Beside all the others, so that it can follow the page to its end */}
+      {!wide && saveButton}
     </View>
   );
 }

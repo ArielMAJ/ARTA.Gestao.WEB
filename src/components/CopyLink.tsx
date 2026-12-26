@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Platform, Share } from "react-native";
+import { toast } from "@/lib/toasts";
 import { Button } from "./ui";
 
 const SITE = "https://gestao.artadevs.tech";
@@ -43,11 +44,52 @@ export function CopyButton({
   );
 }
 
-/** The address only opens for who can see it, so it can be sent to anyone. */
-export function CopyLink({ path }: { path: string }) {
+const siteOf = () => (Platform.OS === "web" ? window.location.origin : SITE);
+
+/**
+ * Opens what the device has to send something: WhatsApp, email, and also copying. Where
+ * there is nothing for it, the link is copied.
+ */
+export function ShareButton({
+  path,
+  link = siteOf() + path,
+  text,
+  label,
+  kind,
+  iconOnly,
+}: {
+  /** Of a page. It only opens for who can see it, so it can be sent to anyone */
+  path?: string;
+  link?: string;
+  text: string;
+  label?: string;
+  kind?: "main";
+  iconOnly?: boolean;
+}) {
   const { t } = useTranslation();
-  const site = Platform.OS === "web" ? window.location.origin : SITE;
+  const send = async () => {
+    try {
+      if (Platform.OS !== "web") {
+        await Share.share({ message: `${text}\n${link}` });
+        return;
+      }
+      if (navigator.share) {
+        await navigator.share({ text, url: link });
+        return;
+      }
+    } catch (error) {
+      // Closed without choosing anyone
+      if ((error as Error).name === "AbortError") return;
+    }
+    if (await copyText(link)) toast.show(t("common.linkCopied"), "info");
+  };
   return (
-    <CopyButton iconOnly text={site + path} label={t("common.copyLink")} />
+    <Button
+      kind={kind}
+      iconOnly={iconOnly}
+      icon="share-2"
+      label={label ?? t("share.title")}
+      onPress={send}
+    />
   );
 }
