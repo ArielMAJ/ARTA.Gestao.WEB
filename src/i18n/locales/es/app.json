@@ -766,9 +766,9 @@
     "gaveUp": "El inicio de sesión con {{who}} no se completó.",
     "beginAgain": "Inicio de sesión incompleto. Comience de nuevo.",
     "alreadyHere": "Cuenta existente",
-    "alreadyHereWhy": "Indique la contraseña de la cuenta {{email}} para conectarla a {{who}}. Solo se requiere una vez.",
+    "alreadyHereWhy": "{{email}} ya está registrado. Para conectar la cuenta {{who}}, confirme que la cuenta es suya. Solo se requiere una vez.",
     "isItYou": "Confirme su identidad",
-    "isItYouWhy": "Para conectar la cuenta {{who}}, indique la contraseña de {{email}} en este sistema.",
+    "isItYouWhy": "Para conectar la cuenta {{who}} a {{email}}, confirme que la cuenta es suya.",
     "passwordHere": "Contraseña de este sistema",
     "connectBoth": "Conectar",
     "account": "Cuenta {{who}}",
@@ -777,7 +777,13 @@
     "disconnect": "Desconectar {{who}}",
     "disconnectText": "El inicio de sesión con {{who}} se desactivará. Los demás métodos de acceso siguen disponibles.",
     "failed": "El inicio de sesión con {{who}} no está disponible. Intente más tarde o utilice otro método.",
-    "others": "Métodos de acceso"
+    "others": "Métodos de acceso",
+    "connected": "Su cuenta {{who}} fue conectada.",
+    "sendCode": "Recibir un código por correo",
+    "codeSent": "Código enviado a {{email}}. Revise también la carpeta de spam.",
+    "code": "Código",
+    "codeHint": "Ingrese el código enviado a {{email}}.",
+    "otherWay": "Usar otro método"
   },
   "connected": {
     "text": "Cuentas y contraseña que dan acceso a esta cuenta.",
