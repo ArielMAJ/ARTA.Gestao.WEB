@@ -3,8 +3,8 @@ import { useTranslation } from "react-i18next";
 import { KeyboardAvoidingView, Platform, ScrollView, View } from "react-native";
 import { CreditsLeft } from "@/components/Credits";
 import { Drafts } from "@/components/Drafts";
-import { MediaButtons } from "@/components/MediaButtons";
-import { Button, Chip, Field, Row, Text } from "@/components/ui";
+import { MessageBox } from "@/components/MessageBox";
+import { Button, Chip, Row, Text } from "@/components/ui";
 import { useCompany } from "@/lib/company";
 import { useChange } from "@/lib/data";
 import { today } from "@/lib/dates";
@@ -161,43 +161,14 @@ export default function Assistant() {
           backgroundColor: theme.surface,
         }}
       >
-        <View style={{ width: "100%", maxWidth: 780, gap: 10 }}>
-          <Row gap={8} style={{ alignItems: "flex-end" }}>
-            <View style={{ flex: 1 }}>
-              <Field
-                name={t("assistant.write")}
-                placeholder={t("assistant.write")}
-                multiline
-                value={text}
-                maxLength={4000}
-                onChangeText={setText}
-                onKeyPress={(event) => {
-                  const { key, shiftKey } =
-                    event.nativeEvent as unknown as KeyboardEvent;
-                  if (Platform.OS === "web" && key === "Enter" && !shiftKey) {
-                    event.preventDefault();
-                    say(text);
-                  }
-                }}
-              />
-            </View>
-            <Button
-              kind="main"
-              iconOnly
-              icon="send"
-              label={t("assistant.send")}
-              disabled={!text.trim() && !media.length}
-              busy={talk.isPending}
-              onPress={() => say(text)}
-            />
-          </Row>
-          <MediaButtons
-            compact
-            media={media}
-            onChange={setMedia}
-            onProblem={toast.show}
-          />
-        </View>
+        <MessageBox
+          text={text}
+          onChangeText={setText}
+          media={media}
+          onChangeMedia={setMedia}
+          busy={talk.isPending}
+          onSend={() => say(text)}
+        />
       </View>
     </KeyboardAvoidingView>
   );

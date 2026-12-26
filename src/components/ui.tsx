@@ -27,6 +27,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ApiError } from "@/lib/api";
+import { clock } from "@/lib/email-wait";
 import {
   RADIUS,
   Theme,
@@ -241,6 +242,8 @@ export function Button({
   busy,
   iconOnly,
   roomy,
+  wait = 0,
+  round,
   faces,
 }: {
   label: string;
@@ -259,12 +262,16 @@ export function Button({
   iconOnly?: boolean;
   /** For pages with a single thing to do */
   roomy?: boolean;
+  /** Seconds until it can be pressed, which it counts */
+  wait?: number;
+  /** For an icon inside of a box that already has a border. Only the main one is filled */
+  round?: boolean;
   /** Everything it can show, when it answers in its own place. `label` is the one now */
   faces?: { label: string; icon: IconName }[];
 }) {
   const theme = useTheme();
   const height = useControlHeight();
-  const inactive = disabled || busy;
+  const inactive = disabled || busy || wait > 0;
   const color = brand
     ? brand.ink
     : kind === "main"
@@ -297,26 +304,32 @@ export function Button({
         minHeight: roomy ? 50 : height,
         minWidth: height,
         maxWidth: "100%",
-        paddingHorizontal: iconOnly ? 8 : 14,
+        paddingHorizontal: round ? 0 : iconOnly ? 8 : 14,
         flexDirection: "row",
         alignItems: "center",
         justifyContent: "center",
         gap: brand ? 10 : 6,
-        borderRadius: roomy ? 10 : RADIUS.control,
-        borderWidth: kind === "main" ? 0 : 1,
+        borderRadius: round ? height / 2 : roomy ? 10 : RADIUS.control,
+        borderWidth: kind === "main" || round ? 0 : 1,
         borderColor: brand ? brand.line : theme.line,
         backgroundColor: brand
           ? brand.fill
           : kind === "main"
             ? theme.fill
-            : theme.surface,
+            : round
+              ? "transparent"
+              : theme.surface,
         opacity: inactive ? 0.5 : pressed ? 0.75 : 1,
+        ...(round && FADES),
       })}
     >
       {busy ? (
         <ActivityIndicator size="small" color={color} />
       ) : (
-        (mark ?? (!faces && icon && <Icon name={icon} color={color} />))
+        (mark ??
+        (!faces && icon && (
+          <Icon name={icon} size={round ? 20 : undefined} color={color} />
+        )))
       )}
       {faces ? (
         <Morph names={faces.map((face) => face.label)} shown={label}>
@@ -333,7 +346,52 @@ export function Button({
       ) : (
         !iconOnly && <Swap text={label}>{name}</Swap>
       )}
+      <Countdown seconds={wait} color={color} />
     </Pressable>
+  );
+}
+
+/** Only on the web, from one state to the other */
+const FADES = Platform.select({
+  web: { transitionProperty: "opacity", transitionDuration: "180ms" } as object,
+});
+const COUNTDOWN_WIDTH = 42;
+
+/** Beside the name of a button. It opens and closes little by little. */
+function Countdown({ seconds, color }: { seconds: number; color: string }) {
+  const open = useSmooth(seconds > 0 ? 1 : 0);
+  // While it closes, the last one that it had
+  const last = useRef(0);
+  if (seconds > 0) last.current = seconds;
+  if (!last.current) return null;
+  return (
+    <Animated.View
+      aria-hidden
+      style={{
+        overflow: "hidden",
+        opacity: open,
+        // With the space that the button leaves between its parts
+        marginLeft: open.interpolate({
+          inputRange: [0, 1],
+          outputRange: [-6, 0],
+        }),
+        width: open.interpolate({
+          inputRange: [0, 1],
+          outputRange: [0, COUNTDOWN_WIDTH],
+        }),
+      }}
+    >
+      <Text
+        numberOfLines={1}
+        style={{
+          width: COUNTDOWN_WIDTH,
+          color,
+          fontVariant: ["tabular-nums"],
+        }}
+      >
+        {clock(seconds || 1)}
+      </Text>
+    </Animated.View>
   );
 }
 
