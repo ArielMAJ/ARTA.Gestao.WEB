@@ -62,7 +62,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     (next: string | null) => {
       const before = accountOf(current.current);
       if (accountOf(next) !== before) {
-        queryClient.clear();
+        // Before someone enters there is nothing of anyone, and what is being asked for
+        // would never arrive
+        if (before) queryClient.clear();
         setEmailSent(null);
       }
       setLeft(before);

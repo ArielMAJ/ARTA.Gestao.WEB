@@ -31,6 +31,8 @@ function Page() {
     gcTime: Infinity,
     queryFn: async () => {
       await call("/auth/email-confirmation/confirm", { body: { token } });
+      // The one that is on its way was asked before this, and would be kept
+      await queryClient.cancelQueries({ queryKey: ["me"] });
       await queryClient.invalidateQueries({ queryKey: ["me"] });
       return true;
     },
