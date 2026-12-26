@@ -19,6 +19,7 @@ import type {
   Category,
   Connection,
   CreditLine,
+  CreditUsage,
   CreditRules,
   Credits,
   Expense,
@@ -103,6 +104,8 @@ export const useSettings = (enabled = true) =>
 export const useConnections = () =>
   useOf<{ address: string; connections: Connection[] }>("connections");
 export const useCredits = () => useOf<Credits>("credits");
+export const useCreditUsage = (month: string) =>
+  useOf<CreditUsage>("credits/usage", { month }, { keep: true });
 export const useCreditHistory = () => useOf<CreditLine[]>("credits/history");
 export const useService = (id: string) => useOf<Service>(`services/${id}`);
 

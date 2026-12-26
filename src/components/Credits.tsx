@@ -1,3 +1,4 @@
+import { router } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Linking, View } from "react-native";
@@ -72,13 +73,19 @@ export function CreditsLeft({
         title={t(data.currency ? "credits.money.title" : "credits.title")}
         onClose={() => setOpen(false)}
       >
-        <Details credits={data} />
+        <Details credits={data} onLeave={() => setOpen(false)} />
       </Sheet>
     </View>
   );
 }
 
-function Details({ credits }: { credits: Credits }) {
+function Details({
+  credits,
+  onLeave,
+}: {
+  credits: Credits;
+  onLeave?: () => void;
+}) {
   const { t } = useTranslation();
   const { currency } = credits;
   const { isAdmin } = useRights();
@@ -127,13 +134,21 @@ function Details({ credits }: { credits: Credits }) {
           })}
         </Text>
       )}
+      <Button
+        icon="bar-chart-2"
+        label={t("usage.see")}
+        onPress={() => {
+          onLeave?.();
+          router.navigate("/usage" as "/");
+        }}
+      />
       <GetMore credits={credits} />
       {isAdmin && <History currency={currency} />}
     </View>
   );
 }
 
-function GetMore({ credits }: { credits: Credits }) {
+export function GetMore({ credits }: { credits: Credits }) {
   const { t } = useTranslation();
   const { name } = useCompany();
   const { email, link } = credits.support;
@@ -168,7 +183,7 @@ function GetMore({ credits }: { credits: Credits }) {
   );
 }
 
-function History({ currency }: Pick<Credits, "currency">) {
+export function History({ currency }: Pick<Credits, "currency">) {
   const { t } = useTranslation();
   const history = useCreditHistory();
   return (

@@ -48,7 +48,8 @@
     "services": "Serviços",
     "settings": "Configurações",
     "team": "Equipe",
-    "history": "Histórico"
+    "history": "Histórico",
+    "usage": "Consumo da IA"
   },
   "about": {
     "link": "Sobre este sistema, por {{maker}}",
@@ -1124,5 +1125,21 @@
       "team": "Ex.: convide ana@exemplo.com como gerente",
       "history": "Ex.: restaure a despesa excluída ontem"
     }
+  },
+  "usage": {
+    "see": "Ver consumo",
+    "title": "Consumo da IA",
+    "text": "Quanto a empresa utilizou com leituras e perguntas à IA em cada mês. Usos que falharam não são cobrados e não aparecem aqui.",
+    "used": "Utilizado no mês",
+    "left": "Disponível",
+    "uses": "Usos",
+    "each": "Média por uso",
+    "byDay": "Por dia",
+    "most": "Maior consumo em {{day}}: {{amount}}",
+    "byAction": "Por tipo de uso",
+    "count_one": "{{count}} uso",
+    "count_other": "{{count}} usos",
+    "none": "Nenhum uso neste mês",
+    "noneText": "As leituras e as perguntas à IA aparecem aqui."
   }
 }

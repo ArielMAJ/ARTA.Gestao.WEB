@@ -27,6 +27,7 @@ export interface Section {
     | "settings"
     | "connections"
     | "history"
+    | "usage"
     | "platform"
     | "account";
   icon: IconName;
@@ -38,6 +39,7 @@ export function useSections(): Section[] {
   const user = useMe().data;
   const hasAssistant = useFeature("ai-assistant");
   const hasMcp = useFeature("mcp");
+  const hasCredits = useFeature("ai-capture") || hasAssistant;
   const all: [boolean, Section][] = [
     [true, { href: "/", label: "home", icon: "home" }],
     [true, { href: "/services", label: "services", icon: "clipboard" }],
@@ -50,6 +52,10 @@ export function useSections(): Section[] {
     [seesAll, { href: "/team", label: "team", icon: "users" }],
     [seesSettings, { href: "/settings", label: "settings", icon: "sliders" }],
     [seesSettings, { href: "/history", label: "history", icon: "clock" }],
+    [
+      seesAll && hasCredits,
+      { href: "/usage", label: "usage", icon: "bar-chart-2" },
+    ],
     [
       hasMcp && canWrite,
       { href: "/connections", label: "connections", icon: "link" },

@@ -48,7 +48,8 @@
     "services": "Services",
     "settings": "Settings",
     "team": "Team",
-    "history": "History"
+    "history": "History",
+    "usage": "AI usage"
   },
   "about": {
     "link": "About this system, by {{maker}}",
@@ -1117,5 +1118,21 @@
       "team": "E.g.: invite ana@example.com as a manager",
       "history": "E.g.: restore the expense deleted yesterday"
     }
+  },
+  "usage": {
+    "see": "See usage",
+    "title": "AI usage",
+    "text": "How much the company used on AI readings and questions each month. Uses that failed are not charged and don't show here.",
+    "used": "Used this month",
+    "left": "Available",
+    "uses": "Uses",
+    "each": "Average per use",
+    "byDay": "By day",
+    "most": "Highest usage on {{day}}: {{amount}}",
+    "byAction": "By type of use",
+    "count_one": "{{count}} use",
+    "count_other": "{{count}} uses",
+    "none": "No usage this month",
+    "noneText": "AI readings and questions show here."
   }
 }

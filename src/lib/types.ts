@@ -451,6 +451,19 @@ export interface Credits {
   support: { name: string; email: string; link: string };
 }
 
+interface Used {
+  credits: number;
+  uses: number;
+}
+
+/** Of a company in a month */
+export interface CreditUsage extends Used {
+  month: string;
+  by_action: (Used & { action: CreditAction })[];
+  /** Only the ones with something */
+  by_day: (Used & { day: string })[];
+}
+
 export interface CreditLine {
   id: number;
   amount: number;
