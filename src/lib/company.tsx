@@ -57,7 +57,7 @@ export function CompanyProvider({ children }: { children: ReactNode }) {
   setCurrency(company?.currency ?? "BRL");
   useEffect(() => {
     if (Platform.OS === "web") {
-      document.title = name ?? "ARTA Gestão de Serviços";
+      document.title = name ?? "ARTA Gestão de Empresas";
     }
   }, [name]);
 
