@@ -238,7 +238,12 @@
     "notRead_other": "{{count}} no procesados",
     "results_one": "{{count}} resultado",
     "results_other": "{{count}} resultados",
-    "more": "Nuevo envío"
+    "more": "Nuevo envío",
+    "readingMany_one": "Procesando {{count}} archivo",
+    "readingMany_other": "Procesando {{count}} archivos en conjunto",
+    "failedMany_one": "{{count}} archivo no procesado",
+    "failedMany_other": "{{count}} archivos no procesados",
+    "together": "Todo en este envío se analiza en conjunto: un audio puede explicar una foto."
   },
   "colors": {
     "blue": "Azul",
@@ -615,7 +620,23 @@
       "longest_audio": "Duración máxima del audio (segundos)",
       "photo_mb": "Tamaño máximo de la foto (MB)",
       "files": "Archivos por envío"
-    }
+    },
+    "usedMoney": "Utilizado hoy: {{amount}}.",
+    "wrongMoney": "Ingrese un valor de hasta 10.000,00.",
+    "holds": "Valor reservado antes de cada uso (aproximado, visible para las empresas)",
+    "hasMoney": "Saldo de {{credits}}, más {{free}} gratuitos. Utilizado hoy: {{today}}.",
+    "amountMoney": "Valor",
+    "metered": "Cobro por consumo",
+    "meteredText": "Valor cobrado: mínimo + costo del modelo × cotización del dólar × multiplicador, redondeado hacia arriba. Solo los administradores de la plataforma ven estos números.",
+    "meter": {
+      "rate": "Cotización del dólar",
+      "times": "Multiplicador del costo",
+      "minimum": "Mínimo por uso",
+      "step": "Redondear a múltiplos de",
+      "most": "Máximo por uso"
+    },
+    "meterExample": "Un uso que cuesta {{cost}} se cobra {{price}}.",
+    "meterWrong": "Verifique los valores del cobro por consumo."
   },
   "preferences": {
     "title": "Idioma y apariencia",
@@ -755,6 +776,18 @@
       "gift": "Ajuste de la plataforma",
       "use": "Uso",
       "refund": "Reembolso"
+    },
+    "near": "{{what}}: cerca de {{price}}",
+    "money": {
+      "title": "Saldo de IA",
+      "own": "Saldo",
+      "what": "Cada lectura o pregunta se cobra según el contenido analizado: los valores mostrados son aproximados, y el valor exacto queda en el historial. No se cobra en caso de falla, y los registros manuales son gratuitos.",
+      "today": "Utilizado hoy",
+      "over": "Saldo insuficiente. El registro manual sigue disponible.",
+      "getMore": "Para agregar saldo, contacte al soporte o apoye el proyecto en GitHub.",
+      "ask": "Solicitar saldo",
+      "welcome": "Saldo inicial",
+      "subject": "Solicitud de saldo: {{name}}"
     }
   },
   "arta": {
@@ -810,7 +843,8 @@
     "ai": "Registro automático",
     "sending": {
       "image": "Enviando foto…",
-      "audio": "Enviando audio…"
+      "audio": "Enviando audio…",
+      "images": "Enviando fotos…"
     }
   },
   "calendar": {

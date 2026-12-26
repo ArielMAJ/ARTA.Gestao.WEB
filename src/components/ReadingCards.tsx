@@ -44,7 +44,11 @@ export function ReadingCard({ job }: { job: Job }) {
         )}
         <View style={{ flex: 1, gap: 3 }}>
           <Text kind="strong">
-            {t(`capture.${isFailed ? "failed" : "reading"}.${job.kind}`)}
+            {(job.count ?? 0) > 1
+              ? t(isFailed ? "capture.failedMany" : "capture.readingMany", {
+                  count: job.count,
+                })
+              : t(`capture.${isFailed ? "failed" : "reading"}.${job.kind}`)}
           </Text>
           <Text kind="small" tone="muted">
             {isFailed ? job.problem : t("capture.readingText")}

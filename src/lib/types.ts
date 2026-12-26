@@ -446,6 +446,8 @@ export interface Credits {
   day_resets_at: string;
   unlimited: boolean;
   prices: Record<CreditAction, number>;
+  /** When each credit is a cent of it, and `prices` are about how much each use is */
+  currency?: string | null;
   support: { name: string; email: string; link: string };
 }
 
@@ -469,6 +471,17 @@ export interface AdminCredits extends Credits {
   history: CreditLine[];
 }
 
+/** How a price comes from what the use cost. Only admins of the platform see it */
+export interface Metered {
+  currency: string;
+  /** How much one dollar is */
+  rate: number;
+  times: number;
+  minimum: number;
+  step: number;
+  most: number;
+}
+
 export interface CreditRules {
   starting_credits: number;
   allowance: number;
@@ -476,4 +489,5 @@ export interface CreditRules {
   owner_daily_limit: number | null;
   project_daily_limit: number | null;
   prices: Record<CreditAction, number>;
+  metered?: Metered | null;
 }

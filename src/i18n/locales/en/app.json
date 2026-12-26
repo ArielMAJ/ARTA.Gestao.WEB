@@ -238,7 +238,12 @@
     "notRead_other": "{{count}} not processed",
     "results_one": "{{count}} result",
     "results_other": "{{count}} results",
-    "more": "New request"
+    "more": "New request",
+    "readingMany_one": "Processing {{count}} file",
+    "readingMany_other": "Processing {{count}} files together",
+    "failedMany_one": "{{count}} file not processed",
+    "failedMany_other": "{{count}} files not processed",
+    "together": "Everything in this request is analyzed together: an audio recording can explain a photo."
   },
   "colors": {
     "blue": "Blue",
@@ -614,7 +619,23 @@
       "longest_audio": "Maximum audio length (seconds)",
       "photo_mb": "Maximum photo size (MB)",
       "files": "Files per upload"
-    }
+    },
+    "usedMoney": "Used today: {{amount}}.",
+    "wrongMoney": "Enter an amount of up to 10,000.00.",
+    "holds": "Amount held before each use (approximate, shown to companies)",
+    "hasMoney": "Balance of {{credits}}, plus {{free}} free. Used today: {{today}}.",
+    "amountMoney": "Amount",
+    "metered": "Charge by consumption",
+    "meteredText": "Price charged: minimum + model cost × dollar rate × multiplier, rounded up. Only platform administrators see these numbers.",
+    "meter": {
+      "rate": "Dollar rate",
+      "times": "Cost multiplier",
+      "minimum": "Minimum per use",
+      "step": "Round up to multiples of",
+      "most": "Maximum per use"
+    },
+    "meterExample": "A use that costs {{cost}} is charged {{price}}.",
+    "meterWrong": "Check the values of the charge by consumption."
   },
   "preferences": {
     "title": "Language and appearance",
@@ -748,6 +769,18 @@
       "gift": "Platform adjustment",
       "use": "Use",
       "refund": "Refund"
+    },
+    "near": "{{what}}: about {{price}}",
+    "money": {
+      "title": "AI balance",
+      "own": "Balance",
+      "what": "Each reading or question is charged according to the content analyzed: the prices shown are approximate, and the exact one is in the history. Nothing is charged when it fails, and entries made by hand are free.",
+      "today": "Used today",
+      "over": "Insufficient balance. You can still add entries by hand.",
+      "getMore": "To add to your balance, contact support or sponsor the project on GitHub.",
+      "ask": "Request balance",
+      "welcome": "Initial balance",
+      "subject": "Balance request: {{name}}"
     }
   },
   "arta": {
@@ -803,7 +836,8 @@
     "ai": "Automatic entry",
     "sending": {
       "image": "Sending photo…",
-      "audio": "Sending audio…"
+      "audio": "Sending audio…",
+      "images": "Sending photos…"
     }
   },
   "calendar": {

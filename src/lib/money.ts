@@ -24,6 +24,14 @@ export const symbol = (): string =>
 export const money = (value: string | number): string =>
   inCurrency().format(Number(value));
 
+/** Of a currency that isn't the one of the company */
+export const cents = (amount: number, of: string): string =>
+  new Intl.NumberFormat(i18n.language, {
+    style: "currency",
+    currency: of,
+    currencyDisplay: "narrowSymbol",
+  }).format(amount / 100);
+
 /** Without the cents, for big numbers in small places */
 export const shortMoney = (value: string | number): string =>
   inCurrency(0).format(Number(value));

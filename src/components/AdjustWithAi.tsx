@@ -71,7 +71,7 @@ function AdjustSheet({
   const job = jobs.find((one) => one.id === id);
   useEffect(() => () => watch(null), []); // eslint-disable-line
   const send = (media: Media[], note: string) => {
-    const [first] = start(media, note, { about });
+    const first = start(media, note, { about });
     watch(first);
     setId(first);
   };
@@ -132,8 +132,7 @@ function AskSheet({
           disabled={!media.length && !note.trim()}
           onPress={() => {
             toast.clear();
-            // One recording is one request
-            onSend(media.slice(-1), note.trim());
+            onSend(media, note.trim());
           }}
         />
       }

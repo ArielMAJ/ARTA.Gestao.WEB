@@ -16,7 +16,7 @@ import { ApiError, sayError } from "./api";
 import { useCompany } from "./company";
 import { today } from "./dates";
 import { type Job, leftOf, readJobs } from "./jobs";
-import type { Media } from "./media";
+import { type Media, fitTogether } from "./media";
 import { useSession } from "./session";
 import { settings } from "./settings-storage";
 import { toast } from "./toasts";
@@ -31,7 +31,7 @@ export interface Target {
 interface Readings {
   jobs: Job[];
   /** `of` is what changes, when it isn't something new */
-  start: (media: Media[], note: string, of?: Target) => string[];
+  start: (media: Media[], note: string, of?: Target) => string;
   /** Who is looking at this one doesn't need to be told that it is ready */
   watch: (id: string | null) => void;
   retry: (id: string) => void;
@@ -48,7 +48,7 @@ interface Readings {
 }
 
 interface Sent {
-  media?: Media;
+  media: Media[];
   note: string;
   of?: Target;
 }
@@ -83,6 +83,8 @@ export function ReadingsProvider({ children }: { children: ReactNode }) {
   const all = useRef<Job[]>([]);
   const sent = useRef(new Map<string, Sent>());
   const isHere = useRef(true);
+  /** Until then, saving would lose the ones that were kept */
+  const isLoaded = useRef(false);
   const isClosing = useRef(false);
   const watched = useRef<string | null>(null);
   const path = usePathname();
@@ -93,6 +95,7 @@ export function ReadingsProvider({ children }: { children: ReactNode }) {
     (next: (jobs: Job[]) => Job[]) => {
       all.current = next(all.current);
       setJobs(all.current);
+      if (!isLoaded.current) return;
       settings.save(key, JSON.stringify(all.current)).catch(() => null);
     },
     [key]
@@ -177,7 +180,9 @@ export function ReadingsProvider({ children }: { children: ReactNode }) {
           JSON.stringify({ kind, fields, changes: changes ?? [] })
         );
       }
-      if (media) body.append("files", media.part as Blob, "file");
+      for (const { part } of await fitTogether(media)) {
+        body.append("files", part as Blob, "file");
+      }
       const began = Date.now();
       try {
         arrived(
@@ -217,11 +222,12 @@ export function ReadingsProvider({ children }: { children: ReactNode }) {
       .read(key)
       .catch(() => null)
       .then((text) => {
+        isLoaded.current = true;
         const known = new Set(all.current.map(({ id }) => id));
         const kept = readJobs(text, Date.now()).filter(
           ({ id }) => !known.has(id)
         );
-        if (!kept.length) return;
+        if (!kept.length && !known.size) return;
         change((jobs) => [...jobs, ...kept]);
         kept
           .filter(({ state }) => state === "reading")
@@ -237,12 +243,13 @@ export function ReadingsProvider({ children }: { children: ReactNode }) {
   const value = useMemo<Readings>(() => {
     const begin = (what: Sent) => {
       const id = newId();
-      const { media } = what;
+      const [first] = what.media;
       sent.current.set(id, what);
       change((jobs) => [
         {
           id,
-          kind: media?.kind ?? "text",
+          kind: first?.kind ?? "text",
+          count: what.media.length,
           state: "reading",
           began: Date.now(),
           done: [],
@@ -262,18 +269,15 @@ export function ReadingsProvider({ children }: { children: ReactNode }) {
     };
     return {
       jobs,
-      // Each photo goes alone, so that one that fails doesn't lose the others
-      start: (media, note, of) =>
-        media.length
-          ? media.map((one) => begin({ media: one, note, of }))
-          : [begin({ note, of })],
+      // Together, as an audio can explain a photo
+      start: (media, note, of) => begin({ media, note, of }),
       watch: (id) => {
         watched.current = id;
       },
       canRetry: (id) => sent.current.has(id),
       photoOf: (id) => {
-        const media = sent.current.get(id)?.media;
-        return media?.kind === "image" ? media.uri : undefined;
+        const media = sent.current.get(id)?.media ?? [];
+        return media.find(({ kind }) => kind === "image")?.uri;
       },
       retry: (id) => {
         const again = sent.current.get(id);

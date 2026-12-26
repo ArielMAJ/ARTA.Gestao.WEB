@@ -124,6 +124,11 @@ export default function CapturePage() {
             onChangeText={setNote}
             style={{ minHeight: 96, textAlignVertical: "top" }}
           />
+          <Reveal open={media.length + (note.trim() ? 1 : 0) > 1} gap={14}>
+            <Text kind="small" tone="muted">
+              {t("capture.together")}
+            </Text>
+          </Reveal>
           <Button
             kind="main"
             roomy

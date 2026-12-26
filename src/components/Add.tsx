@@ -131,11 +131,11 @@ export function QuickAdd({
   const { openExpense } = useAdd();
   const { start } = useReadings();
   const { files } = useLimits();
-  const [sending, setSending] = useState<Media["kind"] | null>(null);
+  const [sending, setSending] = useState<Media["kind"] | "images" | null>(null);
   const read = (media: Media[]) => {
     if (!media.length) return;
     start(media, "");
-    setSending(media[0].kind);
+    setSending(media.length > 1 ? "images" : media[0].kind);
   };
   // Long enough to be read. It is sent meanwhile, also when this is closed
   const leave = useRef(() => {});
@@ -173,7 +173,7 @@ export function QuickAdd({
             }}
           >
             <Icon
-              name={kind === "image" ? "image" : "mic"}
+              name={kind === "audio" ? "mic" : "image"}
               size={26}
               color={theme.accent}
             />

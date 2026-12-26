@@ -41,3 +41,6 @@ export async function fromRecording(uri: string): Promise<Media> {
     part: { uri, name: "audio.m4a", type: "audio/mp4" },
   };
 }
+
+/** What a request can have. Here the photos are always small enough */
+export const fitTogether = async (media: Media[]): Promise<Media[]> => media;
