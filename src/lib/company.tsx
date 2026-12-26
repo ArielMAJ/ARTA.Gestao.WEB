@@ -10,6 +10,7 @@ import { Platform } from "react-native";
 import { COLOR_NAMES, type Color } from "./colors";
 import { useMe } from "./me";
 import { setCurrency } from "./money";
+import { rightsOf } from "./rights";
 import { useSession } from "./session";
 import { settings } from "./settings-storage";
 import { ColorContext } from "./theme";
@@ -98,14 +99,5 @@ export function useCompany(): Company {
 }
 
 export function useRights() {
-  const { role } = useCompany();
-  return {
-    role,
-    isAdmin: role === "admin",
-    /** The settings. The platform looks at them and doesn't change them */
-    seesSettings: role === "admin" || role === "platform",
-    seesAll: role !== "staff",
-    changesAll: role === "admin" || role === "manager",
-    canWrite: role !== "platform",
-  };
+  return rightsOf(useCompany().role);
 }

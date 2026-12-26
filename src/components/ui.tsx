@@ -1313,6 +1313,13 @@ function NotHere() {
   );
 }
 
+/** For what is read or filled in from top to bottom, which would be too long in a line */
+const NARROW = { panels: 560, form: 760 };
+/** So that the column doesn't move sideways when the page gets a scroll bar. Only on the web */
+const steady = Platform.select({
+  web: { scrollbarGutter: "stable both-edges" } as object,
+});
+
 export function Screen({
   title,
   tip,
@@ -1322,6 +1329,7 @@ export function Screen({
   children,
   footer,
   full,
+  narrow,
   upTo,
   top,
 }: {
@@ -1338,6 +1346,8 @@ export function Screen({
   footer?: ReactNode;
   /** For maps and charts, which use all the room there is */
   full?: boolean;
+  /** A single column in the middle, with the title in line with it */
+  narrow?: keyof typeof NARROW;
   /** Offers to go up to here, once it is out of sight on a phone */
   upTo?: { y: number; label: string };
 }) {
@@ -1363,7 +1373,10 @@ export function Screen({
           (({ nativeEvent }) => setIsPast(nativeEvent.contentOffset.y > upTo.y))
         }
         // Without its own layer, so that something inside can cover the whole screen
-        style={Platform.OS === "web" && { transform: "none" }}
+        style={[
+          Platform.OS === "web" && { transform: "none" },
+          narrow && steady,
+        ]}
         contentContainerStyle={{
           padding: around,
           paddingTop: around + insets.top,
@@ -1371,7 +1384,13 @@ export function Screen({
           alignItems: "center",
         }}
       >
-        <View style={{ width: "100%", maxWidth: full ? 1600 : 1160, gap: 14 }}>
+        <View
+          style={{
+            width: "100%",
+            maxWidth: narrow ? NARROW[narrow] : full ? 1600 : 1160,
+            gap: 14,
+          }}
+        >
           {top}
           <Row gap={8} wrap={!wide}>
             {back && (

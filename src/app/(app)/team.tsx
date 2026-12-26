@@ -69,8 +69,8 @@ export default function Team() {
   const error = remove.error ?? cancel.error ?? change.error;
   return (
     <Screen
-      title={t("nav.team")}
-      tip={{ title: t("nav.team"), text: t("team.subtitle") }}
+      title={t("settings.areas.team")}
+      tip={{ title: t("settings.areas.team"), text: t("team.subtitle") }}
       actions={changesAll && <AskAi isShort about="team" />}
       main={
         changesAll
