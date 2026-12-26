@@ -16,6 +16,7 @@ import {
   Text,
   Toggle,
 } from "@/components/ui";
+import { Leaving } from "@/components/motion";
 import { worth } from "@/lib/credits";
 import { useChange, useConnections, useCredits } from "@/lib/data";
 import { dateAndTime } from "@/lib/dates";
@@ -135,7 +136,9 @@ export default function Connections() {
           </>
         )}
       </Fetched>
-      {adding && <KeySheet onClose={() => setAdding(false)} />}
+      <Leaving>
+        {adding && <KeySheet onClose={() => setAdding(false)} />}
+      </Leaving>
     </Screen>
   );
 }

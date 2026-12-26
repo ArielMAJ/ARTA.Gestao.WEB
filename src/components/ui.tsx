@@ -4,6 +4,7 @@ import {
   ComponentProps,
   ComponentRef,
   ReactNode,
+  useEffect,
   useRef,
   useState,
 } from "react";
@@ -42,11 +43,14 @@ import { useWayBack } from "@/lib/way-back";
 import {
   Morph,
   Reveal,
+  Stays,
   Swap,
   Thumb,
   softColor,
+  useRise,
   useSlide,
   useSmooth,
+  useStays,
 } from "./motion";
 
 /** A word and what it means */
@@ -1050,9 +1054,17 @@ export function Checkbox({ on }: { on: boolean }) {
   );
 }
 
+/** How far a dialog in the middle of a large screen comes from */
+const NEAR = 28;
+
+/**
+ * Over the page. On a phone it goes up from the bottom, and closes going down, also by
+ * dragging its top. One that is only there while it is open goes inside of `Leaving`.
+ */
 export function Sheet({
   title,
-  open,
+  open: isAsked,
+  isNext,
   onClose,
   children,
   footer,
@@ -1061,6 +1073,8 @@ export function Sheet({
 }: {
   title: string;
   open: boolean;
+  /** It takes the place of another one, without going up again */
+  isNext?: boolean;
   onClose: () => void;
   children: ReactNode;
   footer?: ReactNode;
@@ -1073,84 +1087,140 @@ export function Sheet({
   const theme = useTheme();
   const wide = useIsWide();
   const insets = useSafeAreaInsets();
-  const area = useVisibleArea(open);
+  const open = useStays() && isAsked;
+  const { isPresent, down, height, onLayout, handle, pressed } = useRise({
+    open,
+    isNext,
+    onClose,
+  });
+  const area = useVisibleArea(isPresent);
+  // While it leaves it shows what it had, and not what is left after it closed
+  const now = { title, action, children, footer };
+  const last = useRef(now);
+  useEffect(() => {
+    if (open) last.current = now;
+  });
+  const shown = open ? now : last.current;
+  const close = () => {
+    if (open) onClose();
+  };
+  const seen = down.interpolate({ inputRange: [0, 1], outputRange: [1, 0] });
   return (
     <Modal
-      visible={open}
+      visible={isPresent}
       transparent
-      animationType="fade"
-      onRequestClose={onClose}
+      animationType="none"
+      onRequestClose={close}
     >
-      <View
-        style={[
-          // Only what the keyboard and the bars of the browser leave to see
-          area
-            ? { position: "absolute", left: 0, right: 0, ...area }
-            : { flex: 1 },
-          {
-            justifyContent: wide ? "center" : "flex-end",
-            alignItems: "center",
-          },
-        ]}
-      >
-        <Pressable
-          accessibilityLabel={t("common.close")}
-          onPress={onClose}
-          style={{
-            position: "absolute",
-            top: 0,
-            right: 0,
-            bottom: 0,
-            left: 0,
-            backgroundColor: "#0C121899",
-          }}
-        />
+      <Stays>
         <View
-          accessibilityViewIsModal
-          style={{
-            width: "100%",
-            maxWidth: 560,
-            maxHeight: "94%",
-            backgroundColor: theme.surface,
-            borderTopLeftRadius: 18,
-            borderTopRightRadius: 18,
-            borderBottomLeftRadius: wide ? 18 : 0,
-            borderBottomRightRadius: wide ? 18 : 0,
-            padding: wide ? 20 : 16,
-            paddingBottom: (wide ? 20 : 14) + insets.bottom,
-            gap: wide ? 14 : 12,
-          }}
+          pointerEvents={open ? "auto" : "none"}
+          style={[
+            // Only what the keyboard and the bars of the browser leave to see
+            area
+              ? { position: "absolute", left: 0, right: 0, ...area }
+              : { flex: 1 },
+            {
+              justifyContent: wide ? "center" : "flex-end",
+              alignItems: "center",
+            },
+          ]}
         >
-          <Row style={{ justifyContent: "space-between" }}>
-            <Text kind="heading" accessibilityRole="header" style={{ flex: 1 }}>
-              {title}
-            </Text>
-            {action}
-            <Button
-              iconOnly
-              icon="x"
-              label={t("common.close")}
-              onPress={onClose}
+          <Animated.View
+            style={{ position: "absolute", inset: 0, opacity: seen }}
+          >
+            <Pressable
+              accessibilityLabel={t("common.close")}
+              onPress={close}
+              style={{ flex: 1, backgroundColor: "#0C121899" }}
             />
-          </Row>
-          {scrolls ? (
-            <ScrollView
-              keyboardShouldPersistTaps="handled"
-              // With room around for the line of the field that is chosen, which
-              // would be cut at the sides
-              style={{ flexGrow: 0, flexShrink: 1, margin: -6 }}
-              contentContainerStyle={{ gap: 12, padding: 6 }}
+          </Animated.View>
+          <Animated.View
+            testID="sheet"
+            accessibilityViewIsModal
+            onLayout={onLayout}
+            style={{
+              opacity: wide ? seen : 1,
+              transform: [
+                {
+                  translateY: down.interpolate({
+                    inputRange: [0, 1],
+                    outputRange: [0, wide ? NEAR : height],
+                  }),
+                },
+              ],
+              width: "100%",
+              maxWidth: 560,
+              maxHeight: "94%",
+              backgroundColor: theme.surface,
+              borderTopLeftRadius: 18,
+              borderTopRightRadius: 18,
+              borderBottomLeftRadius: wide ? 18 : 0,
+              borderBottomRightRadius: wide ? 18 : 0,
+              padding: wide ? 20 : 16,
+              paddingBottom: (wide ? 20 : 14) + insets.bottom,
+              gap: wide ? 14 : 12,
+            }}
+          >
+            <View
+              {...(wide ? undefined : handle)}
+              style={[
+                // All of the top, up to its sides
+                !wide && { margin: -16, marginBottom: -12, padding: 16 },
+                !wide && { paddingBottom: 12 },
+                !wide && handle.style,
+              ]}
             >
-              {children}
-            </ScrollView>
-          ) : (
-            <View style={{ flexShrink: 1 }}>{children}</View>
-          )}
-          {footer}
+              {!wide && (
+                <View
+                  aria-hidden
+                  style={{
+                    position: "absolute",
+                    top: 6,
+                    alignSelf: "center",
+                    width: 36,
+                    height: 4,
+                    borderRadius: 2,
+                    backgroundColor: theme.line,
+                  }}
+                />
+              )}
+              <Row style={{ justifyContent: "space-between" }}>
+                <Text
+                  kind="heading"
+                  accessibilityRole="header"
+                  style={{ flex: 1 }}
+                >
+                  {shown.title}
+                </Text>
+                {shown.action}
+                <Button
+                  iconOnly
+                  icon="x"
+                  label={t("common.close")}
+                  onPress={pressed(close)}
+                />
+              </Row>
+            </View>
+            {scrolls ? (
+              <ScrollView
+                keyboardShouldPersistTaps="handled"
+                // With room around for the line of the field that is chosen, which
+                // would be cut at the sides
+                style={{ flexGrow: 0, flexShrink: 1, margin: -6 }}
+                contentContainerStyle={{ gap: 12, padding: 6 }}
+              >
+                {shown.children}
+              </ScrollView>
+            ) : (
+              <View style={{ flexShrink: 1 }}>{shown.children}</View>
+            )}
+            {shown.footer}
+          </Animated.View>
+          {/* On the web they are already over everything */}
+          {isPresent && Platform.OS !== "web" && <Toasts />}
         </View>
-        {/* On the web they are already over everything */}
-        {open && Platform.OS !== "web" && <Toasts />}
-      </View>
+      </Stays>
     </Modal>
   );
 }

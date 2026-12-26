@@ -1,6 +1,9 @@
 import {
   type ComponentRef,
+  Fragment,
   type ReactNode,
+  createContext,
+  useContext,
   useEffect,
   useLayoutEffect,
   useRef,
@@ -17,6 +20,7 @@ import {
   View,
   type ViewStyle,
 } from "react-native";
+import { closesAt, isDragDown } from "@/lib/drag-down";
 
 export const MOVE_MS = 320;
 const FADE_MS = 110;
@@ -24,6 +28,8 @@ const FADE_MS = 110;
 const ANSWER_MS = 200;
 /** Starts and ends slowly, so nothing jumps */
 const EASING = Easing.bezier(0.4, 0, 0.2, 1);
+/** For what is already moving when it is let go, which only slows down */
+const LET_GO = Easing.bezier(0, 0, 0.2, 1);
 
 let still = false;
 AccessibilityInfo.isReduceMotionEnabled().then((value) => (still = value));
@@ -35,14 +41,27 @@ AccessibilityInfo.addEventListener(
 /** Whether the device asks for things to change without moving */
 export const isStill = () => still;
 
-export const go = (value: Animated.Value, toValue: number, duration: number) =>
+export const go = (
+  value: Animated.Value,
+  toValue: number,
+  duration: number,
+  easing = EASING
+) =>
   Animated.timing(value, {
     toValue,
     duration: still ? 0 : duration,
-    easing: EASING,
+    easing,
     // Heights, positions in percentages and colours can't use it
     useNativeDriver: false,
   });
+
+/** Again and again. Never when nothing should move: without a duration it wouldn't end */
+export function repeat(...steps: Animated.CompositeAnimation[]): () => void {
+  if (still) return () => {};
+  const pass = Animated.loop(Animated.sequence(steps));
+  pass.start();
+  return () => pass.stop();
+}
 
 /** A number that goes smoothly to each new value. */
 export function useSmooth(target: number, duration = MOVE_MS): Animated.Value {
@@ -86,11 +105,9 @@ export function Appear({ children }: { children: ReactNode }) {
 export function Going({ color, track }: { color: string; track: string }) {
   const [at] = useState(() => new Animated.Value(0));
   useEffect(() => {
-    const pass = Animated.loop(
-      Animated.sequence([go(at, 1, 1300), go(at, 0, 0)])
-    );
-    pass.start();
-    return () => pass.stop();
+    // In the middle, for when it can't move
+    if (still) at.setValue(0.5);
+    return repeat(go(at, 1, 1300), go(at, 0, 0));
   }, [at]);
   return (
     <View
@@ -190,6 +207,163 @@ export function Reveal({
       )}
     </Animated.View>
   );
+}
+
+/** False while what is inside of `Leaving` goes away */
+const StaysContext = createContext(true);
+export const useStays = () => useContext(StaysContext);
+export const Stays = ({ children }: { children: ReactNode }) => (
+  <StaysContext value={true}>{children}</StaysContext>
+);
+
+/**
+ * For a sheet that is only there while it is open, as in `{isOpen && <SomeSheet />}`: it
+ * stays, as it was, until it has gone down.
+ */
+export function Leaving({
+  children,
+  onGone,
+}: {
+  children: ReactNode;
+  onGone?: () => void;
+}) {
+  const isHere = !!children;
+  const [was, setWas] = useState(isHere);
+  const [isGone, setIsGone] = useState(!isHere);
+  // Each time it opens it begins again, also when the last one is still leaving
+  const [turn, setTurn] = useState(0);
+  if (isHere !== was) {
+    setWas(isHere);
+    setIsGone(false);
+    if (isHere) setTurn(turn + 1);
+  }
+  const last = useRef(children);
+  const latest = useRef(onGone);
+  useEffect(() => {
+    if (isHere) last.current = children;
+    latest.current = onGone;
+  });
+  useEffect(() => {
+    if (isHere || isGone) return;
+    const timer = setTimeout(
+      () => {
+        setIsGone(true);
+        latest.current?.();
+      },
+      still ? 0 : MOVE_MS + 40
+    );
+    return () => clearTimeout(timer);
+  }, [isHere, isGone]);
+  if (!isHere && isGone) return null;
+  return (
+    <StaysContext value={isHere}>
+      <Fragment key={turn}>{isHere ? children : last.current}</Fragment>
+    </StaysContext>
+  );
+}
+
+/**
+ * Goes up from the bottom and back down, and can be dragged down by its top. What it goes
+ * over gets darker with it, also while it is dragged.
+ */
+export function useRise({
+  open,
+  isNext,
+  onClose,
+}: {
+  open: boolean;
+  /** It takes the place of another one, which was already up */
+  isNext?: boolean;
+  onClose: () => void;
+}) {
+  /** From 0, in its place, to 1, out of sight */
+  const [down] = useState(() => new Animated.Value(isNext ? 0 : 1));
+  const [height, setHeight] = useState<number | null>(null);
+  const [isPresent, setIsPresent] = useState(open);
+  if (open && !isPresent) setIsPresent(true);
+  const latest = useRef({ open, height, onClose });
+  useEffect(() => {
+    latest.current = { open, height, onClose };
+  });
+  /** It was let go while it moved */
+  const isLoose = useRef(false);
+
+  const isMeasured = height !== null;
+  useEffect(() => {
+    if (!isPresent || (open && !isMeasured)) return;
+    const animation = go(
+      down,
+      open ? 0 : 1,
+      MOVE_MS,
+      isLoose.current ? LET_GO : EASING
+    );
+    isLoose.current = false;
+    animation.start(({ finished }) => {
+      if (!finished || open) return;
+      setIsPresent(false);
+      setHeight(null);
+    });
+    return () => animation.stop();
+  }, [down, open, isPresent, isMeasured]);
+
+  const [drag] = useState(() => {
+    // On the web, letting go is also a click
+    let isDragged = false;
+    let from = 0;
+    let place = 0;
+    let movedAt = 0;
+    const letGo = (speed: number) => {
+      setTimeout(() => (isDragged = false));
+      const back = () => go(down, 0, MOVE_MS, LET_GO).start();
+      if (!closesAt(place, speed, Date.now() - movedAt)) return back();
+      isLoose.current = true;
+      latest.current.onClose();
+      // Whoever opened it can want it to stay
+      setTimeout(() => {
+        if (!latest.current.open) return;
+        isLoose.current = false;
+        back();
+      }, 60);
+    };
+    const { panHandlers } = PanResponder.create({
+      onMoveShouldSetPanResponderCapture: (_, { dx, dy }) =>
+        latest.current.open && isDragDown(dx, dy),
+      onPanResponderGrant: () => {
+        isDragged = true;
+        movedAt = Date.now();
+        // It can be caught while it still goes up
+        down.stopAnimation((now) => (from = place = now));
+      },
+      onPanResponderMove: (_, { dy }) => {
+        movedAt = Date.now();
+        place = from + dy / (latest.current.height || 1);
+        place = Math.min(1, Math.max(0, place));
+        down.setValue(place);
+      },
+      onPanResponderRelease: (_, { vy }) => letGo(vy),
+      onPanResponderTerminationRequest: () => false,
+      onPanResponderTerminate: () => letGo(0),
+    });
+    return { handlers: panHandlers, isDragged: () => isDragged };
+  });
+
+  return {
+    isPresent,
+    down,
+    /** How far it is when it is out of sight. Until it is known, further than any screen */
+    height: height ?? 4000,
+    onLayout: ({ nativeEvent }: LayoutChangeEvent) =>
+      setHeight(nativeEvent.layout.height),
+    /** For its top */
+    handle: {
+      ...drag.handlers,
+      style: { touchAction: "none", userSelect: "none" } as object,
+    },
+    /** Only when it was a press, and not the end of a drag */
+    pressed: (then: () => void) => () => {
+      if (!drag.isDragged()) then();
+    },
+  };
 }
 
 /**
