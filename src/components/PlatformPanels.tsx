@@ -11,11 +11,13 @@ import {
   useCreditRules,
   useTotals,
 } from "@/lib/data";
+import { onlyOnce } from "@/lib/parts";
 import { worth } from "@/lib/credits";
 import { number } from "@/lib/money";
 import { useTheme } from "@/lib/theme";
 import type { AdminCompany } from "@/lib/types";
 import { CompanyCredits } from "./CreditPanels";
+import { More } from "./LongList";
 import { SkeletonList, aligned } from "./Marks";
 import { Button, Fetched, Field, Panel, Row, Text, Toggle } from "./ui";
 import { Failed } from "./Toasts";
@@ -159,17 +161,19 @@ export function AllCompanies() {
         onChangeText={setSearch}
       />
       <Fetched query={companies} placeholder={<SkeletonList rows={3} />}>
-        {(all) =>
-          all.length ? (
+        {({ pages }) => {
+          const all = onlyOnce(pages);
+          return all.length ? (
             <View style={{ gap: 12 }}>
               {all.map((one) => (
                 <OneCompany key={one.id} company={one} />
               ))}
+              <More pages={companies} count={all.length} />
             </View>
           ) : (
             <Text tone="muted">{t("platform.noneFound")}</Text>
-          )
-        }
+          );
+        }}
       </Fetched>
     </View>
   );

@@ -1,12 +1,13 @@
 import { router } from "expo-router";
-import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, View } from "react-native";
 import { AskAi } from "@/components/AdjustWithAi";
+import { LongList } from "@/components/LongList";
 import { SkeletonList } from "@/components/Marks";
 import { Chip, Empty, Fetched, Icon, Row, Screen, Text } from "@/components/ui";
 import { useRights } from "@/lib/company";
 import { useForms, usePartners } from "@/lib/data";
+import { useKeptList } from "@/lib/kept-list";
 import { money, number } from "@/lib/money";
 import { RADIUS, useTheme } from "@/lib/theme";
 import type { Form, Partner } from "@/lib/types";
@@ -30,7 +31,7 @@ export default function Partners() {
   const { changesAll } = useRights();
   const partners = usePartners();
   const forms = useForms().data ?? [];
-  const [showsOld, setShowsOld] = useState(false);
+  const [{ showsOld }, choose, place] = useKeptList({ showsOld: false });
   const hasOld = partners.data?.some(({ archived_at }) => archived_at);
   return (
     <Screen
@@ -52,7 +53,7 @@ export default function Partners() {
           <Chip
             label={t("common.archived")}
             on={showsOld}
-            onPress={() => setShowsOld(!showsOld)}
+            onPress={() => choose({ showsOld: !showsOld })}
           />
         </Row>
       )}
@@ -62,12 +63,11 @@ export default function Partners() {
             ({ archived_at }) => !!archived_at === showsOld
           );
           return shown.length ? (
-            <View style={{ gap: 8 }}>
-              {shown.map((partner) => {
+            <LongList items={shown} place={place}>
+              {(partner) => {
                 const prices = pricesOf(partner, forms);
                 return (
                   <Pressable
-                    key={partner.id}
                     accessibilityRole="button"
                     onPress={() => router.navigate(`/partners/${partner.id}`)}
                     style={({ pressed }) => ({
@@ -92,8 +92,8 @@ export default function Partners() {
                     <Icon name="chevron-right" color={theme.muted} />
                   </Pressable>
                 );
-              })}
-            </View>
+              }}
+            </LongList>
           ) : (
             <Empty
               title={t("partners.none")}

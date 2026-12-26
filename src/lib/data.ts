@@ -10,6 +10,7 @@ import { useTranslation } from "react-i18next";
 import type { Request } from "./api";
 import { useCompany } from "./company";
 import { useSession } from "./session";
+import { nextOf, onlyOnce } from "./parts";
 import { toast } from "./toasts";
 import type {
   Action,
@@ -108,7 +109,20 @@ export const useConnections = () =>
 export const useCredits = () => useOf<Credits>("credits");
 export const useCreditUsage = (month: string) =>
   useOf<CreditUsage>("credits/usage", { month }, { keep: true });
-export const useCreditHistory = () => useOf<CreditLine[]>("credits/history");
+export function useCreditHistory() {
+  const { id } = useCompany();
+  const { request } = useSession();
+  return useInfiniteQuery({
+    queryKey: ["company", id, "credits/history", {}],
+    staleTime: FRESH_MS,
+    initialPageParam: 0,
+    queryFn: ({ pageParam }) =>
+      request<CreditLine[]>(`/companies/${id}/credits/history`, {
+        query: { offset: pageParam },
+      }),
+    getNextPageParam: nextOf(30),
+  });
+}
 export const useService = (id: string) => useOf<Service>(`services/${id}`);
 
 export const useExpense = (id: string) => useOf<Expense>(`expenses/${id}`);
@@ -156,6 +170,10 @@ export interface ExpenseFilters {
   paid?: boolean;
 }
 
+/** The first one comes fast, and the others leave more to see until the next */
+const NEXT_PAGE = 100;
+
+/** Each page begins after the last one of the page before, whatever changes meanwhile. */
 function usePages<T>(name: string, filters: Request["query"]) {
   const { id } = useCompany();
   const { request } = useSession();
@@ -163,20 +181,20 @@ function usePages<T>(name: string, filters: Request["query"]) {
     queryKey: ["company", id, name, filters],
     staleTime: FRESH_MS,
     placeholderData: keepPreviousData,
-    initialPageParam: 0,
+    initialPageParam: "",
     queryFn: ({ pageParam }) =>
       request<Page<T>>(`/companies/${id}/${name}`, {
-        query: { ...filters, offset: pageParam },
+        query: pageParam
+          ? { ...filters, after: pageParam, limit: NEXT_PAGE }
+          : filters,
       }),
-    getNextPageParam: (last, all) => {
-      const seen = all.reduce((sum, { items }) => sum + items.length, 0);
-      return last.items.length && seen < last.count ? seen : undefined;
-    },
+    getNextPageParam: ({ next }) => next || undefined,
   });
 }
 
-export const itemsOf = <T>(data: InfiniteData<Page<T>> | undefined): T[] =>
-  data?.pages.flatMap(({ items }) => items) ?? [];
+export const itemsOf = <T extends { id: string }>(
+  data: InfiniteData<Page<T>> | undefined
+): T[] => onlyOnce(data?.pages.map(({ items }) => items) ?? []);
 
 export const useServices = (filters: ServiceFilters) =>
   usePages<Service>("services", { ...filters });
@@ -331,8 +349,20 @@ export interface Totals {
 
 export const useTotals = () => useAdmin<Totals>("totals");
 export const useAiQuality = () => useAdmin<AiQuality>("ai");
-export const useAllCompanies = (search: string) =>
-  useAdmin<AdminCompany[]>("companies", { search });
+export function useAllCompanies(search: string) {
+  const { request } = useSession();
+  return useInfiniteQuery({
+    queryKey: ["admin", "companies", { search }],
+    staleTime: FRESH_MS,
+    placeholderData: keepPreviousData,
+    initialPageParam: 0,
+    queryFn: ({ pageParam }) =>
+      request<AdminCompany[]>("/admin/companies", {
+        query: { search, offset: pageParam },
+      }),
+    getNextPageParam: nextOf(50),
+  });
+}
 export const useCreditRules = () =>
   useAdmin<{ rules: CreditRules; used_today: number }>("credits");
 export const useCompanyCredits = (id: string) =>

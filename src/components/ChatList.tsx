@@ -8,6 +8,7 @@ import { shortDay, timeOf } from "@/lib/dates";
 import { RADIUS, useTheme } from "@/lib/theme";
 import { toast } from "@/lib/toasts";
 import type { ChatSummary } from "@/lib/types";
+import { More } from "./LongList";
 import { SkeletonList } from "./Marks";
 import { Pulse } from "./MediaButtons";
 import { Reveal, softColor } from "./motion";
@@ -72,13 +73,7 @@ export function ChatList({
                   ))}
                 </View>
               ))}
-              {chats.hasNextPage && (
-                <Button
-                  label={t("common.showMore")}
-                  busy={chats.isFetchingNextPage}
-                  onPress={() => chats.fetchNextPage()}
-                />
-              )}
+              <More pages={chats} count={all.length} height={44} />
             </View>
           );
         }}
