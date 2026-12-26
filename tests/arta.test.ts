@@ -85,6 +85,24 @@ it("remembers which one it was, and when something went wrong there", async () =
   });
 });
 
+it("keeps what waits while another login shows that the account is theirs", async () => {
+  const waiting = {
+    ticket: "t",
+    email: "ana@example.com",
+    ways: ["google"],
+    provider: "arta" as const,
+  };
+  let address = "";
+  const arta = await open();
+  await arta.goToArta("google", LOGIN, null, (to) => (address = to), waiting);
+  const sent = new URL(address).searchParams;
+  // The ticket isn't for the other site
+  expect(address).not.toContain("ana");
+  const take = await comeBack(`?code=abc&state=${sent.get("state")}`);
+  expect(take()).toMatchObject({ provider: "google", pending: waiting });
+  expect(kept.size).toBe(0);
+});
+
 it("ignores a login that began somewhere else", async () => {
   await begin();
   const take = await comeBack("?code=of-someone-else&state=other");

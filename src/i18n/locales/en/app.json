@@ -758,9 +758,9 @@
     "gaveUp": "The login with {{who}} was not completed.",
     "beginAgain": "Incomplete login. Start again.",
     "alreadyHere": "Existing account",
-    "alreadyHereWhy": "Enter the password of the account {{email}} to connect it to {{who}}. This is required only once.",
+    "alreadyHereWhy": "{{email}} is already registered. To connect the {{who}} account, confirm that the account is yours. This is required only once.",
     "isItYou": "Confirm your identity",
-    "isItYouWhy": "To connect the {{who}} account, enter the password of {{email}} in this system.",
+    "isItYouWhy": "To connect the {{who}} account to {{email}}, confirm that the account is yours.",
     "passwordHere": "Password of this system",
     "connectBoth": "Connect",
     "account": "{{who}} account",
@@ -769,7 +769,13 @@
     "disconnect": "Disconnect {{who}}",
     "disconnectText": "Login with {{who}} will be disabled. The other login methods remain available.",
     "failed": "The login with {{who}} is unavailable. Try again later or use another method.",
-    "others": "Login methods"
+    "others": "Login methods",
+    "connected": "Your {{who}} account was connected.",
+    "sendCode": "Email me a code",
+    "codeSent": "Code sent to {{email}}. Please also check your spam folder.",
+    "code": "Code",
+    "codeHint": "Enter the code sent to {{email}}.",
+    "otherWay": "Use another method"
   },
   "connected": {
     "text": "Accounts and password that open this account.",
