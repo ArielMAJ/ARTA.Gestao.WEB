@@ -32,6 +32,8 @@ export interface Reading {
   captureId: string;
   position: number;
   draft: Draft;
+  /** In another visit */
+  settled?: "saved" | "left";
 }
 
 /** What was saved or left out in this visit, for when the person comes back to this page
@@ -97,7 +99,12 @@ export function Drafts({
 }) {
   const { t } = useTranslation();
   const forms = useForms().data;
-  const [done, setDone] = useState(() => ({ ...settled }));
+  const [done, setDone] = useState(() => ({
+    ...Object.fromEntries(
+      given.flatMap((one) => (one.settled ? [[keyOf(one), one.settled]] : []))
+    ),
+    ...settled,
+  }));
   const [open, setOpen] = useState<string | null>(null);
   const [failed, setFailed] = useState<Record<string, string>>({});
   const { jobs, start, forget } = useReadings();

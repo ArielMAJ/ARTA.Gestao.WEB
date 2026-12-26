@@ -118,7 +118,11 @@
       "change_access": "nível de acesso",
       "remove_person": "remoção da equipe",
       "show_found": "resultado da busca"
-    }
+    },
+    "looking": "Consultando: {{tools}}…",
+    "arrived": "A resposta do assistente está pronta.",
+    "see": "Ver",
+    "filesAgain": "Anexe novamente os arquivos para reenviar."
   },
   "auth": {
     "pitch": "Simplifique a gestão da sua empresa",
@@ -500,7 +504,7 @@
     "toBill": "A lançar",
     "toReceive": "A receber",
     "toPay": "A pagar",
-    "history": "Últimos seis meses",
+    "quiet": "Sem movimento neste período.",
     "byPartner": "Receitas por pagador",
     "byCategory": "Despesas por categoria",
     "count_one": "{{count}} item",
@@ -525,7 +529,11 @@
   },
   "month": {
     "before": "Mês anterior",
-    "after": "Próximo mês"
+    "after": "Próximo mês",
+    "older": "Seis meses anteriores",
+    "newer": "Seis meses seguintes",
+    "period": "{{start}} – {{end}}",
+    "dated": "{{month}} de {{year}}"
   },
   "notHere": {
     "title": "Não encontrado",
@@ -1153,5 +1161,23 @@
     "none": "Nenhum uso neste mês",
     "noneText": "As leituras e as perguntas à IA aparecem aqui.",
     "mcp": "{{price}} a cada 10 consultas feitas por aplicativos conectados."
+  },
+  "chats": {
+    "title": "Conversas",
+    "new": "Nova conversa",
+    "search": "Buscar conversas",
+    "none": "Suas conversas aparecem aqui.",
+    "notFound": "Nenhuma conversa encontrada.",
+    "recent": "Conversas recentes",
+    "all": "Ver todas",
+    "today": "Hoje",
+    "yesterday": "Ontem",
+    "week": "Últimos 7 dias",
+    "older": "Mais antigas",
+    "writing": "Respondendo…",
+    "options": "Opções",
+    "optionsOf": "Opções de {{title}}",
+    "name": "Nome da conversa",
+    "sure": "Excluir esta conversa? Não será possível recuperá-la. O que já foi salvo na empresa permanece."
   }
 }

@@ -54,6 +54,18 @@ export const shortMonth = (month: string): string =>
     .toLocaleDateString(i18n.language, { month: "short" })
     .replace(".", "");
 
+/** "Jul – dez de 2026", with both years when they differ */
+export function periodTitle(start: string, end: string): string {
+  const [from, to] = [start.slice(0, 4), end.slice(0, 4)];
+  const dated = (month: string, year: string) =>
+    i18n.t("month.dated", { month: shortMonth(month), year });
+  const title = i18n.t("month.period", {
+    start: from === to ? shortMonth(start) : dated(start, from),
+    end: dated(end, to),
+  });
+  return title[0].toUpperCase() + title.slice(1);
+}
+
 export const dateAndTime = (iso: string): string =>
   new Date(iso).toLocaleString(i18n.language, {
     dateStyle: "short",
