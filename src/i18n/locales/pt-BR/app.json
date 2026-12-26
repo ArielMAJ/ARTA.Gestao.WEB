@@ -52,16 +52,16 @@
   },
   "about": {
     "link": "Sobre este sistema, por {{maker}}",
-    "headline": "Menos papelada. Mais controle do seu negócio.",
-    "what": "Da anotação ao valor a receber: serviços, despesas e equipe em um só lugar, no celular ou no computador.",
+    "headline": "Chega de passar o caderno a limpo",
+    "what": "Serviços, despesas e equipe ficam no mesmo lugar, e você acompanha tudo pelo celular ou pelo computador.",
     "aiTitle": "Registre em segundos",
-    "ai": "Envie uma foto, um áudio ou uma mensagem. A inteligência artificial preenche tudo, e você apenas confirma.",
-    "priceTitle": "Cobre sempre o valor certo",
-    "price": "O total é calculado com as regras da sua empresa e os preços acordados com cada pagador.",
+    "ai": "Mande uma foto da anotação, um áudio ou uma mensagem. A nossa IA preenche os campos, e você confere antes de salvar.",
+    "priceTitle": "Cobre o valor certo",
+    "price": "O total segue as regras da sua empresa e o preço que você combinou com cada pagador.",
     "moneyTitle": "Saiba quanto falta receber",
-    "money": "Receitas, despesas e saldo do mês sempre atualizados, sem planilhas.",
+    "money": "O resumo do mês mostra o que entrou, o que saiu e quem ainda não pagou.",
     "fitTitle": "Do jeito da sua empresa",
-    "fit": "Tipos de serviço, campos, preços e acessos da equipe definidos por você.",
+    "fit": "Você escolhe os tipos de serviço, os campos, os preços e o que cada pessoa da equipe pode fazer.",
     "contact": "Fale com quem desenvolve",
     "contactText": "Encontrou um problema ou precisa de um recurso novo? Escreva para {{email}}.",
     "bug": "Relatar problema",
@@ -120,8 +120,8 @@
     }
   },
   "auth": {
-    "pitch": "Do papel ao valor a receber, em segundos.",
-    "pitchText": "Envie uma foto ou um áudio. Nossa IA registra o serviço, calcula o valor e organiza tudo. Você só confirma.",
+    "pitch": "Chega de passar o caderno a limpo",
+    "pitchText": "Mande uma foto da anotação ou um áudio contando o serviço, e a nossa IA preenche o registro e calcula quanto você tem a receber.",
     "pageCar": "Gol prata",
     "pageRoute": "Feira p/ Salvador",
     "pageTow": "Reboque",
@@ -167,8 +167,8 @@
       "number": "1 número",
       "symbol": "1 símbolo"
     },
-    "pitchPhone": "Sua empresa sob controle.",
-    "pitchPhoneText": "Nossa IA registra e calcula. Você só confirma."
+    "pitchPhone": "Registre por foto ou áudio",
+    "pitchPhoneText": "A nossa IA preenche e calcula o valor para você."
   },
   "bill": {
     "agreed": "Valor fechado",

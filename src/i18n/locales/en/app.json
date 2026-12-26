@@ -52,16 +52,16 @@
   },
   "about": {
     "link": "About this system, by {{maker}}",
-    "headline": "Less paperwork. More control of your business.",
-    "what": "From the note to the amount you are owed: services, expenses and team in one place, on your phone or computer.",
+    "headline": "No more copying out your notebook",
+    "what": "Services, expenses and your team are in the same place, and you can follow it all from your phone or computer.",
     "aiTitle": "Record it in seconds",
-    "ai": "Send a photo, an audio recording or a message. Artificial intelligence fills everything in, and you just confirm.",
-    "priceTitle": "Always charge the right amount",
-    "price": "Totals are calculated with your company's rules and the prices agreed with each payer.",
+    "ai": "Send a photo of your notes, a recording or a message. Our AI fills in the fields, and you check them before saving.",
+    "priceTitle": "Charge the right amount",
+    "price": "The total follows your company's rules and the price you agreed with each payer.",
     "moneyTitle": "Know what you are still owed",
-    "money": "Income, expenses and the balance of the month always up to date, without spreadsheets.",
+    "money": "The summary of the month shows what came in, what went out and who hasn't paid yet.",
     "fitTitle": "Shaped to your company",
-    "fit": "Types of service, fields, prices and team access, defined by you.",
+    "fit": "You choose the types of service, the fields, the prices and what each person on the team can do.",
     "contact": "Talk to the developer",
     "contactText": "Found a problem or need a new feature? Write to {{email}}.",
     "bug": "Report a problem",
@@ -120,8 +120,8 @@
     }
   },
   "auth": {
-    "pitch": "From paper to the amount you are owed, in seconds.",
-    "pitchText": "Send a photo or an audio recording. Our AI records the service, calculates the price and organizes everything. You just confirm.",
+    "pitch": "No more copying out your notebook",
+    "pitchText": "Send a photo of your notes or a recording about the job, and our AI fills in the record and works out how much you are owed.",
     "pageCar": "Silver Gol",
     "pageRoute": "Feira to Salvador",
     "pageTow": "Towing",
@@ -167,8 +167,8 @@
       "number": "1 number",
       "symbol": "1 symbol"
     },
-    "pitchPhone": "Your company under control.",
-    "pitchPhoneText": "Our AI records and calculates. You just confirm."
+    "pitchPhone": "Record it by photo or voice",
+    "pitchPhoneText": "Our AI fills it in and works out the price for you."
   },
   "bill": {
     "agreed": "Closed price",
