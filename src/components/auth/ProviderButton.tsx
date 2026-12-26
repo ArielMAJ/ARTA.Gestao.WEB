@@ -13,28 +13,12 @@ import { toast } from "@/lib/toasts";
 const GOOGLE_FONT = "GoogleSans-Medium";
 
 /** Goes to Google, Apple, GitHub or ARTA, to log in or to connect the account of who is here. */
-export function ProviderButton({
-  provider,
-  login,
-  label,
-  connecting = null,
-  roomy,
-}: {
-  provider: Provider;
-  login: ArtaLogin;
-  label: string;
-  connecting?: string | null;
-  roomy?: boolean;
-}) {
+export function useGoTo(
+  provider: Provider,
+  login: ArtaLogin,
+  connecting: string | null
+) {
   const { t } = useTranslation();
-  const mode = useMode();
-  const [hasFont] = useFonts(
-    provider === "google"
-      ? {
-          [GOOGLE_FONT]: require("../../../assets/google/GoogleSans-Medium.ttf"),
-        }
-      : {}
-  );
   const [busy, setBusy] = useState(false);
   const go = async () => {
     setBusy(true);
@@ -47,6 +31,29 @@ export function ProviderButton({
     // Coming back with the button of the browser shows this same page
     setTimeout(() => setBusy(false), 8000);
   };
+  return { go, busy };
+}
+
+export function ProviderButton({
+  provider,
+  login,
+  label,
+  roomy,
+}: {
+  provider: Provider;
+  login: ArtaLogin;
+  label: string;
+  roomy?: boolean;
+}) {
+  const { go, busy } = useGoTo(provider, login, null);
+  const mode = useMode();
+  const [hasFont] = useFonts(
+    provider === "google"
+      ? {
+          [GOOGLE_FONT]: require("../../../assets/google/GoogleSans-Medium.ttf"),
+        }
+      : {}
+  );
   return (
     <Button
       mark={<ProviderIcon provider={provider} />}

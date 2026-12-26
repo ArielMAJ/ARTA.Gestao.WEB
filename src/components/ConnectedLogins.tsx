@@ -1,104 +1,152 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import type { ArtaLogin } from "@/lib/arta";
-import { useProviders } from "@/lib/login-methods";
+import {
+  CONNECTED,
+  type Connected,
+  useAskPassword,
+  useConnected,
+} from "@/lib/connected";
+import { useLoginMethods, useProviders } from "@/lib/login-methods";
+import { useFeature, useMe } from "@/lib/me";
 import { NAMES, type Provider } from "@/lib/providers";
 import { useSession } from "@/lib/session";
-import { ProviderButton } from "./auth/ProviderButton";
-import { Button, ConfirmSheet, Fetched, Panel, Row, Text } from "./ui";
+import { RADIUS, useTheme } from "@/lib/theme";
+import { useGoTo } from "./auth/ProviderButton";
+import { ProviderMark } from "./auth/ProviderMark";
+import { Button, ConfirmSheet, Fetched, Icon, Panel, Row, Text } from "./ui";
 import { Failed } from "./Toasts";
 
-const KEY = ["connectedLogins"];
+const MARK = 40;
 
-interface Connected {
-  providers: Provider[];
-  has_password: boolean;
-}
-
-/** The other ways to log in to this same account. Only where there are others. */
+/** Every way to log in to this same account. Only where there is more than the password. */
 export function ConnectedLogins() {
   const { t } = useTranslation();
-  const { request } = useSession();
-  const providers = useProviders();
-  const logins = useQuery({
-    queryKey: KEY,
-    enabled: providers.length > 0,
-    queryFn: () => request<Connected>("/auth/arta"),
-  });
-  if (!providers.length) return null;
+  const hasOthers = useProviders().length > 0;
+  const logins = useConnected();
+  if (!hasOthers) return null;
   return (
-    <Panel style={{ maxWidth: 560, gap: 16 }}>
-      <Text kind="heading">{t("arta.others")}</Text>
-      <Fetched query={logins}>
-        {(found) => (
-          <>
-            {providers.map(({ provider, login }) => (
-              <Other
-                key={provider}
-                provider={provider}
-                login={login}
-                isConnected={found.providers.includes(provider)}
-                hasPassword={found.has_password}
-              />
-            ))}
-          </>
-        )}
-      </Fetched>
+    <Panel style={{ maxWidth: 560 }}>
+      <View style={{ gap: 2 }}>
+        <Text kind="heading">{t("arta.others")}</Text>
+        <Text tone="muted">{t("connected.text")}</Text>
+      </View>
+      <Fetched query={logins}>{(found) => <Logins found={found} />}</Fetched>
     </Panel>
   );
 }
 
+function Logins({ found }: { found: Connected }) {
+  const { t } = useTranslation();
+  const theme = useTheme();
+  const { email } = useMe().data!;
+  const providers = useProviders();
+  const isPasswordOn = !!useLoginMethods()?.password;
+  const canAddPassword = !!useFeature("emails") && isPasswordOn;
+  const hasPassword = isPasswordOn && found.has_password;
+  const add = useAskPassword(email);
+  // Only the ones that are on open the account
+  const usable = providers.filter(({ provider }) =>
+    found.providers.includes(provider)
+  );
+  const only =
+    !hasPassword && usable.length === 1 ? usable[0].provider : undefined;
+  const onlyOne =
+    providers.length > 1
+      ? t(canAddPassword ? "connected.onlyOne" : "connected.onlyOneOther")
+      : t(
+          canAddPassword ? "connected.onlyOnePassword" : "connected.onlyOneNow"
+        );
+  return (
+    // The last line has room that the panel already gives
+    <View style={{ marginBottom: -12 }}>
+      {isPasswordOn && (
+        <Line
+          name={t("connected.password")}
+          mark={
+            <View
+              style={{
+                width: MARK,
+                height: MARK,
+                borderRadius: RADIUS.control + 3,
+                alignItems: "center",
+                justifyContent: "center",
+                backgroundColor: theme.sunken,
+              }}
+            >
+              <Icon name="lock" color={theme.muted} size={18} />
+            </View>
+          }
+          isOn={hasPassword}
+          state={hasPassword ? email : t("connected.noPassword")}
+          error={add.error}
+        >
+          {!hasPassword && canAddPassword && (
+            <Button
+              label={t("connected.addPassword")}
+              busy={add.isPending}
+              onPress={() => add.mutate()}
+            />
+          )}
+        </Line>
+      )}
+      {providers.map(({ provider, login }) => (
+        <Other
+          key={provider}
+          provider={provider}
+          login={login}
+          isConnected={found.providers.includes(provider)}
+          onlyOne={provider === only ? onlyOne : undefined}
+        />
+      ))}
+    </View>
+  );
+}
+
+/** An account of somewhere else that can log in to this one. */
 function Other({
   provider,
   login,
   isConnected,
-  hasPassword,
+  onlyOne,
 }: {
   provider: Provider;
   login: ArtaLogin;
   isConnected: boolean;
-  /** Without one, what is connected can be the only way in */
-  hasPassword: boolean;
+  /** Why it stays, when nothing else opens the account */
+  onlyOne?: string;
 }) {
   const { t } = useTranslation();
   const { request, account } = useSession();
   const queries = useQueryClient();
+  const { go, busy } = useGoTo(provider, login, account);
   const [isLeaving, setIsLeaving] = useState(false);
   const who = NAMES[provider];
+  const name = t("arta.account", { who });
+  const action = t(isConnected ? "connected.disconnect" : "connected.connect");
   const disconnect = useMutation({
     mutationFn: () => request("/auth/arta/disconnect", { body: { provider } }),
-    onSuccess: () => queries.invalidateQueries({ queryKey: KEY }),
+    onSuccess: () => queries.invalidateQueries({ queryKey: CONNECTED }),
     onSettled: () => setIsLeaving(false),
   });
   return (
-    <View style={{ gap: 8 }}>
-      <Text kind="strong">{t("arta.account", { who })}</Text>
-      <Text tone="muted">
-        {isConnected ? t("arta.isConnected") : t("arta.notConnected")}
-      </Text>
-      <Failed error={disconnect.error} />
-      {!isConnected ? (
-        <ProviderButton
-          provider={provider}
-          login={login}
-          connecting={account}
-          // The words that Google and Apple accept in their buttons
-          label={t(provider === "arta" ? "arta.connect" : "arta.continue", {
-            who,
-          })}
-        />
-      ) : (
-        hasPassword && (
-          <Row>
-            <Button
-              label={t("arta.disconnect", { who })}
-              onPress={() => setIsLeaving(true)}
-            />
-          </Row>
-        )
-      )}
+    <Line
+      name={name}
+      mark={<ProviderMark provider={provider} size={MARK} />}
+      isOn={isConnected}
+      state={t(isConnected ? "arta.isConnected" : "arta.notConnected")}
+      why={onlyOne}
+      error={disconnect.error}
+    >
+      <Button
+        label={action}
+        spoken={`${action}: ${name}`}
+        disabled={!!onlyOne}
+        busy={busy}
+        onPress={isConnected ? () => setIsLeaving(true) : go}
+      />
       <ConfirmSheet
         open={isLeaving}
         title={t("arta.disconnect", { who })}
@@ -108,6 +156,68 @@ function Other({
         onConfirm={() => disconnect.mutate()}
         onClose={() => setIsLeaving(false)}
       />
+    </Line>
+  );
+}
+
+/** One way to log in, with its state and what can be done about it. */
+function Line({
+  name,
+  mark,
+  isOn,
+  state,
+  why,
+  error,
+  children,
+}: {
+  name: string;
+  mark: ReactNode;
+  isOn: boolean;
+  state: string;
+  /** What there is to know about its button */
+  why?: string;
+  error?: Error | null;
+  children?: ReactNode;
+}) {
+  const theme = useTheme();
+  return (
+    <View
+      style={{
+        paddingVertical: 12,
+        gap: 8,
+        borderTopWidth: 1,
+        borderTopColor: theme.edge,
+      }}
+    >
+      <Row gap={12} wrap>
+        {/* On a narrow phone, a long button goes below */}
+        <Row gap={12} style={{ flexGrow: 1, flexShrink: 1, flexBasis: 130 }}>
+          {mark}
+          <View style={{ flex: 1, gap: 1 }}>
+            <Text kind="strong">{name}</Text>
+            <Row gap={5}>
+              {isOn && (
+                <Icon name="check-circle" color={theme.income} size={13} />
+              )}
+              <Text
+                kind="small"
+                tone="muted"
+                numberOfLines={1}
+                style={{ flexShrink: 1 }}
+              >
+                {state}
+              </Text>
+            </Row>
+          </View>
+        </Row>
+        {children}
+      </Row>
+      {why && (
+        <Text kind="small" tone="muted">
+          {why}
+        </Text>
+      )}
+      <Failed error={error ?? null} />
     </View>
   );
 }

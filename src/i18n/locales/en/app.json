@@ -740,11 +740,23 @@
     "account": "{{who}} account",
     "isConnected": "Connected",
     "notConnected": "Not connected",
-    "connect": "Connect {{who}} account",
     "disconnect": "Disconnect {{who}}",
-    "disconnectText": "Login with {{who}} will be disabled. Login with email and password remains available.",
+    "disconnectText": "Login with {{who}} will be disabled. The other login methods remain available.",
     "failed": "The login with {{who}} is unavailable. Try again later or use another method.",
     "others": "Login methods"
+  },
+  "connected": {
+    "text": "Accounts and password that open this account.",
+    "password": "Email and password",
+    "noPassword": "No password set",
+    "connect": "Connect",
+    "disconnect": "Disconnect",
+    "addPassword": "Add password",
+    "passwordSent": "A link to set the password has been sent to {{email}}.",
+    "onlyOne": "This is your only login method. Connect another one or add a password to disconnect it.",
+    "onlyOnePassword": "This is your only login method. Add a password to disconnect it.",
+    "onlyOneOther": "This is your only login method. Connect another one to disconnect it.",
+    "onlyOneNow": "This is your only login method and cannot be disconnected."
   },
   "add": {
     "title": "New entry",
