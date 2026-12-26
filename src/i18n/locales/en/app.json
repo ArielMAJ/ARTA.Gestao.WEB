@@ -114,7 +114,11 @@
       "change_access": "access level",
       "remove_person": "removal from team",
       "show_found": "search result"
-    }
+    },
+    "looking": "Checking: {{tools}}…",
+    "arrived": "The assistant's answer is ready.",
+    "see": "View",
+    "filesAgain": "Attach the files again to resend."
   },
   "auth": {
     "pitch": "Simplify how you run your company",
@@ -1166,5 +1170,23 @@
     "none": "No usage this month",
     "noneText": "AI readings and questions show here.",
     "mcp": "{{price}} for every 10 calls made by connected apps."
+  },
+  "chats": {
+    "title": "Conversations",
+    "new": "New conversation",
+    "search": "Search conversations",
+    "none": "Your conversations appear here.",
+    "notFound": "No conversations found.",
+    "recent": "Recent conversations",
+    "all": "View all",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "week": "Last 7 days",
+    "older": "Older",
+    "writing": "Answering…",
+    "options": "Options",
+    "optionsOf": "Options for {{title}}",
+    "name": "Conversation name",
+    "sure": "Delete this conversation? It can't be recovered. Anything already saved in the company stays."
   }
 }
