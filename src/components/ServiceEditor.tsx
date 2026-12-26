@@ -1,5 +1,5 @@
 import { router } from "expo-router";
-import { useEffect, useMemo, useState } from "react";
+import { type ReactNode, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { ApiError, sayError } from "@/lib/api";
@@ -105,6 +105,7 @@ export function ServiceEditor({
   error,
   onSave,
   saveLabel,
+  aside,
 }: {
   forms: Form[];
   service?: Partial<ServiceIn>;
@@ -116,6 +117,8 @@ export function ServiceEditor({
   error: Error | null;
   onSave: (service: ServiceIn, forget: () => void) => void;
   saveLabel?: string;
+  /** Another way of changing it, by the button to save */
+  aside?: (hasUnsaved: boolean) => ReactNode;
 }) {
   const base = JSON.stringify(service);
   const kept = useDraft<Page>(draftId ?? "none", base);
@@ -123,7 +126,7 @@ export function ServiceEditor({
   return (
     <Editor
       {...{ forms, service, draftId, capture, unsure }}
-      {...{ isSaving, error, onSave, saveLabel, base }}
+      {...{ isSaving, error, onSave, saveLabel, aside, base }}
       kept={draftId ? kept : null}
     />
   );
@@ -141,6 +144,7 @@ function Editor({
   error,
   onSave,
   saveLabel,
+  aside,
 }: {
   forms: Form[];
   service: Partial<ServiceIn>;
@@ -153,6 +157,7 @@ function Editor({
   error: Error | null;
   onSave: (service: ServiceIn, forget: () => void) => void;
   saveLabel?: string;
+  aside?: (hasUnsaved: boolean) => ReactNode;
 }) {
   const { t } = useTranslation();
   const wide = useIsWide();
@@ -443,6 +448,7 @@ function Editor({
       label={saveLabel ?? t("common.save")}
       busy={isSaving}
       onPress={save}
+      aside={aside?.(isChanged)}
       notice={
         <>
           <Failed error={error} />

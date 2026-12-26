@@ -1,48 +1,38 @@
 import { Redirect, router } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Pressable, ScrollView, View } from "react-native";
+import { Pressable, View } from "react-native";
+import {
+  HistoryFilters,
+  NOTHING,
+  toFilters,
+} from "@/components/HistoryFilters";
 import { SkeletonList } from "@/components/Marks";
 import { What } from "@/components/What";
 import {
   Avatar,
   Button,
-  Chip,
   Empty,
   Fetched,
   Panel,
   Screen,
-  Select,
   Text,
 } from "@/components/ui";
 import { useRights } from "@/lib/company";
 import { itemsOf, useHistory, useRestore, useTeam } from "@/lib/data";
 import { fullDay, longDay, timeOf, today } from "@/lib/dates";
 import { money } from "@/lib/money";
-import { useIsWide, useTheme } from "@/lib/theme";
-import {
-  ACTIONS,
-  type Action,
-  type HistoryEvent,
-  MODULES,
-  type Module,
-} from "@/lib/types";
+import { useTheme } from "@/lib/theme";
+import type { HistoryEvent, Module } from "@/lib/types";
 
 /** What the people of the company did in it. Only for its admins. */
 export default function History() {
   const { t } = useTranslation();
   const theme = useTheme();
-  const wide = useIsWide();
   const { seesSettings } = useRights();
-  const [module, setModule] = useState<Module | undefined>();
-  const [action, setAction] = useState<Action | undefined>();
-  const [person, setPerson] = useState(0);
+  const [chosen, setChosen] = useState(NOTHING);
   const people = useTeam(seesSettings).data?.people ?? [];
-  const history = useHistory({
-    module,
-    action,
-    person_id: person || undefined,
-  });
+  const history = useHistory(toFilters(chosen));
   const items = itemsOf(history.data);
   const dayOf = ({ created_at }: HistoryEvent) => today(new Date(created_at));
   const days = [...new Set(items.map(dayOf))];
@@ -52,31 +42,14 @@ export default function History() {
       title={t("nav.history")}
       tip={{ title: t("nav.history"), text: t("history.subtitle") }}
     >
-      <Chips
-        label={t("history.where")}
-        all={MODULES.map((one) => [one, t(`history.modules.${one}`)])}
-        chosen={module}
-        onChange={setModule}
+      <HistoryFilters
+        chosen={chosen}
+        onChange={setChosen}
+        people={people}
+        count={
+          history.isPlaceholderData ? undefined : history.data?.pages[0]?.count
+        }
       />
-      <Chips
-        label={t("history.what")}
-        all={ACTIONS.map((one) => [one, t(`history.actions.${one}`)])}
-        chosen={action}
-        onChange={setAction}
-      />
-      {people.length > 1 && (
-        <View style={{ maxWidth: wide ? 320 : undefined }}>
-          <Select
-            label={t("history.who")}
-            options={[
-              { value: 0, label: t("history.everyone") },
-              ...people.map(({ id, name }) => ({ value: id, label: name })),
-            ]}
-            value={person}
-            onChange={setPerson}
-          />
-        </View>
-      )}
       <Fetched query={history} placeholder={<SkeletonList rows={6} />}>
         {() =>
           items.length ? (
@@ -119,42 +92,6 @@ export default function History() {
         }
       </Fetched>
     </Screen>
-  );
-}
-
-function Chips<T extends string>({
-  label,
-  all,
-  chosen,
-  onChange,
-}: {
-  label: string;
-  all: [T, string][];
-  chosen: T | undefined;
-  onChange: (one: T | undefined) => void;
-}) {
-  const { t } = useTranslation();
-  return (
-    <ScrollView
-      horizontal
-      accessibilityLabel={label}
-      showsHorizontalScrollIndicator={false}
-      contentContainerStyle={{ gap: 6 }}
-    >
-      <Chip
-        label={t("history.all")}
-        on={!chosen}
-        onPress={() => onChange(undefined)}
-      />
-      {all.map(([value, name]) => (
-        <Chip
-          key={value}
-          label={name}
-          on={chosen === value}
-          onPress={() => onChange(chosen === value ? undefined : value)}
-        />
-      ))}
-    </ScrollView>
   );
 }
 

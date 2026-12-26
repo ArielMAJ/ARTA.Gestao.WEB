@@ -131,7 +131,7 @@ export default function Assistant() {
             <View style={{ gap: 12 }}>
               <Text tone="muted">{t("assistant.intro")}</Text>
               <View style={{ gap: 8, alignItems: "flex-start" }}>
-                {(["one", "two", "three"] as const).map((which) => (
+                {(["one", "two", "four", "three"] as const).map((which) => (
                   <Chip
                     key={which}
                     on={false}

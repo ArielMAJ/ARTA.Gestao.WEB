@@ -570,6 +570,8 @@ export interface Option<T extends string | number> {
   label: string;
   /** In lists, before the label */
   picture?: ReactNode;
+  /** In lists, what it means */
+  hint?: string;
 }
 
 /** A few options, all visible: press one, or drag the chosen one. */
@@ -788,7 +790,16 @@ export function Select<T extends string | number>({
               }}
             >
               {item.picture}
-              <Text style={{ flex: 1 }}>{item.label}</Text>
+              <View style={{ flex: 1, paddingVertical: item.hint ? 9 : 0 }}>
+                <Text kind={item.hint ? "strong" : undefined}>
+                  {item.label}
+                </Text>
+                {!!item.hint && (
+                  <Text kind="small" tone="muted">
+                    {item.hint}
+                  </Text>
+                )}
+              </View>
               {item.value === value && <Icon name="check" />}
             </Pressable>
           )}
@@ -984,6 +995,7 @@ export function Sheet({
   onClose,
   children,
   footer,
+  action,
   scrolls = true,
 }: {
   title: string;
@@ -991,6 +1003,8 @@ export function Sheet({
   onClose: () => void;
   children: ReactNode;
   footer?: ReactNode;
+  /** Beside the title */
+  action?: ReactNode;
   /** False when what is inside already scrolls */
   scrolls?: boolean;
 }) {
@@ -1050,6 +1064,7 @@ export function Sheet({
             <Text kind="heading" accessibilityRole="header" style={{ flex: 1 }}>
               {title}
             </Text>
+            {action}
             <Button
               iconOnly
               icon="x"
@@ -1060,8 +1075,10 @@ export function Sheet({
           {scrolls ? (
             <ScrollView
               keyboardShouldPersistTaps="handled"
-              style={{ flexGrow: 0, flexShrink: 1 }}
-              contentContainerStyle={{ gap: 12 }}
+              // With room around for the line of the field that is chosen, which
+              // would be cut at the sides
+              style={{ flexGrow: 0, flexShrink: 1, margin: -6 }}
+              contentContainerStyle={{ gap: 12, padding: 6 }}
             >
               {children}
             </ScrollView>
@@ -1241,6 +1258,7 @@ export function Screen({
   subtitle,
   actions,
   main,
+  aside,
   children,
   footer,
   full,
@@ -1255,6 +1273,8 @@ export function Screen({
   actions?: ReactNode;
   /** What people come here to do. On a phone it stays by the thumb */
   main?: { icon: IconName; label: string; onPress: () => void };
+  /** Beside it, such as what the AI can do here */
+  aside?: ReactNode;
   children: ReactNode;
   /** Stays visible below the content */
   footer?: ReactNode;
@@ -1273,7 +1293,7 @@ export function Screen({
   const around = wide ? (full ? 16 : 28) : 14;
   /** The buttons take the room of the text */
   const isTight = !wide && !!actions;
-  const floats = !!main && !wide;
+  const floats = (!!main || !!aside) && !wide;
   return (
     <View style={{ flex: 1, backgroundColor: theme.ground }}>
       <ScrollView
@@ -1317,9 +1337,10 @@ export function Screen({
               </Label>
               {subtitle && !isTight && <Text tone="muted">{subtitle}</Text>}
             </View>
-            {(actions || (main && wide)) && (
+            {(actions || ((main || aside) && wide)) && (
               <Row wrap gap={6}>
                 {actions}
+                {wide && aside}
                 {main && wide && <Button kind="main" {...main} />}
               </Row>
             )}
@@ -1337,7 +1358,23 @@ export function Screen({
           }
         />
       )}
-      {floats && <MainButton {...main} />}
+      {floats && (
+        <View
+          pointerEvents="box-none"
+          style={{
+            position: "absolute",
+            left: 14,
+            right: 14,
+            bottom: 16,
+            flexDirection: "row",
+            justifyContent: "flex-end",
+            gap: 10,
+          }}
+        >
+          {aside}
+          {main && <MainButton {...main} />}
+        </View>
+      )}
       {footer}
     </View>
   );
@@ -1360,9 +1397,6 @@ function MainButton({
       accessibilityLabel={label}
       onPress={onPress}
       style={({ pressed }) => ({
-        position: "absolute",
-        right: 14,
-        bottom: 16,
         height: 50,
         paddingLeft: 16,
         paddingRight: 20,

@@ -8,7 +8,8 @@ import { Drafts } from "./Drafts";
 import { MediaButtons } from "./MediaButtons";
 import { ReadingCard } from "./ReadingCards";
 import type { Draft } from "@/lib/types";
-import { Button, Field, Sheet, Text } from "./ui";
+import { AiButton } from "./AiButton";
+import { Field, Notice, Sheet, Text } from "./ui";
 
 /**
  * Says in words what to change in the service or expense that is open. What it was and
@@ -17,13 +18,18 @@ import { Button, Field, Sheet, Text } from "./ui";
  */
 export function AdjustWithAi({
   about,
-  roomy,
-  iconOnly,
+  floats,
+  isShort,
+  hasUnsaved,
   onSaved,
 }: {
   about: `${"services" | "expenses"}/${string}`;
-  roomy?: boolean;
-  iconOnly?: boolean;
+  /** Over the page */
+  floats?: boolean;
+  /** Where there is little room */
+  isShort?: boolean;
+  /** Something was being changed by hand, and it starts from what is saved */
+  hasUnsaved?: boolean;
   /** With what it was, as the item can also have been deleted */
   onSaved?: (kind: Draft["kind"]) => void;
 }) {
@@ -33,16 +39,16 @@ export function AdjustWithAi({
   if (!canRead) return null;
   return (
     <>
-      <Button
-        icon="zap"
-        roomy={roomy}
-        iconOnly={iconOnly}
+      <AiButton
+        floats={floats}
         label={t("adjust.title")}
+        short={isShort ? t("adjust.short") : undefined}
         onPress={() => setIsOpen(true)}
       />
       {isOpen && (
         <AdjustSheet
           about={about}
+          hasUnsaved={hasUnsaved}
           onClose={() => setIsOpen(false)}
           onSaved={onSaved}
         />
@@ -53,10 +59,12 @@ export function AdjustWithAi({
 
 function AdjustSheet({
   about,
+  hasUnsaved,
   onClose,
   onSaved,
 }: {
   about: string;
+  hasUnsaved?: boolean;
   onClose: () => void;
   onSaved?: (kind: Draft["kind"]) => void;
 }) {
@@ -82,10 +90,8 @@ function AdjustSheet({
       onClose={onClose}
       footer={
         job ? undefined : (
-          <Button
-            kind="main"
-            roomy
-            icon="zap"
+          <AiButton
+            wide
             label={t("adjust.send")}
             disabled={!media.length && !note.trim()}
             onPress={send}
@@ -96,6 +102,7 @@ function AdjustSheet({
       {!job && (
         <>
           <Text tone="muted">{t("adjust.text")}</Text>
+          {hasUnsaved && <Notice tone="late">{t("adjust.unsaved")}</Notice>}
           <Field
             name={t("adjust.what")}
             placeholder={t("adjust.example")}
