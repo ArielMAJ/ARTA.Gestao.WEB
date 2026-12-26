@@ -24,14 +24,25 @@ import type { Capture } from "./types";
 
 interface Readings {
   jobs: Job[];
-  start: (media: Media[], note: string) => void;
+  /** `about` is the address of a service or expense, to change only that one */
+  start: (media: Media[], note: string, about?: string) => string[];
+  /** Who is looking at this one doesn't need to be told that it is ready */
+  watch: (id: string | null) => void;
   retry: (id: string) => void;
   /** It was sent in this visit, and can be sent again */
   canRetry: (id: string) => boolean;
+  /** One that was prepared somewhere else, such as by an app connected by MCP */
+  open: (id: string) => void;
   finish: (id: string, position: number) => void;
   forget: (id: string) => void;
   /** The ones with nothing left */
   tidy: () => void;
+}
+
+interface Sent {
+  media?: Media;
+  note: string;
+  about?: string;
 }
 
 const Context = createContext<Readings | null>(null);
@@ -62,9 +73,10 @@ export function ReadingsProvider({ children }: { children: ReactNode }) {
   const key = `gestao.readings.${account}.${company}`;
   const [jobs, setJobs] = useState<Job[]>([]);
   const all = useRef<Job[]>([]);
-  const sent = useRef(new Map<string, { media?: Media; note: string }>());
+  const sent = useRef(new Map<string, Sent>());
   const isHere = useRef(true);
   const isClosing = useRef(false);
+  const watched = useRef<string | null>(null);
   const path = usePathname();
   const isLooking = useRef(false);
   isLooking.current = path === "/capture";
@@ -86,8 +98,8 @@ export function ReadingsProvider({ children }: { children: ReactNode }) {
   );
 
   const say = useCallback(
-    (text: string, tone: "info" | "danger") => {
-      if (isLooking.current) return;
+    (id: string, text: string, tone: "info" | "danger") => {
+      if (isLooking.current || watched.current === id) return;
       toast.show(text, tone, {
         label: t("common.review"),
         onPress: () => router.navigate("/capture"),
@@ -99,7 +111,7 @@ export function ReadingsProvider({ children }: { children: ReactNode }) {
     (id: string, found: Capture) => {
       update(id, { state: "ready", found });
       sent.current.delete(id);
-      say(t("capture.found", { count: found.drafts.length }), "info");
+      say(id, t("capture.found", { count: found.drafts.length }), "info");
       void queries.invalidateQueries({ queryKey: ["company", company] });
     },
     [update, say, t, queries, company]
@@ -107,7 +119,7 @@ export function ReadingsProvider({ children }: { children: ReactNode }) {
   const failed = useCallback(
     (id: string, problem: string) => {
       update(id, { state: "failed", problem });
-      say(problem, "danger");
+      say(id, problem, "danger");
       void queries.invalidateQueries({
         queryKey: ["company", company, "credits"],
       });
@@ -141,11 +153,12 @@ export function ReadingsProvider({ children }: { children: ReactNode }) {
   );
 
   const read = useCallback(
-    async (id: string, media: Media | undefined, note: string) => {
+    async (id: string, { media, note, about }: Sent) => {
       const body = new FormData();
       body.append("capture_id", id);
       body.append("today", today());
       body.append("note", note);
+      if (about) body.append("about", about);
       if (media) body.append("files", media.part as Blob, "file");
       const began = Date.now();
       try {
@@ -204,9 +217,10 @@ export function ReadingsProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo<Readings>(() => {
-    const begin = (media: Media | undefined, note: string) => {
+    const begin = (what: Sent) => {
       const id = newId();
-      sent.current.set(id, { media, note });
+      const { media } = what;
+      sent.current.set(id, what);
       change((jobs) => [
         {
           id,
@@ -217,7 +231,8 @@ export function ReadingsProvider({ children }: { children: ReactNode }) {
         },
         ...jobs,
       ]);
-      void read(id, media, note);
+      void read(id, what);
+      return id;
     };
     const forget = (id: string) => {
       sent.current.delete(id);
@@ -226,15 +241,29 @@ export function ReadingsProvider({ children }: { children: ReactNode }) {
     return {
       jobs,
       // Each photo goes alone, so that one that fails doesn't lose the others
-      start: (media, note) =>
+      start: (media, note, about) =>
         media.length
-          ? media.forEach((one) => begin(one, note))
-          : begin(undefined, note),
+          ? media.map((one) => begin({ media: one, note, about }))
+          : [begin({ note, about })],
+      watch: (id) => {
+        watched.current = id;
+      },
       canRetry: (id) => sent.current.has(id),
       retry: (id) => {
         const again = sent.current.get(id);
         forget(id);
-        if (again) begin(again.media, again.note);
+        if (again) begin(again);
+      },
+      open: (id) => {
+        if (all.current.some((job) => job.id === id)) return;
+        change((jobs) => [
+          { id, kind: "text", state: "reading", began: Date.now(), done: [] },
+          ...jobs,
+        ]);
+        request<Capture>(`/companies/${company}/captures/${id}`).then(
+          (found) => arrived(id, found),
+          (error: ApiError) => failed(id, error.message)
+        );
       },
       finish: (id, position) =>
         change((jobs) =>
@@ -248,6 +277,6 @@ export function ReadingsProvider({ children }: { children: ReactNode }) {
           jobs.filter((job) => job.state !== "ready" || leftOf(job) > 0)
         ),
     };
-  }, [jobs, change, read]);
+  }, [jobs, change, read, arrived, failed, request, company]);
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }

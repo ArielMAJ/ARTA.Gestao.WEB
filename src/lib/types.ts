@@ -223,7 +223,20 @@ export interface Team {
 }
 
 /** How the company works from now on, and not something that happened */
-export type SetupKind = "partner" | "category" | "form" | "field";
+export type SetupKind =
+  | "partner"
+  | "category"
+  | "form"
+  | "field"
+  | "glossary"
+  | "company"
+  | "remove"
+  | "restore"
+  | "invite"
+  | "uninvite"
+  | "role"
+  | "leave"
+  | "reply";
 export interface Setup extends PartnerIn {
   /** Of the one that changes. New ones have none */
   id: string;
@@ -231,6 +244,17 @@ export interface Setup extends PartnerIn {
   form: FormIn;
   /** The names of the fields that a type of service gets */
   new: string[];
+  /** Of the glossary, or what the assistant answered */
+  text: string;
+  phone: string;
+  city: string;
+  color: string;
+  currency: string;
+  /** What is deleted or restored, and what tells it from the others */
+  module: Module | "categories";
+  total: string;
+  email: string;
+  role: "admin" | "manager" | "staff";
 }
 
 export const MODULES = [
@@ -302,6 +326,10 @@ export interface Draft {
   problems: string[];
   partner_name: string;
   written_total: string | null;
+  /** Of something that exists: what it was and what it will be */
+  changes?: Change[];
+  /** Of what changes, as people know it */
+  name?: string;
 }
 
 export interface Capture {

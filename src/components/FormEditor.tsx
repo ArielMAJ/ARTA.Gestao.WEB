@@ -67,6 +67,8 @@ const ICONS: IconName[] = [
 
 interface Props {
   form: FormIn;
+  /** What an assistant prepared, which wins over what wasn't saved */
+  proposed?: FormIn;
   draftId: string;
   canEdit: boolean;
   isSaving: boolean;
@@ -85,7 +87,13 @@ export function FormEditor(props: Props) {
   const base = JSON.stringify(only(props.form));
   const kept = useDraft<FormIn>(props.draftId, base);
   if (kept === undefined) return null;
-  return <Editor {...props} base={base} kept={kept} />;
+  return (
+    <Editor
+      {...props}
+      base={base}
+      kept={props.proposed ? only(props.proposed) : kept}
+    />
+  );
 }
 
 function Editor({

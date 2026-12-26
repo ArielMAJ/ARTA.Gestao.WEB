@@ -152,8 +152,8 @@ export const useServices = (filters: ServiceFilters) =>
 export const useExpenses = (filters: ExpenseFilters) =>
   usePages<Expense>("expenses", { ...filters });
 
-export const useSaveService = (id?: string) =>
-  useChange<ServiceIn, Service>((body) =>
+export const useSaveService = (known?: string) =>
+  useChange<ServiceIn & { id?: string }, Service>(({ id = known, ...body }) =>
     id ? [`services/${id}`, { method: "PUT", body }] : ["services", { body }]
   );
 

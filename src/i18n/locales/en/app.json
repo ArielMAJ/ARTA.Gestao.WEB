@@ -67,7 +67,7 @@
     "leaveText": "You will lose access to {{company}}. Your entries will be kept by the company."
   },
   "assistant": {
-    "intro": "Ask about services and expenses, or describe an entry to be prepared.",
+    "intro": "Ask a question, or request a record or a change in any part of the system. Nothing is saved without your confirmation.",
     "write": "Type your message",
     "send": "Send",
     "thinking": "Processing…",
@@ -79,7 +79,7 @@
     "examples": {
       "one": "What is this month's revenue?",
       "two": "Which services are pending billing?",
-      "three": "What is the price of a 120 km service?"
+      "three": "Register a new payer"
     },
     "tools": {
       "get_overview": "monthly summary",
@@ -89,7 +89,21 @@
       "list_partners": "payers",
       "describe_company": "service types",
       "create_service": "draft of a service",
-      "create_expense": "draft of an expense"
+      "create_expense": "draft of an expense",
+      "change_service": "services",
+      "change_expense": "expenses",
+      "save_partner": "payers",
+      "save_service_type": "service types",
+      "save_category": "categories",
+      "save_glossary": "glossary",
+      "change_company": "company details",
+      "remove_item": "deletion",
+      "list_deleted": "deleted items",
+      "restore_item": "restoration",
+      "list_team": "team",
+      "invite_person": "invitation",
+      "change_access": "access level",
+      "remove_person": "removal from team"
     }
   },
   "auth": {
@@ -148,7 +162,7 @@
   },
   "capture": {
     "title": "Automatic entry",
-    "subtitle": "Send a photo, an audio recording or a text. Services, expenses and registrations are identified automatically, for your review.",
+    "subtitle": "Send a photo, an audio or a text to record services and expenses, register or change data, or ask a question. Nothing is saved without your confirmation.",
     "takePhoto": "Take photo",
     "choosePhotos": "Select photos",
     "record": "Record audio",
@@ -289,11 +303,11 @@
     "newKey": "Generate key",
     "appName": "Application name",
     "onlyOnce": "Copy the key now. It is displayed only once and is valid for one year.",
-    "letWrite": "Allow entries",
-    "letWriteText": "Allows services and expenses to be created. Otherwise, access is read-only.",
+    "letWrite": "Allow changes",
+    "letWriteText": "Allows recording and changing data, always with your confirmation. Team access is only confirmed here. Otherwise, access is read-only.",
     "mine": "Your integrations",
     "none": "No integrations.",
-    "canWrite": "Read and write",
+    "canWrite": "Read and change",
     "onlyReads": "Read-only",
     "used": "Last used on {{date}}",
     "neverUsed": "Not used",
@@ -752,11 +766,29 @@
   },
   "setup": {
     "partner": "New payer",
-    "partnerPrices": "Agreed prices",
     "category": "New expense category",
     "form": "New service type",
-    "field": "New field",
-    "saved": "{{name}} saved."
+    "field": "Change to service type",
+    "saved": "{{name}} saved.",
+    "partnerChange": "Change to payer",
+    "categoryChange": "Change to category",
+    "glossary": "Change to AI glossary",
+    "company": "Change to company details",
+    "changeService": "Change to service",
+    "changeExpense": "Change to expense",
+    "remove": "Deletion",
+    "restore": "Restoration",
+    "invite": "Team invitation",
+    "uninvite": "Cancellation of invitation",
+    "role": "Change of access level",
+    "leave": "Removal from team",
+    "reply": "Assistant's answer",
+    "removeText": "It may be restored later.",
+    "leaveText": "This person will lose access to the company.",
+    "done": "Operation completed.",
+    "confirm": "Confirm",
+    "finish": "Finish",
+    "askAgain": "This request was not completed. Please send it again."
   },
   "terms": {
     "form": {
@@ -897,7 +929,8 @@
       "city": "City",
       "color": "Color",
       "currency": "Currency",
-      "role": "Access level"
+      "role": "Access level",
+      "price": "Price item"
     }
   },
   "form": {
@@ -908,5 +941,12 @@
     "orPayer": "Required when no payer is selected.",
     "forPrice": "Required to calculate the price.",
     "oneField": "Add at least one field."
+  },
+  "adjust": {
+    "title": "Adjust with AI",
+    "text": "Describe the change by text or audio. The result is shown for your confirmation.",
+    "what": "Requested change",
+    "example": "E.g.: it was 80 km, and it has been paid",
+    "send": "Prepare change"
   }
 }
