@@ -62,9 +62,10 @@
   "CREDITS_BELOW_ZERO": "A empresa não tem tantos créditos.",
   "WRONG_PASSWORD": "Esta senha está errada.",
   "ARTA_EXPIRED": "Este login demorou demais ou já foi usado. Comece de novo.",
-  "ARTA_OFF": "O login com a ARTA está desligado agora.",
-  "ARTA_CONNECTED": "Esta conta ARTA já está conectada a outra conta daqui.",
+  "ARTA_OFF": "Este tipo de login está desligado agora.",
+  "ARTA_CONNECTED": "Esta conta já está conectada a outra conta daqui.",
   "ONLY_LOGIN": "Escolha uma senha antes, ou você não consegue mais entrar.",
   "NO_LABEL": "Diga quem paga, o cliente ou o que foi.",
-  "NO_PRICE": "Preencha o valor."
+  "NO_PRICE": "Preencha o valor.",
+  "NO_EMAIL_THERE": "Sua conta de lá não compartilha um e-mail. Use outra forma de entrar."
 }

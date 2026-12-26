@@ -1,4 +1,5 @@
 import type { ArtaLogin, ArtaReturn } from "./arta";
+import { PROVIDERS, type Provider } from "./providers";
 
 const KEY = "gestao.arta";
 const PAGE = "/login/arta";
@@ -14,10 +15,11 @@ const written = (bytes: Uint8Array) =>
 const random = () => written(crypto.getRandomValues(new Uint8Array(32)));
 
 /**
- * Goes to the page of ARTA, which comes back to `PAGE`. What stays in this tab proves that
+ * Goes to ARTA, to Google or to Apple, and all of them come back to `PAGE`. What stays in this tab proves that
  * the login began here: without it, nobody can use the address that comes back.
  */
 export async function goToArta(
+  provider: Provider,
   { authorize_url, client_id }: ArtaLogin,
   connecting: string | null,
   leave = (address: string) => window.location.assign(address)
@@ -28,7 +30,10 @@ export async function goToArta(
     "SHA-256",
     new TextEncoder().encode(verifier)
   );
-  sessionStorage.setItem(KEY, JSON.stringify({ state, verifier, connecting }));
+  sessionStorage.setItem(
+    KEY,
+    JSON.stringify({ provider, state, verifier, connecting })
+  );
   const address = new URL(authorize_url);
   address.search = new URLSearchParams({
     response_type: "code",
@@ -43,9 +48,11 @@ export async function goToArta(
 }
 
 const NOTHING: ArtaReturn = {
+  provider: "arta",
   isNew: false,
   given: null,
   gaveUp: false,
+  failed: false,
   connecting: null,
 };
 
@@ -73,9 +80,11 @@ function read(found: URLSearchParams): ArtaReturn {
     sessionStorage.removeItem(KEY);
     const code = found.get("code");
     return {
+      provider: PROVIDERS.includes(begun.provider) ? begun.provider : "arta",
       isNew: false,
       given: code ? { code, verifier: begun.verifier } : null,
       gaveUp: found.get("error") === "access_denied",
+      failed: !code && found.get("error") !== "access_denied",
       connecting: begun.connecting,
     };
   } catch {

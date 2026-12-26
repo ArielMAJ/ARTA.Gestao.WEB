@@ -33,10 +33,13 @@ async function open() {
   jest.resetModules();
   return import("../src/lib/arta.web");
 }
-async function begin(connecting: string | null = null) {
+async function begin(
+  connecting: string | null = null,
+  provider: "arta" | "google" = "arta"
+) {
   let address = "";
   const arta = await open();
-  await arta.goToArta(LOGIN, connecting, (to) => (address = to));
+  await arta.goToArta(provider, LOGIN, connecting, (to) => (address = to));
   return new URL(address).searchParams;
 }
 async function comeBack(search: string) {
@@ -66,6 +69,22 @@ it("takes what comes back once, and leaves nothing behind", async () => {
   expect(take()).toBe(answer);
 });
 
+it("remembers which one it was, and when something went wrong there", async () => {
+  const google = await begin(null, "google");
+  const take = await comeBack(`?code=abc&state=${google.get("state")}`);
+  expect(take()).toMatchObject({ provider: "google", failed: false });
+  const again = await begin(null, "google");
+  const failed = await comeBack(
+    `?error=server_error&state=${again.get("state")}`
+  );
+  expect(failed()).toMatchObject({
+    provider: "google",
+    given: null,
+    failed: true,
+    gaveUp: false,
+  });
+});
+
 it("ignores a login that began somewhere else", async () => {
   await begin();
   const take = await comeBack("?code=of-someone-else&state=other");
@@ -80,6 +99,6 @@ it("knows who gave up, and who only opened the page", async () => {
   const take = await comeBack(
     `?error=access_denied&state=${sent.get("state")}`
   );
-  expect(take()).toMatchObject({ given: null, gaveUp: true });
+  expect(take()).toMatchObject({ given: null, gaveUp: true, failed: false });
   expect((await comeBack(""))().isNew).toBe(true);
 });
