@@ -23,7 +23,8 @@ export async function shrink(uri: string, width: number, height: number) {
 export async function fromPhoto(
   uri: string,
   width: number,
-  height: number
+  height: number,
+  _biggest?: number
 ): Promise<Media> {
   const small = await shrink(uri, width, height);
   return {

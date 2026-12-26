@@ -1,6 +1,6 @@
 import { Redirect, router } from "expo-router";
 import { useTranslation } from "react-i18next";
-import { CreditsPanel } from "@/components/CreditPanels";
+import { CreditsPanel, LimitsPanel } from "@/components/CreditPanels";
 import { FeaturesPanel } from "@/components/FeaturesPanel";
 import {
   AiPanel,
@@ -34,6 +34,7 @@ export default function Platform() {
       <TotalsPanel />
       <FeaturesPanel />
       <CreditsPanel />
+      <LimitsPanel />
       <Panel>
         <Label
           kind="heading"

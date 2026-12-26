@@ -10,7 +10,7 @@ import { Heard, ReadingCard } from "@/components/ReadingCards";
 import { Button, Field, Panel, Row, Screen, Text } from "@/components/ui";
 import { useFeature } from "@/lib/me";
 import type { Media } from "@/lib/media";
-import { leftOf } from "@/lib/jobs";
+import { leftOf, ownJobs } from "@/lib/jobs";
 import { useReadings } from "@/lib/readings";
 import { toast } from "@/lib/toasts";
 
@@ -21,7 +21,8 @@ export default function CapturePage() {
   const canRead = useFeature("ai-capture");
   const [media, setMedia] = useState<Media[]>([]);
   const [note, setNote] = useState("");
-  const { jobs, start, finish, tidy, open } = useReadings();
+  const { jobs: all, start, finish, tidy, open } = useReadings();
+  const jobs = ownJobs(all);
   const { open: asked } = useLocalSearchParams<{ open?: string }>();
   // What was finished before this visit doesn't show again
   useEffect(tidy, []); // eslint-disable-line

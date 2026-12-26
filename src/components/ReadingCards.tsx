@@ -2,7 +2,7 @@ import { router } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, View } from "react-native";
-import { type Job, leftOf } from "@/lib/jobs";
+import { type Job, leftOf, ownJobs } from "@/lib/jobs";
 import { useReadings } from "@/lib/readings";
 import { RADIUS, useTheme } from "@/lib/theme";
 import { Pulse } from "./MediaButtons";
@@ -80,7 +80,7 @@ export function Heard({ text }: { text: string }) {
 export function ReadingsSummary() {
   const { t } = useTranslation();
   const theme = useTheme();
-  const { jobs } = useReadings();
+  const jobs = ownJobs(useReadings().jobs);
   const reading = jobs.filter(({ state }) => state === "reading").length;
   const left = jobs.reduce(
     (sum, job) => sum + (job.state === "ready" ? leftOf(job) : 0),

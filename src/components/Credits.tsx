@@ -6,6 +6,7 @@ import { useCompany, useRights } from "@/lib/company";
 import { actionsFor, availableOf, isShort } from "@/lib/credits";
 import { useCreditHistory, useCredits } from "@/lib/data";
 import { dateAndTime } from "@/lib/dates";
+import { useLimits } from "@/lib/me";
 import { number } from "@/lib/money";
 import type { CreditAction, CreditLine, Credits } from "@/lib/types";
 import { SkeletonList, aligned } from "./Marks";
@@ -19,6 +20,7 @@ import { Label, Button, Fetched, Notice, Row, Sheet, Text } from "./ui";
 export function CreditsLeft({ page }: { page: "capture" | "assistant" }) {
   const { t } = useTranslation();
   const credits = useCredits();
+  const { short_audio, longest_audio } = useLimits();
   const [open, setOpen] = useState(false);
   const { data } = credits;
   if (!data) return null;
@@ -36,7 +38,10 @@ export function CreditsLeft({ page }: { page: "capture" | "assistant" }) {
         <Text kind="small" tone="muted" style={{ flexShrink: 1 }}>
           {actionsFor(page)
             .map((action) =>
-              t(`credits.costs.${action}`, { count: data.prices[action] })
+              t(`credits.costs.${action}`, {
+                count: data.prices[action],
+                seconds: action === "audio" ? short_audio : longest_audio,
+              })
             )
             .join(" · ")}
         </Text>

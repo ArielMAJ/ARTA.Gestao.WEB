@@ -11,7 +11,7 @@ const has = (more: Partial<Credits>): Credits => ({
   used_today: 0,
   day_resets_at: "2026-12-26T03:00:00Z",
   unlimited: false,
-  prices: { photo: 3, audio: 2, text: 1, question: 2 },
+  prices: { photo: 3, audio: 2, audio_long: 3, text: 1, question: 2 },
   support: { name: "", email: "", link: "" },
   ...more,
 });

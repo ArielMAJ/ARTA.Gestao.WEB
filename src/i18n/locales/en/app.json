@@ -52,11 +52,22 @@
   },
   "about": {
     "link": "About this system, by {{maker}}",
-    "what": "Management of the company's services and expenses, with prices calculated according to its own rules.",
-    "ai": "Photos, audio recordings and messages can be read by artificial intelligence, which fills in the entries. Nothing is saved without review.",
-    "privacy": "Privacy",
-    "privacyText": "Each company's data is kept separate. The platform administrators may view it to provide support, without changing it. Photos and audio recordings are not stored after being read.",
-    "who": "Developed by",
+    "headline": "Less paperwork. More control of your business.",
+    "what": "From the note to the amount you are owed: services, expenses and team in one place, on your phone or computer.",
+    "aiTitle": "Record it in seconds",
+    "ai": "Send a photo, an audio recording or a message. Artificial intelligence fills everything in, and you just confirm.",
+    "priceTitle": "Always charge the right amount",
+    "price": "Totals are calculated with your company's rules and the prices agreed with each payer.",
+    "moneyTitle": "Know what you are still owed",
+    "money": "Income, expenses and the balance of the month always up to date, without spreadsheets.",
+    "fitTitle": "Shaped to your company",
+    "fit": "Types of service, fields, prices and team access, defined by you.",
+    "contact": "Talk to the developer",
+    "contactText": "Found a problem or need a new feature? Write to {{email}}.",
+    "bug": "Report a problem",
+    "feature": "Suggest a feature",
+    "bugSubject": "{{app}}: problem report",
+    "featureSubject": "{{app}}: feature suggestion",
     "whoText": "A {{maker}} system, developed by {{author}}.",
     "portfolio": "Portfolio",
     "code": "Source code"
@@ -590,7 +601,19 @@
     "usualHint": "Blank applies the general setting.",
     "unlimited": "Unlimited",
     "unlimitedHint": "Usage is only recorded.",
-    "saveCredits": "Save limits"
+    "saveCredits": "Save limits",
+    "uploads": "Limits for the AI",
+    "uploadsText": "They apply to every company. Audio beyond the maximum length is cut. Changes take effect within 15 seconds.",
+    "saveUploads": "Save upload limits",
+    "uploadsSaved": "Upload limits updated.",
+    "between": "Enter a value from {{least}} to {{most}}.",
+    "shortIsLonger": "It must not be greater than the maximum length.",
+    "upload": {
+      "short_audio": "Short audio, up to (seconds)",
+      "longest_audio": "Maximum audio length (seconds)",
+      "photo_mb": "Maximum photo size (MB)",
+      "files": "Files per upload"
+    }
   },
   "preferences": {
     "title": "Language and appearance",
@@ -689,8 +712,10 @@
     "costs": {
       "photo_one": "photo: {{count}} credit",
       "photo_other": "photo: {{count}} credits",
-      "audio_one": "audio: {{count}} credit",
-      "audio_other": "audio: {{count}} credits",
+      "audio_one": "audio up to {{seconds}} s: {{count}} credit",
+      "audio_other": "audio up to {{seconds}} s: {{count}} credits",
+      "audio_long_one": "audio up to {{seconds}} s: {{count}} credit",
+      "audio_long_other": "audio up to {{seconds}} s: {{count}} credits",
       "text_one": "text: {{count}} credit",
       "text_other": "text: {{count}} credits",
       "question_one": "question: {{count}} credit",
@@ -713,6 +738,7 @@
     "actions": {
       "photo": "Photo",
       "audio": "Audio",
+      "audio_long": "Long audio",
       "text": "Text",
       "question": "Question"
     },
@@ -1013,6 +1039,7 @@
     "example": "E.g.: it was 80 km, and it has been paid",
     "send": "Prepare change",
     "short": "AI",
-    "unsaved": "Unsaved changes will be discarded when the adjustment is saved."
+    "unsaved": "Unsaved changes will be discarded when the adjustment is saved.",
+    "working": "Adjusting with AI…"
   }
 }

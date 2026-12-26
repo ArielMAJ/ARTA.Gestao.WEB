@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useFeature } from "@/lib/me";
 import type { Media } from "@/lib/media";
@@ -18,14 +18,11 @@ import { Field, Notice, Sheet, Text } from "./ui";
  */
 export function AdjustWithAi({
   about,
-  floats,
   isShort,
   hasUnsaved,
   onSaved,
 }: {
   about: `${"services" | "expenses"}/${string}`;
-  /** Over the page */
-  floats?: boolean;
   /** Where there is little room */
   isShort?: boolean;
   /** Something was being changed by hand, and it starts from what is saved */
@@ -40,7 +37,6 @@ export function AdjustWithAi({
   return (
     <>
       <AiButton
-        floats={floats}
         label={t("adjust.title")}
         short={isShort ? t("adjust.short") : undefined}
         onPress={() => setIsOpen(true)}
@@ -70,58 +66,26 @@ function AdjustSheet({
 }) {
   const { t } = useTranslation();
   const { jobs, start, watch, finish } = useReadings();
-  const [media, setMedia] = useState<Media[]>([]);
-  const [note, setNote] = useState("");
   const [id, setId] = useState<string | null>(null);
   const [saved, setSaved] = useState<Draft["kind"] | null>(null);
   const job = jobs.find((one) => one.id === id);
   useEffect(() => () => watch(null), []); // eslint-disable-line
-  const send = () => {
-    toast.clear();
-    // One recording is one request
-    const [first] = start(media.slice(-1), note.trim(), about);
+  const send = (media: Media[], note: string) => {
+    const [first] = start(media, note, { about });
     watch(first);
     setId(first);
   };
+  if (!job) {
+    return (
+      <AskSheet onClose={onClose} onSend={send}>
+        {hasUnsaved && <Notice tone="late">{t("adjust.unsaved")}</Notice>}
+      </AskSheet>
+    );
+  }
   return (
-    <Sheet
-      open
-      title={t("adjust.title")}
-      onClose={onClose}
-      footer={
-        job ? undefined : (
-          <AiButton
-            wide
-            label={t("adjust.send")}
-            disabled={!media.length && !note.trim()}
-            onPress={send}
-          />
-        )
-      }
-    >
-      {!job && (
-        <>
-          <Text tone="muted">{t("adjust.text")}</Text>
-          {hasUnsaved && <Notice tone="late">{t("adjust.unsaved")}</Notice>}
-          <Field
-            name={t("adjust.what")}
-            placeholder={t("adjust.example")}
-            multiline
-            value={note}
-            maxLength={4000}
-            onChangeText={setNote}
-            style={{ minHeight: 84, textAlignVertical: "top" }}
-          />
-          <MediaButtons
-            compact
-            media={media}
-            onChange={setMedia}
-            onProblem={toast.show}
-          />
-        </>
-      )}
-      {job && job.state !== "ready" && <ReadingCard job={job} />}
-      {job?.state === "ready" && (
+    <Sheet open title={t("adjust.title")} onClose={onClose}>
+      {job.state !== "ready" && <ReadingCard job={job} />}
+      {job.state === "ready" && (
         <Drafts
           readings={(job.found?.drafts ?? []).map((draft, position) => ({
             captureId: job.id,
@@ -140,5 +104,91 @@ function AdjustSheet({
         />
       )}
     </Sheet>
+  );
+}
+
+/** Says what to change, in words, in an audio or with a photo. */
+function AskSheet({
+  onClose,
+  onSend,
+  children,
+}: {
+  onClose: () => void;
+  onSend: (media: Media[], note: string) => void;
+  children?: ReactNode;
+}) {
+  const { t } = useTranslation();
+  const [media, setMedia] = useState<Media[]>([]);
+  const [note, setNote] = useState("");
+  return (
+    <Sheet
+      open
+      title={t("adjust.title")}
+      onClose={onClose}
+      footer={
+        <AiButton
+          wide
+          label={t("adjust.send")}
+          disabled={!media.length && !note.trim()}
+          onPress={() => {
+            toast.clear();
+            // One recording is one request
+            onSend(media.slice(-1), note.trim());
+          }}
+        />
+      }
+    >
+      <Text tone="muted">{t("adjust.text")}</Text>
+      {children}
+      <Field
+        name={t("adjust.what")}
+        placeholder={t("adjust.example")}
+        multiline
+        value={note}
+        maxLength={4000}
+        onChangeText={setNote}
+        style={{ minHeight: 84, textAlignVertical: "top" }}
+      />
+      <MediaButtons
+        compact
+        media={media}
+        onChange={setMedia}
+        onProblem={toast.show}
+      />
+    </Sheet>
+  );
+}
+
+/** The same for what the AI prepared and still waits for a yes. */
+export type AskForChange = (draft: Draft, media: Media[], note: string) => void;
+
+export function AdjustDraft({
+  current,
+  onAsk,
+}: {
+  /** With what was already corrected by hand */
+  current: () => Draft;
+  onAsk: AskForChange;
+}) {
+  const { t } = useTranslation();
+  const [isOpen, setIsOpen] = useState(false);
+  if (!useFeature("ai-capture")) return null;
+  return (
+    <>
+      <AiButton
+        label={t("adjust.title")}
+        short={t("adjust.short")}
+        onPress={() => setIsOpen(true)}
+      />
+      {isOpen && (
+        <AskSheet
+          onClose={() => setIsOpen(false)}
+          onSend={(media, note) => {
+            setIsOpen(false);
+            onAsk(current(), media, note);
+          }}
+        />
+      )}
+    </>
   );
 }

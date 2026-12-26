@@ -118,7 +118,7 @@ export function ServiceEditor({
   onSave: (service: ServiceIn, forget: () => void) => void;
   saveLabel?: string;
   /** Another way of changing it, by the button to save */
-  aside?: (hasUnsaved: boolean) => ReactNode;
+  aside?: (hasUnsaved: boolean, current: () => Partial<ServiceIn>) => ReactNode;
 }) {
   const base = JSON.stringify(service);
   const kept = useDraft<Page>(draftId ?? "none", base);
@@ -157,7 +157,7 @@ function Editor({
   error: Error | null;
   onSave: (service: ServiceIn, forget: () => void) => void;
   saveLabel?: string;
-  aside?: (hasUnsaved: boolean) => ReactNode;
+  aside?: (hasUnsaved: boolean, current: () => Partial<ServiceIn>) => ReactNode;
 }) {
   const { t } = useTranslation();
   const wide = useIsWide();
@@ -320,6 +320,21 @@ function Editor({
     );
   };
 
+  /** What is written now, also when something is missing */
+  const current = (): Partial<ServiceIn> => ({
+    form_id: form.id,
+    status: page.status,
+    ...(day ? { date: day } : {}),
+    partner_id: page.partner_id || null,
+    values: read.values,
+    extras: extras.filter(
+      (one): one is { name: string; amount: string } =>
+        !!one.name && !!one.amount
+    ),
+    agreed_total: agreed || null,
+    notes: page.notes.trim(),
+  });
+
   const isPrice = (key: string) =>
     form.lines.some((line) =>
       [line.amount, line.quantity, line.rate, line.included].includes(key)
@@ -448,7 +463,7 @@ function Editor({
       label={saveLabel ?? t("common.save")}
       busy={isSaving}
       onPress={save}
-      aside={aside?.(isChanged)}
+      aside={aside?.(isChanged, current)}
       notice={
         <>
           <Failed error={error} />

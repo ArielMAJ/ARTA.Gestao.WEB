@@ -31,12 +31,15 @@ export function ExpenseForm({
   isSaving,
   error,
   onSave,
+  aside,
   children,
 }: {
   expense: ExpenseIn;
   isSaving: boolean;
   error: Error | null;
   onSave: (expense: ExpenseIn) => void;
+  /** Beside the button, with what is written now */
+  aside?: (current: () => ExpenseIn) => ReactNode;
   children?: (fields: ReactNode, button: ReactNode) => ReactNode;
 }) {
   const { t } = useTranslation();
@@ -136,7 +139,14 @@ export function ExpenseForm({
   ) : (
     <View style={{ gap: 12 }}>
       {fields}
-      {button}
+      <Row>
+        <View style={{ flex: 1 }}>{button}</View>
+        {aside?.(() => ({
+          ...page,
+          date: day ?? expense.date,
+          amount: amount ?? "",
+        }))}
+      </Row>
     </View>
   );
 }

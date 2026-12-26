@@ -9,14 +9,14 @@ import {
 import { useTranslation } from "react-i18next";
 import { Platform, Pressable, View } from "react-native";
 import { useRights } from "@/lib/company";
-import { useFeature } from "@/lib/me";
+import { useFeature, useLimits } from "@/lib/me";
 import type { Media } from "@/lib/media";
 import { useReadings } from "@/lib/readings";
 import { RADIUS, useIsWide, useTheme } from "@/lib/theme";
 import { toast } from "@/lib/toasts";
 import type { Expense } from "@/lib/types";
 import { ExpenseSheet } from "./ExpenseForm";
-import { MAX_FILES, Pulse, useMediaInput } from "./MediaButtons";
+import { Pulse, useMediaInput } from "./MediaButtons";
 import { Label, Button, Icon, type IconName, Sheet, Text } from "./ui";
 
 interface Add {
@@ -124,6 +124,7 @@ export function QuickAdd({
   const canRead = useFeature("ai-capture");
   const { openExpense } = useAdd();
   const { start } = useReadings();
+  const { files } = useLimits();
   const read = (media: Media[]) => {
     if (!media.length) return;
     start(media, "");
@@ -131,7 +132,7 @@ export function QuickAdd({
     router.navigate("/capture");
   };
   const { pick, record, stop, cancel, isRecording, time } = useMediaInput({
-    room: MAX_FILES,
+    room: files,
     onAdd: read,
     onProblem: toast.show,
   });
