@@ -110,7 +110,7 @@ export function BeginHere() {
   if (!useHasAssistant()) return <QuickAdd />;
   return (
     <View style={{ gap: 6 }}>
-      <AiButton wide label={t("nav.assistant")} onPress={openAssistant} />
+      <AiButton wide label={t("assistant.open")} onPress={openAssistant} />
       <ByHand />
     </View>
   );

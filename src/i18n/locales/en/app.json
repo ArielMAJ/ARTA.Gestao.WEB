@@ -129,7 +129,8 @@
         "title": "Ask a question",
         "question": "What is this month's revenue?"
       }
-    }
+    },
+    "open": "Open the assistant"
   },
   "auth": {
     "pitch": "Simplify how you run your company",

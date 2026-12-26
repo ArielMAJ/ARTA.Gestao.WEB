@@ -129,7 +129,8 @@
         "title": "Fazer uma pergunta",
         "question": "Qual é a receita deste mês?"
       }
-    }
+    },
+    "open": "Abrir o assistente"
   },
   "auth": {
     "pitch": "Simplifique a gestão da sua empresa",

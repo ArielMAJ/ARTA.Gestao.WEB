@@ -129,7 +129,8 @@
         "title": "Hacer una pregunta",
         "question": "¿Cuáles son los ingresos de este mes?"
       }
-    }
+    },
+    "open": "Abrir el asistente"
   },
   "auth": {
     "pitch": "Simplifique la gestión de su empresa",
