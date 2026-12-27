@@ -1,10 +1,12 @@
 import { router } from "expo-router";
+import { type ComponentRef, useLayoutEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, View } from "react-native";
 import { useMe } from "@/lib/me";
 import { RADIUS, useTheme } from "@/lib/theme";
+import { slideFromMiddle, useIsTyping } from "@/lib/typing";
 import { useAdd } from "./Add";
-import { softPress } from "./motion";
+import { softOpacity, softPress } from "./motion";
 import { Icon, type IconName, Row, Text } from "./ui";
 
 /** The assistant when a conversation hasn't begun: who it is for, and three ways in. */
@@ -20,19 +22,42 @@ export function Welcome({
   const { t } = useTranslation();
   const name = useMe().data?.name.split(" ")[0] ?? "";
   const question = t("assistant.ways.ask.question");
+  // With the keyboard there is only room for the ways, right over the message
+  const isTyping = useIsTyping();
+  const whole = useRef<ComponentRef<typeof View>>(null);
+  const wasTyping = useRef(isTyping);
+  useLayoutEffect(() => {
+    if (wasTyping.current !== isTyping) {
+      slideFromMiddle(whole.current, isTyping);
+    }
+    wasTyping.current = isTyping;
+  }, [isTyping]);
   return (
     <View
-      {...{ dataSet: { comes: "" } }}
-      style={{ flexGrow: 1, justifyContent: "center", gap: 22 }}
+      ref={whole}
+      {...{ dataSet: { ways: "" } }}
+      style={{
+        flexGrow: 1,
+        justifyContent: isTyping ? "flex-end" : "center",
+        gap: 22,
+      }}
     >
       <Text
         kind="title"
-        style={{ fontSize: 26, lineHeight: 32, textAlign: "center" }}
+        style={[
+          {
+            fontSize: 26,
+            lineHeight: 32,
+            textAlign: "center",
+            opacity: isTyping ? 0 : 1,
+          },
+          softOpacity,
+        ]}
       >
         {t("assistant.greeting", { name })}
       </Text>
       <View
-        style={{ gap: 4, alignSelf: "center", width: "100%", maxWidth: 460 }}
+        style={{ gap: 2, alignSelf: "center", width: "100%", maxWidth: 460 }}
       >
         <Way
           icon="mic"
@@ -78,9 +103,9 @@ function Way({
           flexDirection: "row",
           alignItems: "center",
           gap: 14,
-          minHeight: 58,
+          minHeight: 52,
           paddingHorizontal: 10,
-          paddingVertical: 8,
+          paddingVertical: 5,
           borderRadius: RADIUS.panel,
           backgroundColor: pressed ? theme.surface : "transparent",
         },

@@ -1,5 +1,11 @@
 import { router } from "expo-router";
-import { type ComponentRef, useEffect, useRef, useState } from "react";
+import {
+  type ComponentRef,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { useTranslation } from "react-i18next";
 import { KeyboardAvoidingView, Platform, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -19,7 +25,7 @@ import { pathOf } from "@/lib/ai-places";
 import { useLiveChats } from "@/lib/chats";
 import { useIsPageOpen, usePageParams } from "@/lib/page";
 import { useIsWide, useTheme } from "@/lib/theme";
-import { keepEnd } from "@/lib/typing";
+import { followMessage, keepEnd, useIsTyping } from "@/lib/typing";
 
 /** Closer than this to the end, the page follows what is written */
 const NEAR = 120;
@@ -76,6 +82,12 @@ export default function Assistant() {
     // It is another one in each conversation
     [chat]
   );
+  const text = useRef<ComponentRef<typeof View>>(null);
+  const isTyping = useIsTyping();
+  useLayoutEffect(() => {
+    if (!isTyping || !chat) return;
+    followMessage(text.current, list.current?.getScrollableNode?.());
+  }, [isTyping]); // eslint-disable-line
   const follow = () => {
     if (chat && isNearEnd.current)
       list.current?.scrollToEnd({ animated: false });
@@ -162,7 +174,10 @@ export default function Assistant() {
             paddingTop: wide ? 4 : 68 + insets.top,
           }}
         >
-          <View style={{ width: "100%", maxWidth: 780, gap: 16, flexGrow: 1 }}>
+          <View
+            ref={text}
+            style={{ width: "100%", maxWidth: 780, gap: 16, flexGrow: 1 }}
+          >
             {!chat && (
               <Welcome
                 onTalk={voice.record}
