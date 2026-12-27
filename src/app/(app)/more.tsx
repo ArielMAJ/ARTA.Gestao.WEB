@@ -2,27 +2,15 @@ import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { Pressable, View } from "react-native";
 import { AboutLink } from "@/components/About";
+import { CompanyAreas } from "@/components/CompanyAreas";
 import { CompanyButton, IN_BAR } from "@/components/Navigation";
-import {
-  AREA_ICONS,
-  SECTION_ICONS,
-  useAreas,
-  useSections,
-} from "@/components/Places";
+import { SECTION_ICONS, useSections } from "@/components/Places";
 import { PreferencesBar } from "@/components/Preferences";
-import {
-  Avatar,
-  Button,
-  Icon,
-  type IconName,
-  Panel,
-  Screen,
-  Text,
-} from "@/components/ui";
+import { Avatar, Button, Icon, Panel, Screen, Text } from "@/components/ui";
 import { useMe } from "@/lib/me";
 import { hrefOf } from "@/lib/places";
 import { useSession } from "@/lib/session";
-import { RADIUS, useTheme } from "@/lib/theme";
+import { useTheme } from "@/lib/theme";
 
 /**
  * On a phone: what doesn't fit in the bar. What is in "My company" is already open here, so
@@ -37,7 +25,6 @@ export default function More() {
     .slice(IN_BAR)
     // The assistant has the button in the middle
     .filter((section) => section !== "company" && section !== "assistant");
-  const areas = useAreas().flatMap(({ areas }) => areas);
   return (
     <Screen title={t("nav.more")} top={<CompanyButton />}>
       {others.length > 0 && (
@@ -71,21 +58,7 @@ export default function More() {
           ))}
         </Panel>
       )}
-      <Panel>
-        <Text kind="heading" accessibilityRole="header" aria-level={2}>
-          {t("nav.company")}
-        </Text>
-        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
-          {areas.map((area) => (
-            <Tile
-              key={area}
-              href={hrefOf(area)}
-              icon={AREA_ICONS[area]}
-              name={t(`settings.areas.${area}`)}
-            />
-          ))}
-        </View>
-      </Panel>
+      <CompanyAreas role="button" />
       {user && (
         <Panel style={{ flexDirection: "row", alignItems: "center" }}>
           <Pressable
@@ -118,44 +91,5 @@ export default function More() {
         <AboutLink />
       </View>
     </Screen>
-  );
-}
-
-function Tile({
-  href,
-  icon,
-  name,
-}: {
-  href: string;
-  icon: IconName;
-  name: string;
-}) {
-  const theme = useTheme();
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={name}
-      onPress={() => router.navigate(href as "/")}
-      style={({ pressed }) => ({
-        flexGrow: 1,
-        // Two in each line, also when there is one alone in the last
-        flexBasis: "45%",
-        maxWidth: "50%",
-        flexDirection: "row",
-        alignItems: "center",
-        gap: 9,
-        minHeight: 48,
-        paddingVertical: 6,
-        paddingHorizontal: 10,
-        borderRadius: RADIUS.control,
-        backgroundColor: theme.sunken,
-        opacity: pressed ? 0.6 : 1,
-      })}
-    >
-      <Icon name={icon} size={18} color={theme.accent} />
-      <Text kind="strong" style={{ flex: 1 }}>
-        {name}
-      </Text>
-    </Pressable>
   );
 }
