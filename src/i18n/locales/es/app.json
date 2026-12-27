@@ -710,11 +710,9 @@
     }
   },
   "settings": {
-    "subtitle": "Registros, accesos y seguimiento de la empresa.",
     "groups": {
-      "company": "Empresa",
       "registers": "Registros",
-      "followUp": "Seguimiento"
+      "access": "Acceso y seguimiento"
     },
     "areas": {
       "details": "Datos de la empresa",
@@ -726,16 +724,6 @@
       "history": "Historial",
       "usage": "Consumo de IA"
     },
-    "about": {
-      "details": "Nombre, contacto, color y moneda.",
-      "team": "Usuarios y niveles de acceso.",
-      "partners": "Clientes y precios acordados.",
-      "forms": "Campos y cálculo del valor.",
-      "categories": "Clasificación de los gastos.",
-      "vocabulary": "Siglas y términos utilizados.",
-      "history": "Acciones realizadas por los usuarios.",
-      "usage": "Uso mensual y saldo."
-    },
     "formsText": "Campos y cálculo del valor de cada tipo.",
     "vocabularyText": "Siglas y términos utilizados en los registros de la empresa, considerados por la IA en cada lectura.",
     "newCategory": "Nueva categoría",
@@ -745,7 +733,31 @@
     "deleteAbout": "Finaliza el acceso de todos. La empresa podrá restaurarse.",
     "deleteText": "Todos los usuarios perderán el acceso a {{name}}. La empresa podrá restaurarse posteriormente, en la lista de empresas.",
     "writeCnpj": "Escriba {{cnpj}} para confirmar",
-    "eraseText": "Todos los datos de {{name}} se eliminarán definitivamente, incluidos servicios, gastos, precios y usuarios. Esta acción no se puede deshacer."
+    "eraseText": "Todos los datos de {{name}} se eliminarán definitivamente, incluidos servicios, gastos, precios y usuarios. Esta acción no se puede deshacer.",
+    "facts": {
+      "rates_one": "{{count}} con precios acordados",
+      "rates_other": "{{count}} con precios acordados",
+      "rates_zero": "Sin precios acordados",
+      "filled": "Completado",
+      "empty": "Sin completar",
+      "invites_one": "{{count}} invitación pendiente",
+      "invites_other": "{{count}} invitaciones pendientes",
+      "people_one": "{{count}} usuario",
+      "people_other": "{{count}} usuarios",
+      "more_one": "{{count}} usuario más",
+      "more_other": "{{count}} usuarios más",
+      "balance": "Saldo: {{amount}}",
+      "today": "Hoy, {{time}}",
+      "used": "utilizado en el mes",
+      "free": "{{used}} de {{all}} gratuitos utilizados",
+      "none": "Ninguna acción registrada",
+      "manage": "Administrar",
+      "details": "Detalles",
+      "all": "Ver todo",
+      "terms": "Editar glosario",
+      "renews": "Renovación: {{when}}",
+      "alone": "Invite usuarios para que también registren servicios y gastos."
+    }
   },
   "share": {
     "title": "Compartir",

@@ -710,11 +710,9 @@
     }
   },
   "settings": {
-    "subtitle": "Cadastros, acessos e acompanhamento da empresa.",
     "groups": {
-      "company": "Empresa",
       "registers": "Cadastros",
-      "followUp": "Acompanhamento"
+      "access": "Acesso e acompanhamento"
     },
     "areas": {
       "details": "Dados da empresa",
@@ -726,16 +724,6 @@
       "history": "Histórico",
       "usage": "Consumo da IA"
     },
-    "about": {
-      "details": "Nome, contato, cor e moeda.",
-      "team": "Usuários e níveis de acesso.",
-      "partners": "Clientes e preços acordados.",
-      "forms": "Campos e cálculo do valor.",
-      "categories": "Classificação das despesas.",
-      "vocabulary": "Siglas e termos utilizados.",
-      "history": "Ações realizadas pelos usuários.",
-      "usage": "Utilização mensal e saldo."
-    },
     "formsText": "Campos e cálculo do valor de cada tipo.",
     "vocabularyText": "Siglas e termos utilizados nos registros da empresa, considerados pela IA em cada leitura.",
     "newCategory": "Nova categoria",
@@ -745,7 +733,31 @@
     "deleteAbout": "Encerra o acesso de todos. A empresa poderá ser restaurada.",
     "deleteText": "Todos os usuários perderão o acesso a {{name}}. A empresa poderá ser restaurada posteriormente, na lista de empresas.",
     "writeCnpj": "Digite {{cnpj}} para confirmar",
-    "eraseText": "Todos os dados de {{name}} serão excluídos definitivamente, inclusive serviços, despesas, preços e usuários. Esta ação não pode ser desfeita."
+    "eraseText": "Todos os dados de {{name}} serão excluídos definitivamente, inclusive serviços, despesas, preços e usuários. Esta ação não pode ser desfeita.",
+    "facts": {
+      "rates_one": "{{count}} com preços acordados",
+      "rates_other": "{{count}} com preços acordados",
+      "rates_zero": "Sem preços acordados",
+      "filled": "Preenchido",
+      "empty": "Não preenchido",
+      "invites_one": "{{count}} convite pendente",
+      "invites_other": "{{count}} convites pendentes",
+      "people_one": "{{count}} usuário",
+      "people_other": "{{count}} usuários",
+      "more_one": "Mais {{count}} usuário",
+      "more_other": "Mais {{count}} usuários",
+      "balance": "Saldo: {{amount}}",
+      "today": "Hoje, {{time}}",
+      "used": "utilizado no mês",
+      "free": "{{used}} de {{all}} gratuitos utilizados",
+      "none": "Nenhuma ação registrada",
+      "manage": "Gerenciar",
+      "details": "Detalhes",
+      "all": "Ver tudo",
+      "terms": "Editar glossário",
+      "renews": "Renovação em {{when}}",
+      "alone": "Convide usuários para que também registrem serviços e despesas."
+    }
   },
   "share": {
     "title": "Compartilhar",
