@@ -20,7 +20,14 @@ import {
   View,
   type ViewStyle,
 } from "react-native";
-import { closesAt, isDragDown } from "@/lib/drag-down";
+import {
+  ROOM_PX,
+  closesAt,
+  isUpOrDown,
+  movesSheet,
+  staysTall,
+} from "@/lib/drag-down";
+import { dragsAnywhere } from "@/lib/drag-anywhere";
 
 export const MOVE_MS = 320;
 const FADE_MS = 110;
@@ -262,18 +269,26 @@ export function Leaving({
   );
 }
 
+/** How much of the page a sheet can take */
+export const TALLEST = 0.94;
+
 /**
- * Goes up from the bottom and back down, and can be dragged down by its top. What it goes
- * over gets darker with it, also while it is dragged.
+ * Goes up from the bottom and back down. It can be dragged down to close, and up to take
+ * almost the whole page. What it goes over gets darker with it, also while it is dragged.
  */
 export function useRise({
   open,
   isNext,
+  canDrag,
+  around,
   onClose,
 }: {
   open: boolean;
   /** It takes the place of another one, which was already up */
   isNext?: boolean;
+  canDrag: boolean;
+  /** The height of where it can be */
+  around: { current: number };
   onClose: () => void;
 }) {
   /** From 0, in its place, to 1, out of sight */
@@ -281,6 +296,9 @@ export function useRise({
   const [height, setHeight] = useState<number | null>(null);
   const [isPresent, setIsPresent] = useState(open);
   if (open && !isPresent) setIsPresent(true);
+  /** Its smallest height, in pixels. 0 when it only has the size of what is inside */
+  const [tall] = useState(() => new Animated.Value(0));
+  const [sheet, setSheet] = useState<unknown>(null);
   const latest = useRef({ open, height, onClose });
   useEffect(() => {
     latest.current = { open, height, onClose };
@@ -302,21 +320,77 @@ export function useRise({
       if (!finished || open) return;
       setIsPresent(false);
       setHeight(null);
+      tall.setValue(0);
     });
     return () => animation.stop();
-  }, [down, open, isPresent, isMeasured]);
+  }, [down, tall, open, isPresent, isMeasured]);
 
   const [drag] = useState(() => {
     // On the web, letting go is also a click
     let isDragged = false;
+    let isTouched = false;
+    /** Without being taller */
+    let own = 0;
+    let isTall = false;
+    /** How much taller it was when it was caught, or less than 0 when it goes down */
     let from = 0;
     let place = 0;
     let movedAt = 0;
+    const full = () => around.current * TALLEST;
+    const room = () =>
+      full() - (isTall ? own : (latest.current.height ?? full()));
+    const put = (to: number) => {
+      const most = room() < ROOM_PX ? 0 : room();
+      // Past the end it only gives a little
+      place = to > most ? most + (to - most) * 0.12 : to;
+      if (place > 0 || isTall) {
+        isTall = true;
+        tall.setValue(own + Math.max(0, place));
+      }
+      down.setValue(Math.min(1, Math.max(0, -place / (own || 1))));
+    };
+    const begin = () => {
+      isDragged = true;
+      movedAt = Date.now();
+      if (!isTall) own = latest.current.height ?? 0;
+      // It can be caught while it still moves
+      let isDown = 0;
+      down.stopAnimation((now) => (isDown = now));
+      tall.stopAnimation((now) => {
+        from = isDown > 0 ? -isDown * own : isTall ? now - own : 0;
+      });
+      place = from;
+    };
+    const move = (dy: number) => {
+      movedAt = Date.now();
+      put(from - dy);
+    };
+    const toOwn = () => {
+      if (!isTall) return;
+      go(tall, own, MOVE_MS, LET_GO).start(({ finished }) => {
+        if (!finished) return;
+        isTall = false;
+        tall.setValue(0);
+      });
+    };
     const letGo = (speed: number) => {
       setTimeout(() => (isDragged = false));
-      const back = () => go(down, 0, MOVE_MS, LET_GO).start();
-      if (!closesAt(place, speed, Date.now() - movedAt)) return back();
+      const waited = Date.now() - movedAt;
+      if (place > 0) {
+        const all = room();
+        down.setValue(0);
+        if (all >= ROOM_PX && staysTall(place / all, speed, waited)) {
+          go(tall, own + all, MOVE_MS, LET_GO).start();
+        } else toOwn();
+        return;
+      }
+      const back = () => {
+        go(down, 0, MOVE_MS, LET_GO).start();
+        toOwn();
+      };
+      if (!closesAt(-place / (own || 1), speed, waited)) return back();
       isLoose.current = true;
+      isTall = false;
       latest.current.onClose();
       // Whoever opened it can want it to stay
       setTimeout(() => {
@@ -327,29 +401,47 @@ export function useRise({
     };
     const { panHandlers } = PanResponder.create({
       onMoveShouldSetPanResponderCapture: (_, { dx, dy }) =>
-        latest.current.open && isDragDown(dx, dy),
-      onPanResponderGrant: () => {
-        isDragged = true;
-        movedAt = Date.now();
-        // It can be caught while it still goes up
-        down.stopAnimation((now) => (from = place = now));
-      },
-      onPanResponderMove: (_, { dy }) => {
-        movedAt = Date.now();
-        place = from + dy / (latest.current.height || 1);
-        place = Math.min(1, Math.max(0, place));
-        down.setValue(place);
-      },
+        latest.current.open && !isTouched && isUpOrDown(dx, dy) === true,
+      onPanResponderGrant: begin,
+      onPanResponderMove: (_, { dy }) => move(dy),
       onPanResponderRelease: (_, { vy }) => letGo(vy),
       onPanResponderTerminationRequest: () => false,
       onPanResponderTerminate: () => letGo(0),
     });
-    return { handlers: panHandlers, isDragged: () => isDragged };
+    const fingers = {
+      onTouch: (now: boolean) => (isTouched = now),
+      begins: (dy: number, scrolled: number) =>
+        latest.current.open &&
+        movesSheet(dy, scrolled, room() - Math.max(0, isTall ? place : 0)),
+      begin,
+      move,
+      letGo,
+    };
+    const forget = () => {
+      isTall = false;
+      place = 0;
+    };
+    return {
+      handlers: panHandlers,
+      isDragged: () => isDragged,
+      fingers,
+      forget,
+    };
   });
+
+  // On a phone, by almost anywhere
+  useEffect(() => {
+    if (sheet && canDrag) return dragsAnywhere(sheet, drag.fingers);
+  }, [sheet, canDrag, drag]);
+  useEffect(() => {
+    if (!isPresent) drag.forget();
+  }, [isPresent, drag]);
 
   return {
     isPresent,
     down,
+    tall,
+    setSheet,
     /** How far it is when it is out of sight. Until it is known, further than any screen */
     height: height ?? 4000,
     onLayout: ({ nativeEvent }: LayoutChangeEvent) =>
