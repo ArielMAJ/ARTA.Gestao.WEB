@@ -4,6 +4,12 @@ import { Animated, View } from "react-native";
 import { GetMore, History } from "@/components/Credits";
 import { SkeletonList, aligned } from "@/components/Marks";
 import { MonthPicker } from "@/components/MonthPicker";
+import {
+  ExtraPanel,
+  LimitsPanel,
+  PeoplePanel,
+  WhatUsesMore,
+} from "@/components/PlanLimits";
 import { useSmooth } from "@/components/motion";
 import {
   Empty,
@@ -16,12 +22,13 @@ import {
   Text,
 } from "@/components/ui";
 import { useRights } from "@/lib/company";
-import { availableOf, worth } from "@/lib/credits";
+import { availableOf, hasBars, worth } from "@/lib/credits";
 import { useCreditUsage, useCredits } from "@/lib/data";
 import { fullDay, lastDay, thisMonth } from "@/lib/dates";
+import { useFeature } from "@/lib/me";
 import { number } from "@/lib/money";
 import { RADIUS, useIsWide, useTheme } from "@/lib/theme";
-import type { CreditAction, CreditUsage } from "@/lib/types";
+import type { CreditAction, CreditUsage, Credits } from "@/lib/types";
 
 const ICONS: Record<CreditAction, IconName> = {
   photo: "camera",
@@ -33,8 +40,43 @@ const ICONS: Record<CreditAction, IconName> = {
 };
 type Currency = string | null | undefined;
 
-/** What the company has for the AI, and where it went. */
+/** What the company has for the AI. With a plan, only how much of it was used. */
 export default function Usage() {
+  const hasPlans = useFeature("plans");
+  const credits = useCredits();
+  if (hasPlans && credits.data && hasBars(credits.data)) {
+    return <OfPlan credits={credits.data} />;
+  }
+  if (hasPlans && credits.isPending) return <Coming />;
+  return <OfMonths />;
+}
+
+/** Until it is known which of the two it is */
+function Coming() {
+  const { t } = useTranslation();
+  return (
+    <Screen title={t("settings.areas.usage")} narrow="panels">
+      <SkeletonList rows={3} height={150} />
+    </Screen>
+  );
+}
+
+function OfPlan({ credits }: { credits: Credits }) {
+  const { t } = useTranslation();
+  const { isAdmin } = useRights();
+  const title = t("settings.areas.usage");
+  return (
+    <Screen title={title} narrow="panels">
+      <LimitsPanel credits={credits} />
+      <ExtraPanel credits={credits} />
+      {isAdmin && <PeoplePanel credits={credits} />}
+      <WhatUsesMore />
+    </Screen>
+  );
+}
+
+/** Where it went in each month. */
+function OfMonths() {
   const { t } = useTranslation();
   const wide = useIsWide();
   const { isAdmin } = useRights();

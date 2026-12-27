@@ -424,13 +424,15 @@
       "emails": "Emails",
       "ai-capture": "Photo and audio reading",
       "ai-assistant": "Assistant",
-      "mcp": "Integrations (MCP)"
+      "mcp": "Integrations (MCP)",
+      "plans": "Plans"
     },
     "descriptions": {
       "emails": "Sends account confirmations, password resets, invitations and sharing notices. When disabled, email confirmation is not required and invitations are sent by link.",
       "ai-capture": "Fills in entries from photos, audio recordings and texts. Each reading has a cost.",
       "ai-assistant": "Answers questions about the company's data and prepares drafts. Each question has a cost.",
-      "mcp": "Allows access to the company's data through Claude, Gemini and other applications. When disabled, all integrations are interrupted immediately."
+      "mcp": "Allows access to the company's data through Claude, Gemini and other applications. When disabled, all integrations are interrupted immediately.",
+      "plans": "Shows the plans, the usage bars and the extra credits of the company."
     }
   },
   "forms": {
@@ -617,6 +619,7 @@
     "period": "Renewal",
     "periods": {
       "day": "Daily",
+      "week": "Weekly",
       "month": "Monthly"
     },
     "ownerLimit": "Daily limit per company",
@@ -663,7 +666,9 @@
       "most": "Maximum per use"
     },
     "meterExample": "A use that costs {{cost}} is charged {{price}}.",
-    "meterWrong": "Check the values of the charge by consumption."
+    "meterWrong": "Check the values of the charge by consumption.",
+    "session": "Per person in 5 hours",
+    "sessionHint": "The most of the recurring credits that one person uses in 5 hours. Leave blank for no limit."
   },
   "preferences": {
     "title": "Language and appearance",
@@ -832,7 +837,8 @@
       "welcome": "Initial credits",
       "gift": "Platform adjustment",
       "use": "Use",
-      "refund": "Refund"
+      "refund": "Refund",
+      "grant": "Credits with an expiration date"
     },
     "near": "{{what}}: about {{price}}",
     "money": {
@@ -845,7 +851,8 @@
       "ask": "Request balance",
       "welcome": "Initial balance",
       "subject": "Balance request: {{name}}"
-    }
+    },
+    "week": "this week"
   },
   "arta": {
     "or": "or",
@@ -1328,5 +1335,48 @@
         "two": "Restore…"
       }
     }
+  },
+  "limits": {
+    "title": "Usage limits",
+    "session": "Your current session",
+    "week": "The company's week",
+    "used": "{{share}}% used",
+    "left": "{{share}}% left",
+    "renews": "Renews {{when}}",
+    "in": "in {{time}}",
+    "begins": "Begins with the next use and lasts 5 hours",
+    "tip": "Each person has a 5-hour session, within the company's weekly limit.",
+    "chip": "AI: {{share}}% used",
+    "extra": "Extra credits",
+    "extraHint": "Continue when a limit is reached",
+    "kinds": {
+      "bonus": "Plan bonus",
+      "bought": "Purchased",
+      "referral": "Referral bonus",
+      "other": "Other credits"
+    },
+    "ends": "Expires on {{day}}",
+    "rest": "No expiration",
+    "available": "Available",
+    "none": "No extra credits available.",
+    "onlyAdmins": "Only administrators can change this option.",
+    "limit": "Spending limit",
+    "limitLabel": "Maximum per month",
+    "limitHint": "Leave blank for no limit.",
+    "limitNow": "Maximum of {{amount}} per month",
+    "wrong": "Enter a valid amount.",
+    "people": "By person, this week",
+    "someone": "Removed person",
+    "nobody": "No usage this week.",
+    "onlySeen": "Visible only to administrators.",
+    "more": "What uses the most",
+    "moreText": "Long conversations and large files use more. Start a new conversation for each subject.",
+    "over": {
+      "session": "Session limit reached",
+      "week": "Weekly limit reached"
+    },
+    "overText": "Renews {{when}}. Manual entry remains available.",
+    "overPlain": "Manual entry remains available.",
+    "goOn": "Continue with extra credits"
   }
 }

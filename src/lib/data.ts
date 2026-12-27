@@ -110,6 +110,11 @@ export const useCredits = (enabled = true) =>
   useOf<Credits>("credits", undefined, { enabled });
 export const useCreditUsage = (month: string, enabled = true) =>
   useOf<CreditUsage>("credits/usage", { month }, { keep: true, enabled });
+/** How much of the week each one used. Only its admins see it */
+export const useCreditPeople = (enabled = true) =>
+  useOf<{ name: string; used: number }[]>("credits/people", undefined, {
+    enabled,
+  });
 export function useCreditHistory() {
   const { id } = useCompany();
   const { request } = useSession();

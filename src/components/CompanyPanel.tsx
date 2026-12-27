@@ -4,7 +4,8 @@ import { useTranslation } from "react-i18next";
 import { Pressable, View } from "react-native";
 import { whenOf } from "@/lib/area-facts";
 import { useRights } from "@/lib/company";
-import { availableOf, worth } from "@/lib/credits";
+import { availableOf, hasBars, worth } from "@/lib/credits";
+import { useFeature } from "@/lib/me";
 import {
   useCategories,
   useCreditUsage,
@@ -21,6 +22,7 @@ import { type Area, hrefOf } from "@/lib/places";
 import { useRoom, useTheme } from "@/lib/theme";
 import { describedBy } from "./CompanyAreas";
 import { Line, aligned } from "./Marks";
+import { LimitBars } from "./PlanLimits";
 import { softPress } from "./motion";
 import { AREA_ICONS, useAreas } from "./Places";
 import { Avatar, Button, Icon, type IconName, Panel, Row, Text } from "./ui";
@@ -364,6 +366,14 @@ function UsagePanel() {
   const currency = credits?.currency;
   const hasFree = !!credits && !credits.unlimited && credits.allowance > 0;
   const free = hasFree ? credits.allowance - credits.allowance_left : 0;
+  const hasPlans = useFeature("plans");
+  if (hasPlans && credits && hasBars(credits)) {
+    return (
+      <Part area="usage" action={t("settings.facts.details")}>
+        <LimitBars credits={credits} />
+      </Part>
+    );
+  }
   return (
     <Part area="usage" action={t("settings.facts.details")}>
       <Loaded query={usage} placeholder={<Lines rows={2} height={38} />}>
