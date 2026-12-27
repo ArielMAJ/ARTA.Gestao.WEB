@@ -20,6 +20,7 @@ export const SECTION_ICONS: Record<Section, IconName> = {
   expenses: "shopping-bag",
   assistant: "message-circle",
   company: "sliders",
+  support: "life-buoy",
   platform: "globe",
 };
 

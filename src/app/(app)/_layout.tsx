@@ -17,6 +17,7 @@ import { ConfirmEmail } from "@/components/ConfirmEmail";
 import { LimitSheet } from "@/components/LimitSheet";
 import { FirstCompany } from "@/components/FirstCompany";
 import { Navigation } from "@/components/Navigation";
+import { SolvedNotice } from "@/components/Support";
 import { Track } from "@/components/Track";
 import { Opening } from "@/components/Opening";
 import { isStill, softBottom, softOpacity } from "@/components/motion";
@@ -145,6 +146,7 @@ function Pages() {
                 </Track>
                 {wide && <PlaceChatBeside />}
                 <LimitSheet />
+                <SolvedNotice />
               </View>
             </View>
           </AddProvider>

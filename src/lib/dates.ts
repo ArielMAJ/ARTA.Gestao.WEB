@@ -161,5 +161,17 @@ export const plainDay = (iso: string, now = new Date()): string => {
   });
 };
 
+/** "Hoje, 09:12", "Ontem, 16:40", and only the day of what is older */
+export function sameDay(iso: string, now = new Date()): string {
+  const then = today(new Date(iso));
+  const ago =
+    then === today(now) ? 0 : then === daysFrom(today(now), -1) ? -1 : 1;
+  if (ago > 0) return plainDay(iso, now);
+  const day = new Intl.RelativeTimeFormat(i18n.language, {
+    numeric: "auto",
+  }).format(ago, "day");
+  return `${day[0].toUpperCase()}${day.slice(1)}, ${timeOf(iso)}`;
+}
+
 export const timeOf = (iso: string): string =>
   new Date(iso).toLocaleTimeString(i18n.language, { timeStyle: "short" });

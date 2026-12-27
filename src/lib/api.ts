@@ -1,5 +1,6 @@
 import i18n from "@/i18n";
 import en from "@/i18n/locales/en/errors.json";
+import { trail } from "./trail";
 import { type Reached, type Stopped, stoppedBy } from "./plan-limit";
 
 export const API_URL = (
@@ -59,10 +60,12 @@ export async function send(
   { method, query, body }: Request = {},
   token?: string | null
 ): Promise<Response> {
+  const began = Date.now();
+  const verb = method ?? (body === undefined ? "GET" : "POST");
   let response: Response;
   try {
     response = await fetch(urlOf(path, query), {
-      method: method ?? (body === undefined ? "GET" : "POST"),
+      method: verb,
       headers: {
         // The one that is on, chosen or found out, for the emails
         "Accept-Language": i18n.language,
@@ -77,8 +80,10 @@ export async function send(
           : JSON.stringify(body),
     });
   } catch {
+    trail.asked(verb, path, 0, began);
     throw new ApiError("OFFLINE", 0);
   }
+  trail.asked(verb, path, response.status, began);
   if (response.ok) return response;
   const error = (await response.json().catch(() => null))?.error;
   throw new ApiError(

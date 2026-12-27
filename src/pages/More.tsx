@@ -2,6 +2,7 @@ import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { Pressable, View } from "react-native";
 import { AboutLink } from "@/components/About";
+import { NewsDot, useHasNews } from "@/components/Support";
 import { CompanyAreas } from "@/components/CompanyAreas";
 import { CompanyButton, IN_BAR } from "@/components/Navigation";
 import { SECTION_ICONS, useSections } from "@/components/Places";
@@ -21,6 +22,7 @@ export default function More() {
   const theme = useTheme();
   const { logout } = useSession();
   const user = useMe().data;
+  const hasNews = useHasNews();
   const others = useSections()
     .slice(IN_BAR)
     // The assistant has the button in the middle
@@ -53,6 +55,7 @@ export default function More() {
               <Text kind="strong" style={{ flex: 1 }}>
                 {t(`nav.${section}`)}
               </Text>
+              {section === "support" && hasNews && <NewsDot />}
               <Icon name="chevron-right" color={theme.muted} />
             </Pressable>
           ))}

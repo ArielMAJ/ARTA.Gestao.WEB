@@ -46,7 +46,8 @@
     "more": "Menú",
     "platform": "Plataforma",
     "services": "Servicios",
-    "assistantHint": "Mantenga presionado para grabar un audio."
+    "assistantHint": "Mantenga presionado para grabar un audio.",
+    "support": "Soporte"
   },
   "about": {
     "link": "Acerca de este sistema, por {{maker}}",
@@ -107,7 +108,9 @@
       "invite_person": "invitación",
       "change_access": "nivel de acceso",
       "remove_person": "retiro del equipo",
-      "show_found": "resultado de la búsqueda"
+      "show_found": "resultado de la búsqueda",
+      "open_ticket": "solicitud de soporte",
+      "list_tickets": "solicitudes de soporte"
     },
     "looking": "Consultando: {{tools}}…",
     "arrived": "La respuesta del asistente está lista.",
@@ -425,14 +428,16 @@
       "ai-capture": "Lectura de fotos y audios",
       "ai-assistant": "Asistente",
       "mcp": "Integraciones (MCP)",
-      "plans": "Planes"
+      "plans": "Planes",
+      "support": "Soporte"
     },
     "descriptions": {
       "emails": "Envía confirmaciones de cuenta, restablecimientos de contraseña, invitaciones y avisos de uso compartido. Cuando está desactivado, no se exige confirmar el correo y las invitaciones se envían por enlace.",
       "ai-capture": "Completa registros a partir de fotos, audios y textos. Cada lectura tiene costo.",
       "ai-assistant": "Responde consultas sobre los datos de la empresa y prepara borradores. Cada pregunta tiene costo.",
       "mcp": "Permite el acceso a los datos de la empresa desde Claude, Gemini y otras aplicaciones. Cuando está desactivado, todas las integraciones se interrumpen de inmediato.",
-      "plans": "Muestra los planes, las barras de consumo y los créditos adicionales de la empresa."
+      "plans": "Muestra los planes, las barras de consumo y los créditos adicionales de la empresa.",
+      "support": "Los usuarios abren solicitudes de soporte y siguen su avance. Solo en los planes con soporte."
     }
   },
   "forms": {
@@ -943,7 +948,8 @@
     "remove": "Eliminado",
     "restore": "Restaurado",
     "invite": "Invitación creada",
-    "left": "Descartado"
+    "left": "Descartado",
+    "ticket": "Enviada"
   },
   "setup": {
     "partner": "Nuevo pagador",
@@ -1632,5 +1638,52 @@
     "left_other": "Quedan {{count}} días",
     "restore": "Restaurar {{name}}",
     "counts": "Los elementos restaurados cuentan en los límites del plan."
+  },
+  "support": {
+    "one": "Solicitud de soporte",
+    "open": "Abrir solicitud",
+    "send": "Enviar solicitud",
+    "sent": "Solicitud enviada. Sígala desde aquí.",
+    "adjust": "Ajustar",
+    "title": "Asunto",
+    "what": "¿Qué ocurrió?",
+    "example": "Describa qué estaba haciendo y qué ocurrió.",
+    "alsoSent": "El equipo también recibe datos técnicos de su acceso, como la página, el dispositivo y la versión del sistema, para localizar la falla.",
+    "within_one": "Respuesta en hasta {{count}} día hábil",
+    "within_other": "Respuesta en hasta {{count}} días hábiles",
+    "none": "Sin solicitudes",
+    "noneText": "Si algo no funciona como se espera, abra una solicitud. Nuestro equipo responde por aquí.",
+    "going": "En curso",
+    "over": "Resueltas",
+    "news": "Novedad",
+    "willTell": "Le avisaremos",
+    "write": "Escriba al soporte",
+    "stages": {
+      "open": "Recibida",
+      "working": "En análisis",
+      "solved": "Resuelta"
+    },
+    "from": {
+      "person": "Usted, {{when}}",
+      "team": "Soporte, {{when}}"
+    },
+    "with": {
+      "audio": "Audio incluido",
+      "image": "Foto incluida"
+    },
+    "solved": {
+      "title": "Su solicitud fue resuelta",
+      "yes": "Está funcionando",
+      "no": "Aún no funciona"
+    },
+    "paid": {
+      "title": "Hable con nuestro equipo",
+      "text": "El soporte forma parte de los planes de pago, a partir de {{plan}}.",
+      "send": "Envíe texto, audio o foto",
+      "follow": "Siga cada solicitud hasta la solución",
+      "within": "Plazo de respuesta definido en el plan",
+      "ask": "Para cambiar de plan, hable con un administrador de la empresa.",
+      "assistant": "Preguntar al asistente"
+    }
   }
 }

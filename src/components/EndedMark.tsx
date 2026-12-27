@@ -11,7 +11,7 @@ export function EndedMark({
   isNew = true,
 }: {
   how: How;
-  kind?: SetupKind;
+  kind?: SetupKind | "ticket";
   isNew?: boolean;
 }) {
   const { t } = useTranslation();
@@ -19,7 +19,10 @@ export function EndedMark({
   const isSaved = how === "saved";
   const said = !isSaved
     ? "left"
-    : kind === "remove" || kind === "restore" || kind === "invite"
+    : kind === "remove" ||
+        kind === "restore" ||
+        kind === "invite" ||
+        kind === "ticket"
       ? kind
       : isNew
         ? "saved"
