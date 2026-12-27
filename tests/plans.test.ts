@@ -3,9 +3,11 @@ import {
   daysLeft,
   extraOf,
   isOpen,
+  moreAi,
   monthsFree,
   moveTo,
   nextFor,
+  nextForAi,
   nextPayment,
   perksOf,
   timesOf,
@@ -101,6 +103,15 @@ it("finds the first plan that allows more", () => {
   expect(nextFor("payers", "free", PLANS)?.id).toBe("essential");
   expect(nextFor("connections", "essential", PLANS)?.id).toBe("team");
   expect(nextFor("people", "company", PLANS)).toBeUndefined();
+});
+
+it("finds the first plan with more use of the AI", () => {
+  expect(nextForAi("free", PLANS)?.id).toBe("essential");
+  expect(nextForAi("team", PLANS)?.id).toBe("company");
+  expect(nextForAi("company", PLANS)).toBeUndefined();
+  expect(moreAi(FREE, ESSENTIAL)).toBe(6.5);
+  expect(moreAi(ESSENTIAL, TEAM)).toBe(4);
+  expect(moreAi(TEAM, COMPANY)).toBe(2.5);
 });
 
 it("begins the comparison with what ended, once", () => {

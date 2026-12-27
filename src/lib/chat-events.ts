@@ -15,7 +15,14 @@ export type ChatEvent =
    * of the ones in `replaced` */
   | { type: "done"; message: ChatMessage; said?: string; replaced?: Waited[] }
   | { type: "title"; title: string }
-  | { type: "failed"; code: string; seconds?: number };
+  | {
+      type: "failed";
+      code: string;
+      seconds?: number;
+      /** Of the AI, when it was one of them */
+      limit?: string | null;
+      resets_at?: string | null;
+    };
 
 /** Puts together what comes in pieces, which can be cut anywhere. */
 export function eventReader() {

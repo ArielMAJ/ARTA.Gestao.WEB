@@ -89,6 +89,18 @@ export function nextFor(
     .find((plan) => limitOf(plan, name) > limitOf(plans[now], name));
 }
 
+/** The first one, after the current one, with more use of the AI. */
+export function nextForAi(current: string, plans: Plan[]): Plan | undefined {
+  const now = plans.findIndex((plan) => plan.id === current);
+  return plans
+    .slice(now + 1)
+    .find((plan) => plan.week > (plans[now]?.week ?? 0));
+}
+
+/** How many times the use of the AI of one plan is in another, never rounded up */
+export const moreAi = (from: Plan, to: Plan): number =>
+  from.week ? Math.floor((to.week / from.week) * 2 + 1e-6) / 2 : 0;
+
 /** The four lines that say the most about the difference, beginning with what ended */
 export function comparedFor(name: LimitName): (LimitName | "ai")[] {
   const others: (LimitName | "ai")[] = ["payers", "ai", "forms", "people"];
