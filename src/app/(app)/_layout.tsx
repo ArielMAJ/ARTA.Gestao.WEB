@@ -14,6 +14,7 @@ import {
 import { Platform, View } from "react-native";
 import { AddProvider } from "@/components/Add";
 import { ConfirmEmail } from "@/components/ConfirmEmail";
+import { LimitSheet } from "@/components/LimitSheet";
 import { FirstCompany } from "@/components/FirstCompany";
 import { Navigation } from "@/components/Navigation";
 import { Track } from "@/components/Track";
@@ -143,6 +144,7 @@ function Pages() {
                   <Slot />
                 </Track>
                 {wide && <PlaceChatBeside />}
+                <LimitSheet />
               </View>
             </View>
           </AddProvider>

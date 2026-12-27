@@ -1,5 +1,6 @@
 import i18n from "@/i18n";
 import en from "@/i18n/locales/en/errors.json";
+import type { Reached } from "./plan-limit";
 
 export const API_URL = (
   process.env.EXPO_PUBLIC_API_URL ?? "http://localhost:5001"
@@ -12,7 +13,9 @@ export class ApiError extends Error {
     /** The code of the problem of each field */
     readonly fields: Record<string, string> = {},
     /** How long to wait, when it was too much */
-    readonly seconds = 0
+    readonly seconds = 0,
+    /** What the plan of the company doesn't allow more of */
+    readonly reached?: Reached
   ) {
     super(sayError(code, seconds));
   }
@@ -80,7 +83,10 @@ export async function send(
     error?.code ?? "UNEXPECTED",
     response.status,
     error?.fields,
-    error?.seconds
+    error?.seconds,
+    error?.code === "PLAN_LIMIT" && error.limit
+      ? { limit: error.limit, allowed: error.allowed }
+      : undefined
   );
 }
 

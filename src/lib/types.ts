@@ -507,6 +507,74 @@ export interface Credits {
   support: { name: string; email: string; link: string };
 }
 
+/** Money is in cents */
+export interface Plan {
+  id: string;
+  name: string;
+  /** By how many months are paid at once. Empty in the free one */
+  prices: Partial<Record<1 | 6, number>>;
+  week: number;
+  session: number;
+  limits: Record<string, number>;
+  /** What who invited pays less while this plan is paid */
+  referral_percent: number;
+  is_highlighted: boolean;
+}
+
+export interface Pack {
+  id: string;
+  price: number;
+  credits: number;
+}
+
+export type SellingMode = "on" | "subscribers" | "off";
+
+export interface Plans {
+  mode: SellingMode;
+  currency: string;
+  plans: Plan[];
+  packs: Pack[];
+  most_referral_percent?: number | null;
+}
+
+/** The one of a company. Only its admins see the money and the invited */
+export interface MyPlan {
+  mode: SellingMode;
+  plan: Plan;
+  status: "free" | "trial" | "active" | "late";
+  months: 1 | 6 | null;
+  price: number | null;
+  trial_ends_at: string | null;
+  period_ends_at: string | null;
+  ends_at_period: boolean;
+  /** That it would have if it began now */
+  trial_days: number;
+  discount: { percent: number; source: "coupon" | "referrals" } | null;
+  code: string;
+  invited: { since: string; plan: string; percent: number }[];
+  uses: Partial<Record<string, { used: number; allowed: number }>>;
+}
+
+export interface Payment {
+  plan: string | null;
+  months: number;
+  credits: number;
+  amount: number;
+  paid_at: string;
+  refunded_at: string | null;
+}
+
+/** Something that can still come back */
+export interface Deleted {
+  module: "services" | "expenses";
+  id: string;
+  name: string;
+  date: string;
+  total: string;
+  deleted_at: string;
+  ends_at: string;
+}
+
 interface Used {
   credits: number;
   uses: number;

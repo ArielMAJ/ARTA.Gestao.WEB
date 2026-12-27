@@ -32,6 +32,8 @@ export const AREA_ICONS: Record<Area, IconName> = {
   vocabulary: "book-open",
   history: "clock",
   usage: "bar-chart-2",
+  plan: "award",
+  deleted: "trash-2",
 };
 
 function useVisitor(): Visitor {

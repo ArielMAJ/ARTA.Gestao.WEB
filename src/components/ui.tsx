@@ -1269,6 +1269,7 @@ export function ConfirmSheet({
   action,
   open,
   busy,
+  isSafe,
   onConfirm,
   onClose,
 }: {
@@ -1277,6 +1278,8 @@ export function ConfirmSheet({
   action: string;
   open: boolean;
   busy?: boolean;
+  /** Nothing is lost with it */
+  isSafe?: boolean;
   onConfirm: () => void;
   onClose: () => void;
 }) {
@@ -1290,7 +1293,7 @@ export function ConfirmSheet({
         <Row style={{ justifyContent: "flex-end" }}>
           <Button label={t("common.keepIt")} onPress={onClose} />
           <Button
-            kind="danger"
+            kind={isSafe ? "main" : "danger"}
             label={action}
             busy={busy}
             onPress={onConfirm}
