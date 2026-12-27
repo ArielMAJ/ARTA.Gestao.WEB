@@ -149,7 +149,7 @@ interface Spending {
   enabled: boolean;
   monthly_limit: number | null;
 }
-const useSpending = () =>
+export const useSpending = () =>
   useChange<Spending>((body) => ["credits/spending", { method: "PUT", body }]);
 
 /** The credits that come after the limits, and if they are used. */

@@ -1379,6 +1379,9 @@
     },
     "overText": "Renews {{when}}. Manual entry remains available.",
     "overPlain": "Manual entry remains available.",
+    "moveOn": "{{plan}} has {{times}}x the AI usage, available as soon as the plan starts.",
+    "askAdmin": "To continue sooner, ask an administrator for a larger plan or extra credits.",
+    "buy": "Buy credits",
     "goOn": "Continue with extra credits"
   },
   "plans": {

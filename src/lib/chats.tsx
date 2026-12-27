@@ -11,11 +11,13 @@ import {
   useState,
 } from "react";
 import { useTranslation } from "react-i18next";
+import { useAiLimit } from "./ai-limit";
 import { ApiError, sayError } from "./api";
 import { type ChatEvent, eventReader, without } from "./chat-events";
 import { useCompany } from "./company";
 import { today } from "./dates";
 import { type Media, fitTogether } from "./media";
+import { stoppedBy } from "./plan-limit";
 import { useSession } from "./session";
 import { toast } from "./toasts";
 import type { How } from "./ended";
@@ -74,6 +76,7 @@ export function ChatsProvider({ children }: { children: ReactNode }) {
   const { id: company } = useCompany();
   const { download, request } = useSession();
   const queries = useQueryClient();
+  const limitOf = useAiLimit();
   const [live, setLive] = useState<Record<string, Live>>({});
   const isHere = useRef(true);
   const open = useRef<string | null>(null);
@@ -120,9 +123,9 @@ export function ChatsProvider({ children }: { children: ReactNode }) {
     [queries, company]
   );
   const fail = useCallback(
-    (chat: string, problem: string) => {
+    (chat: string, problem: string, isSaid = false) => {
       update(chat, (now) => ({ ...now, text: "", problem }));
-      tell(chat, problem, "danger");
+      if (!isSaid) tell(chat, problem, "danger");
       refresh();
     },
     [update, tell, refresh]
@@ -178,7 +181,8 @@ export function ChatsProvider({ children }: { children: ReactNode }) {
           }));
         } else if (event.type === "failed") {
           isOver = true;
-          fail(chat, sayError(event.code, event.seconds));
+          const limit = limitOf(stoppedBy(event));
+          fail(chat, limit ?? sayError(event.code, event.seconds), !!limit);
         } else if (event.type === "done") {
           isOver = true;
           const question: ChatMessage = {
@@ -248,13 +252,14 @@ export function ChatsProvider({ children }: { children: ReactNode }) {
         }
       } catch (error) {
         if (error instanceof ApiError && error.code !== "OFFLINE") {
-          return fail(chat, error.message);
+          const limit = limitOf(error.stopped);
+          return fail(chat, limit ?? error.message, !!limit);
         }
       }
       if (!isOver) return wait(chat, began);
       refresh();
     },
-    [company, download, queries, update, fail, tell, wait, refresh, t]
+    [company, download, queries, update, fail, tell, wait, refresh, limitOf, t]
   );
 
   const value = useMemo<Chats>(

@@ -1388,6 +1388,9 @@
     },
     "overText": "Se renueva {{when}}. El registro manual sigue disponible.",
     "overPlain": "El registro manual sigue disponible.",
+    "moveOn": "{{plan}} tiene {{times}}x el uso de la IA, disponible en cuanto comience el plan.",
+    "askAdmin": "Para continuar antes, solicite un plan mayor o créditos adicionales a un administrador.",
+    "buy": "Comprar créditos",
     "goOn": "Continuar con créditos adicionales"
   },
   "plans": {
