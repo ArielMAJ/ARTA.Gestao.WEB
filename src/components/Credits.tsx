@@ -42,7 +42,15 @@ export function CreditsLeft({
   const hasPlans = useFeature("plans");
   const { data } = credits;
   if (!data) return null;
-  if (hasPlans && hasBars(data)) return <PlanLeft credits={data} page={page} />;
+  if (hasPlans && hasBars(data))
+    return (
+      <PlanLeft
+        credits={data}
+        page={page}
+        // Beside a button there is no room for it, and the form says it when it opens
+        saysMore={!compact || page === "assistant"}
+      />
+    );
   const label = data.unlimited
     ? t("credits.unlimited")
     : data.currency
@@ -95,9 +103,11 @@ export function CreditsLeft({
 function PlanLeft({
   credits,
   page,
+  saysMore,
 }: {
   credits: Credits;
   page: "capture" | "assistant";
+  saysMore: boolean;
 }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
@@ -116,7 +126,7 @@ function PlanLeft({
           )}
         </Swap>
       </Row>
-      <LimitReached credits={credits} page={page} />
+      {saysMore && <LimitReached credits={credits} page={page} />}
       <Sheet
         open={open}
         title={t("limits.title")}
