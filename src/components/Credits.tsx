@@ -4,14 +4,22 @@ import { useTranslation } from "react-i18next";
 import { Linking, View } from "react-native";
 import { AUTHOR } from "@/lib/about";
 import { useCompany, useRights } from "@/lib/company";
-import { actionsFor, availableOf, isShort, worth } from "@/lib/credits";
+import {
+  actionsFor,
+  availableOf,
+  hasBars,
+  isShort,
+  percentUsed,
+  worth,
+} from "@/lib/credits";
 import { useCreditHistory, useCredits } from "@/lib/data";
 import { onlyOnce } from "@/lib/parts";
 import { dateAndTime } from "@/lib/dates";
-import { useLimits } from "@/lib/me";
+import { useFeature, useLimits } from "@/lib/me";
 import type { CreditAction, CreditLine, Credits } from "@/lib/types";
 import { More } from "./LongList";
 import { SkeletonList, aligned } from "./Marks";
+import { LimitBars, LimitReached } from "./PlanLimits";
 import { Reveal, Swap } from "./motion";
 import { Label, Button, Fetched, Notice, Row, Sheet, Text } from "./ui";
 
@@ -31,8 +39,10 @@ export function CreditsLeft({
   const credits = useCredits();
   const { short_audio, longest_audio } = useLimits();
   const [open, setOpen] = useState(false);
+  const hasPlans = useFeature("plans");
   const { data } = credits;
   if (!data) return null;
+  if (hasPlans && hasBars(data)) return <PlanLeft credits={data} page={page} />;
   const label = data.unlimited
     ? t("credits.unlimited")
     : data.currency
@@ -76,6 +86,53 @@ export function CreditsLeft({
         onClose={() => setOpen(false)}
       >
         <Details credits={data} onLeave={() => setOpen(false)} />
+      </Sheet>
+    </View>
+  );
+}
+
+/** The same with a plan: only how much was used, and what to do when it ends. */
+function PlanLeft({
+  credits,
+  page,
+}: {
+  credits: Credits;
+  page: "capture" | "assistant";
+}) {
+  const { t } = useTranslation();
+  const [open, setOpen] = useState(false);
+  const { session, allowance, allowance_left } = credits;
+  // The one that ends first
+  const share = Math.max(
+    percentUsed(allowance_left, allowance),
+    session ? percentUsed(session.left, session.allowance) : 0
+  );
+  return (
+    <View style={{ gap: 10 }}>
+      <Row wrap>
+        <Swap text={t("limits.chip", { share })}>
+          {(shown) => (
+            <Button icon="zap" label={shown} onPress={() => setOpen(true)} />
+          )}
+        </Swap>
+      </Row>
+      <LimitReached credits={credits} page={page} />
+      <Sheet
+        open={open}
+        title={t("limits.title")}
+        onClose={() => setOpen(false)}
+      >
+        <View style={{ gap: 18 }}>
+          <LimitBars credits={credits} />
+          <Button
+            icon="bar-chart-2"
+            label={t("usage.see")}
+            onPress={() => {
+              setOpen(false);
+              router.navigate("/usage" as "/");
+            }}
+          />
+        </View>
       </Sheet>
     </View>
   );

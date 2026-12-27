@@ -29,7 +29,8 @@ export interface Invitation {
   invited_by: string;
 }
 
-export type FeatureKey = "emails" | "ai-capture" | "ai-assistant" | "mcp";
+export type FeatureKey =
+  "emails" | "ai-capture" | "ai-assistant" | "mcp" | "plans";
 
 export interface Me {
   id: number;
@@ -465,12 +466,22 @@ export interface AiQuality {
 export type CreditAction =
   "photo" | "audio" | "audio_long" | "text" | "question" | "mcp";
 
+export type Period = "day" | "week" | "month";
+
+/** Credits that end on a date */
+export interface Grant {
+  kind: string;
+  amount: number;
+  left: number;
+  expires_at: string;
+}
+
 export interface Credits {
   credits: number;
   /** Free, again and again, and used first */
   allowance: number;
   allowance_left: number;
-  allowance_period: "day" | "month";
+  allowance_period: Period;
   allowance_resets_at: string;
   daily_limit: number | null;
   used_today: number;
@@ -479,6 +490,20 @@ export interface Credits {
   prices: Record<CreditAction, number>;
   /** When each credit is a cent of it, and `prices` are about how much each use is */
   currency?: string | null;
+  /** The most of the allowance that this person uses in some hours in a row */
+  session?: {
+    allowance: number;
+    left: number;
+    /** Null when it only begins with the next use */
+    resets_at: string | null;
+  } | null;
+  grants?: Grant[];
+  /** What the company chose about the credits */
+  spending?: {
+    enabled: boolean;
+    monthly_limit: number | null;
+    used_this_month: number;
+  };
   support: { name: string; email: string; link: string };
 }
 
@@ -498,7 +523,7 @@ export interface CreditUsage extends Used {
 export interface CreditLine {
   id: number;
   amount: number;
-  reason: "welcome" | "gift" | "use" | "refund";
+  reason: "welcome" | "gift" | "grant" | "use" | "refund";
   action: string | null;
   created_at: string;
 }
@@ -529,7 +554,8 @@ export interface Metered {
 export interface CreditRules {
   starting_credits: number;
   allowance: number;
-  allowance_period: "day" | "month";
+  allowance_period: Period;
+  session_allowance?: number | null;
   owner_daily_limit: number | null;
   project_daily_limit: number | null;
   prices: Record<CreditAction, number>;

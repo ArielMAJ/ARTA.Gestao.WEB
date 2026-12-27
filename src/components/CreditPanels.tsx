@@ -126,6 +126,7 @@ function RulesForm({ rules }: { rules: CreditRules }) {
   const [starting, setStarting] = useState(text(rules.starting_credits));
   const [allowance, setAllowance] = useState(text(rules.allowance));
   const [period, setPeriod] = useState(rules.allowance_period);
+  const [session, setSession] = useState(text(rules.session_allowance ?? null));
   const [ownerLimit, setOwnerLimit] = useState(text(rules.owner_daily_limit));
   const [allLimit, setAllLimit] = useState(text(rules.project_daily_limit));
   const [prices, setPrices] = useState(
@@ -141,6 +142,7 @@ function RulesForm({ rules }: { rules: CreditRules }) {
   const written = [
     starting,
     allowance,
+    session,
     ownerLimit,
     allLimit,
     ...Object.values(prices),
@@ -153,6 +155,7 @@ function RulesForm({ rules }: { rules: CreditRules }) {
       starting_credits: amountOf(starting),
       allowance: amountOf(allowance),
       allowance_period: period,
+      session_allowance: readAmount(session, currency) ?? null,
       owner_daily_limit: readAmount(ownerLimit, currency) ?? null,
       project_daily_limit: readAmount(allLimit, currency) ?? null,
       prices: Object.fromEntries(
@@ -186,7 +189,7 @@ function RulesForm({ rules }: { rules: CreditRules }) {
       </Amounts>
       <Choice
         label={t("platform.period")}
-        options={(["day", "month"] as const).map((value) => ({
+        options={(["day", "week", "month"] as const).map((value) => ({
           value,
           label: t(`platform.periods.${value}`),
         }))}
@@ -194,6 +197,16 @@ function RulesForm({ rules }: { rules: CreditRules }) {
         onChange={setPeriod}
       />
       <Amounts>
+        <Amount
+          currency={currency}
+          label={t("platform.session")}
+          tip={{
+            title: t("platform.session"),
+            text: t("platform.sessionHint"),
+          }}
+          value={session}
+          onChange={setSession}
+        />
         <Amount
           currency={currency}
           label={t("platform.ownerLimit")}

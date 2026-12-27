@@ -12,7 +12,7 @@ import { Text } from "./ui";
 /** Only what the AI does has these colors. White is readable over both, in the two modes */
 const FROM = "#6B46E5";
 const TO = "#2B66DB";
-const gradient = Platform.select({
+export const gradient = Platform.select({
   web: {
     backgroundImage: `linear-gradient(105deg, ${FROM}, ${TO})`,
   } as unknown as ViewStyle,

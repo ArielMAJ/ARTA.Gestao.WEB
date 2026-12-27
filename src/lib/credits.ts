@@ -1,5 +1,5 @@
 import { cents, figure, number } from "./money";
-import type { CreditAction, Credits, Metered } from "./types";
+import type { CreditAction, Credits, Grant, Metered } from "./types";
 
 export const CREDIT_ACTIONS: CreditAction[] = [
   "photo",
@@ -74,4 +74,77 @@ export function meteredPrice(rules: Metered, costUsd: number): number {
   // Without the dust of the sums, which would go up to the next step
   const steps = Math.ceil(Number((all / rules.step).toFixed(6)));
   return Math.min(steps * rules.step, rules.most);
+}
+
+/** From 0 to 100. Only what really ended is 100, and only what wasn't touched is 0 */
+export function percentUsed(left: number, all: number): number {
+  if (all <= 0 || left <= 0) return 100;
+  if (left >= all) return 0;
+  return Math.min(99, Math.max(1, Math.round((1 - left / all) * 100)));
+}
+
+/** When what the company has is said in bars, and not in amounts */
+export const hasBars = (credits: Credits): boolean =>
+  !credits.unlimited &&
+  credits.allowance > 0 &&
+  credits.allowance_period === "week";
+
+/** Of the credits, what the company lets the AI use now */
+export function spendable(credits: Credits): number {
+  const { spending } = credits;
+  if (!spending) return credits.credits;
+  if (!spending.enabled) return 0;
+  if (spending.monthly_limit === null) return credits.credits;
+  const left = spending.monthly_limit - spending.used_this_month;
+  return Math.min(credits.credits, Math.max(0, left));
+}
+
+export interface Stop {
+  limit: "session" | "week";
+  resets_at: string | null;
+  /** There are credits, and nobody said that they can be used */
+  hasCredits: boolean;
+}
+
+/** What ended, when nothing of this page can be done now */
+export function stopOf(
+  credits: Credits,
+  page: "capture" | "assistant"
+): Stop | null {
+  const { session } = credits;
+  const cheapest = Math.min(
+    ...actionsFor(page).map((action) => credits.prices[action])
+  );
+  const free = Math.min(
+    credits.allowance_left,
+    session?.left ?? credits.allowance_left
+  );
+  if (credits.unlimited || free + spendable(credits) >= cheapest) return null;
+  const isSession = !!session && session.left < credits.allowance_left;
+  return {
+    limit: isSession ? "session" : "week",
+    resets_at: isSession ? session.resets_at : credits.allowance_resets_at,
+    hasCredits: credits.credits >= cheapest && !credits.spending?.enabled,
+  };
+}
+
+/** One line for each kind, with the first of its dates. The rest never ends */
+export function extrasOf(credits: Credits): { groups: Grant[]; rest: number } {
+  const groups = new Map<string, Grant>();
+  let ending = 0;
+  for (const grant of credits.grants ?? []) {
+    ending += grant.left;
+    if (!grant.left) continue;
+    const known = groups.get(grant.kind);
+    if (known) {
+      known.amount += grant.amount;
+      known.left += grant.left;
+    } else {
+      groups.set(grant.kind, { ...grant });
+    }
+  }
+  return {
+    groups: [...groups.values()],
+    rest: Math.max(0, credits.credits - ending),
+  };
 }

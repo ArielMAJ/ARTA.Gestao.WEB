@@ -132,5 +132,34 @@ export const weekDays = (): { short: string; long: string }[] =>
     })
   );
 
+/** "1 h 5 min" when it is close, and "segunda-feira, 00:00" when it isn't */
+export function untilThen(iso: string, now = new Date()): string {
+  const then = new Date(iso);
+  const minutes = Math.max(
+    1,
+    Math.ceil((then.getTime() - now.getTime()) / 6e4)
+  );
+  if (minutes < 60) return i18n.t("limits.in", { time: `${minutes} min` });
+  if (minutes < 24 * 60) {
+    const rest = minutes % 60;
+    const hours = `${Math.floor(minutes / 60)} h`;
+    return i18n.t("limits.in", {
+      time: rest ? `${hours} ${rest} min` : hours,
+    });
+  }
+  const day = then.toLocaleDateString(i18n.language, { weekday: "long" });
+  return `${day}, ${timeOf(iso)}`;
+}
+
+/** "26 de janeiro", and the year when it is another one */
+export const plainDay = (iso: string, now = new Date()): string => {
+  const then = new Date(iso);
+  return then.toLocaleDateString(i18n.language, {
+    day: "numeric",
+    month: "long",
+    ...(then.getFullYear() === now.getFullYear() ? {} : { year: "numeric" }),
+  });
+};
+
 export const timeOf = (iso: string): string =>
   new Date(iso).toLocaleTimeString(i18n.language, { timeStyle: "short" });
