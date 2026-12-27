@@ -535,6 +535,8 @@ export interface Plans {
   plans: Plan[];
   packs: Pack[];
   most_referral_percent?: number | null;
+  /** How long the credits of a pack last */
+  bought_days?: number | null;
 }
 
 /** The one of a company. Only its admins see the money and the invited */
