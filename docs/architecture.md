@@ -31,6 +31,9 @@ holding it already records (`talk` in `components/Add`). Someone speaks, takes a
 it is a service, an expense, a question or something to register. Who doesn't have the assistant has a "+" in its place,
 with a service and an expense to fill in.
 
+**A `Sheet` is dragged by almost any part of it** (`lib/drag-anywhere`): up to take almost the whole page, and down to go
+back to its size or to close. A list inside scrolls first, and only moves the sheet from its beginning.
+
 **The message goes up with the keyboard in one movement** (`lib/typing`). An iPhone moves the whole page by itself when a
 field is chosen, so the page only waits. After that it takes the size that is left and undoes what the phone moved, in
 the same frame.

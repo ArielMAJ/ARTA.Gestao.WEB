@@ -4,6 +4,7 @@ import {
   ComponentProps,
   ComponentRef,
   ReactNode,
+  useCallback,
   useEffect,
   useRef,
   useState,
@@ -48,6 +49,7 @@ import {
   Swap,
   Thumb,
   softColor,
+  TALLEST,
   useRise,
   useSlide,
   useSmooth,
@@ -1065,6 +1067,11 @@ const NEAR = 28;
  * Over the page. On a phone it goes up from the bottom, and closes going down, also by
  * dragging its top. One that is only there while it is open goes inside of `Leaving`.
  */
+/** At its beginning, a finger moves the sheet and not what is inside */
+const NO_BOUNCE = Platform.select({
+  web: { overscrollBehavior: "none" } as object,
+});
+
 export function Sheet({
   title,
   open: isAsked,
@@ -1092,13 +1099,29 @@ export function Sheet({
   const wide = useIsWide();
   const insets = useSafeAreaInsets();
   const open = useStays() && isAsked;
-  const { isPresent, down, height, onLayout, handle, pressed } = useRise({
+  const screen = useWindowDimensions().height;
+  const around = useRef(screen);
+  const rise = useRise({
     open,
     isNext,
+    canDrag: !wide,
+    around,
     onClose,
   });
+  const { isPresent, down, tall, setSheet } = rise;
+  const { height, onLayout, handle, pressed } = rise;
   const own = useOwnFocus(isPresent);
+  const hold = useCallback(
+    (sheet: unknown) => {
+      own?.(sheet);
+      setSheet(sheet);
+    },
+    [own, setSheet]
+  );
   const area = useVisibleArea(isPresent);
+  useEffect(() => {
+    around.current = area?.height ?? screen;
+  });
   // While it leaves it shows what it had, and not what is left after it closed
   const now = { title, action, children, footer };
   const last = useRef(now);
@@ -1141,8 +1164,9 @@ export function Sheet({
             />
           </Animated.View>
           <Animated.View
-            ref={own}
+            ref={hold}
             testID="sheet"
+            {...{ dataSet: { anywhere: "" } }}
             accessibilityViewIsModal
             onLayout={onLayout}
             style={{
@@ -1157,7 +1181,8 @@ export function Sheet({
               ],
               width: "100%",
               maxWidth: 560,
-              maxHeight: "94%",
+              minHeight: wide ? 0 : tall,
+              maxHeight: `${TALLEST * 100}%`,
               backgroundColor: theme.surface,
               borderTopLeftRadius: 18,
               borderTopRightRadius: 18,
@@ -1213,13 +1238,20 @@ export function Sheet({
                 keyboardShouldPersistTaps="handled"
                 // With room around for the line of the field that is chosen, which
                 // would be cut at the sides
-                style={{ flexGrow: 0, flexShrink: 1, margin: -6 }}
+                style={{
+                  flexGrow: 1,
+                  flexShrink: 1,
+                  margin: -6,
+                  ...NO_BOUNCE,
+                }}
                 contentContainerStyle={{ gap: 12, padding: 6 }}
               >
                 {shown.children}
               </ScrollView>
             ) : (
-              <View style={{ flexShrink: 1 }}>{shown.children}</View>
+              <View style={{ flexGrow: 1, flexShrink: 1 }}>
+                {shown.children}
+              </View>
             )}
             {shown.footer}
           </Animated.View>
