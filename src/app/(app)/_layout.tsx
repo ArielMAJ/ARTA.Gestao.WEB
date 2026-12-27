@@ -13,6 +13,8 @@ import { Navigation } from "@/components/Navigation";
 import { Opening } from "@/components/Opening";
 import { isStill, softHeight, softOpacity } from "@/components/motion";
 import { Button, Notice } from "@/components/ui";
+import { PlaceChatBeside } from "@/components/PlaceChat";
+import { PlacesProvider } from "@/lib/place";
 import { ChatsProvider } from "@/lib/chats";
 import { useCompanies } from "@/lib/company";
 import { useKeyboardArea } from "@/lib/in-sight";
@@ -70,51 +72,54 @@ function Pages() {
   return (
     <ReadingsProvider>
       <ChatsProvider>
-        <AddProvider>
-          <View
-            style={[
-              { flexDirection: wide ? "row" : "column-reverse" },
-              isTalking && Platform.OS === "web"
-                ? [
+        <PlacesProvider>
+          <AddProvider>
+            <View
+              style={[
+                { flexDirection: wide ? "row" : "column-reverse" },
+                isTalking && Platform.OS === "web"
+                  ? [
+                      {
+                        position: "absolute",
+                        left: 0,
+                        right: 0,
+                        top: rise?.top ?? 0,
+                        height: rise ? rise.seen + (wide ? 0 : menu) : "100%",
+                      },
+                      !isStill() && softHeight,
+                    ]
+                  : area
+                    ? { position: "absolute", left: 0, right: 0, ...area }
+                    : { flex: 1 },
+              ]}
+            >
+              {(wide || isTalking || !area) && (
+                <View
+                  aria-hidden={isMenuAway}
+                  pointerEvents={isMenuAway ? "none" : "auto"}
+                  onLayout={({ nativeEvent }) =>
+                    setMenu(nativeEvent.layout.height)
+                  }
+                  style={[
                     {
-                      position: "absolute",
-                      left: 0,
-                      right: 0,
-                      top: rise?.top ?? 0,
-                      height: rise ? rise.seen + (wide ? 0 : menu) : "100%",
+                      // Over the page, as its button is taller than it
+                      zIndex: 1,
+                      flexDirection: wide ? "row" : "column",
+                      opacity: isMenuAway ? 0 : 1,
                     },
-                    !isStill() && softHeight,
-                  ]
-                : area
-                  ? { position: "absolute", left: 0, right: 0, ...area }
-                  : { flex: 1 },
-            ]}
-          >
-            {(wide || isTalking || !area) && (
-              <View
-                aria-hidden={isMenuAway}
-                pointerEvents={isMenuAway ? "none" : "auto"}
-                onLayout={({ nativeEvent }) =>
-                  setMenu(nativeEvent.layout.height)
-                }
-                style={[
-                  {
-                    // Over the page, as its button is taller than it
-                    zIndex: 1,
-                    flexDirection: wide ? "row" : "column",
-                    opacity: isMenuAway ? 0 : 1,
-                  },
-                  softOpacity,
-                ]}
-              >
-                <Navigation />
+                    softOpacity,
+                  ]}
+                >
+                  <Navigation />
+                </View>
+              )}
+              <View style={{ flex: 1 }}>
+                <Slot />
               </View>
-            )}
-            <View style={{ flex: 1 }}>
-              <Slot />
+              {wide && <PlaceChatBeside />}
             </View>
-          </View>
-        </AddProvider>
+          </AddProvider>
+        </PlacesProvider>
       </ChatsProvider>
     </ReadingsProvider>
   );

@@ -5,24 +5,21 @@ import { KeyboardAvoidingView, Platform, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAdd } from "@/components/Add";
 import { ChatLink, ChatList } from "@/components/ChatList";
+import { Began } from "@/components/Began";
+import {
+  ConversationBox,
+  InConversation,
+  Messages,
+  useConversation,
+} from "@/components/Conversation";
 import { CreditsLeft } from "@/components/Credits";
-import { Drafts } from "@/components/Drafts";
-import { SkeletonList } from "@/components/Marks";
-import { Pulse, useMediaInput } from "@/components/MediaButtons";
-import { MessageBox } from "@/components/MessageBox";
-import { useTyped } from "@/components/Typed";
 import { Welcome } from "@/components/Welcome";
-import { Button, Fetched, Notice, Row, Sheet, Text } from "@/components/ui";
-import { sayError } from "@/lib/api";
+import { Button, Row, Sheet, Text } from "@/components/ui";
+import { pathOf } from "@/lib/ai-places";
 import { byAge } from "@/lib/chat-events";
-import { answered, useLiveChats } from "@/lib/chats";
-import { itemsOf, useChat, useChats } from "@/lib/data";
-import { useLimits } from "@/lib/me";
-import type { Media } from "@/lib/media";
-import { newId } from "@/lib/new-id";
-import { RADIUS, useIsWide, useTheme } from "@/lib/theme";
-import { toast } from "@/lib/toasts";
-import type { ChatMessage } from "@/lib/types";
+import { useLiveChats } from "@/lib/chats";
+import { itemsOf, useChats } from "@/lib/data";
+import { useIsWide, useTheme } from "@/lib/theme";
 import { useWayBack } from "@/lib/way-back";
 
 /** Closer than this to the end, the page follows what is written */
@@ -37,14 +34,10 @@ export default function Assistant() {
   const insets = useSafeAreaInsets();
   const back = useWayBack(wide);
   const params = useLocalSearchParams<{ chat?: string }>();
-  const { live, say, drop, look, last } = useLiveChats();
+  const { look, last } = useLiveChats();
   const [isNew, setIsNew] = useState(false);
   // The menu comes back to the one that was open in this visit
   const chat = params.chat ?? (isNew ? null : last());
-  const now = chat ? live[chat] : undefined;
-  const kept = useChat(chat, !!now);
-  const [text, setText] = useState("");
-  const [media, setMedia] = useState<Media[]>([]);
   const [isListOpen, setIsListOpen] = useState(false);
   const list = useRef<ComponentRef<typeof ScrollView>>(null);
   const isNearEnd = useRef(true);
@@ -57,37 +50,19 @@ export default function Assistant() {
     isNearEnd.current = true;
   }, [chat]);
 
-  const messages = now ? answered(kept.data?.messages) : kept.data?.messages;
-  const lastOne = kept.data?.messages.at(-1);
-  const isBusy = now ? !now.problem : lastOne?.state === "writing";
-
   const open = (next: string | null) => {
     setIsListOpen(false);
     setIsNew(!next);
     look(next);
     router.setParams({ chat: next ?? undefined });
   };
-  const send = (words: string, files: Media[]) => {
-    if ((!words.trim() && !files.length) || isBusy) return;
-    const id = chat ?? newId();
-    isNearEnd.current = true;
-    toast.clear();
-    say(id, words.trim(), files);
-    setText("");
-    setMedia([]);
-    if (!chat) open(id);
-  };
-  const { files: most } = useLimits();
-  const voice = useMediaInput({
-    room: most - media.length,
-    // What was said is already everything. It goes with what was written before
-    onAdd: (more) => {
-      const all = [...media, ...more].slice(0, most);
-      if (isBusy) setMedia(all);
-      else send(text, all);
-    },
-    onProblem: toast.show,
+  const conversation = useConversation({
+    chat,
+    onBegin: open,
+    onSend: () => void (isNearEnd.current = true),
   });
+  const { kept, voice, send } = conversation;
+  const about = (chat && kept.data?.about) || "";
   const { wish, takeWish } = useAdd();
   useEffect(() => {
     if (!wish) return;
@@ -219,55 +194,17 @@ export default function Assistant() {
                 )}
               </>
             )}
-            {chat && !now && !messages && (
-              <Fetched query={kept} placeholder={<SkeletonList rows={3} />}>
-                {() => null}
-              </Fetched>
+            {!!about && (
+              <Began
+                about={about}
+                name={kept.data?.about_name ?? ""}
+                isPast
+                onOpen={() => router.navigate(pathOf(about) as "/")}
+              />
             )}
-            {messages?.map((message, index) =>
-              message.role === "user" ? (
-                <Question
-                  key={index}
-                  text={message.text}
-                  files={message.files}
-                />
-              ) : (
-                <Answer
-                  key={index}
-                  message={message}
-                  onAgain={(isSame) => {
-                    const asked = messages[index - 1];
-                    if (isSame && !asked.files) return send(asked.text, []);
-                    setText(asked.text);
-                    if (asked.files) toast.show(t("assistant.filesAgain"));
-                  }}
-                />
-              )
-            )}
-            {now && (
-              <>
-                <Question
-                  key={messages?.length ?? 0}
-                  text={now.said}
-                  files={now.media.length}
-                />
-                <Answer
-                  key={(messages?.length ?? 0) + 1}
-                  message={{
-                    text: now.text,
-                    used: now.tools,
-                    state: now.problem ? "failed" : "writing",
-                  }}
-                  problem={now.problem}
-                  onAgain={(isSame) => {
-                    if (isSame) return say(chat!, now.said, now.media);
-                    setText(now.said);
-                    setMedia(now.media);
-                    drop(chat!);
-                  }}
-                />
-              </>
-            )}
+            <InConversation>
+              <Messages of={conversation} />
+            </InConversation>
           </View>
         </ScrollView>
         <View
@@ -279,15 +216,7 @@ export default function Assistant() {
             backgroundColor: theme.surface,
           }}
         >
-          <MessageBox
-            text={text}
-            onChangeText={setText}
-            media={media}
-            onChangeMedia={setMedia}
-            busy={isBusy}
-            onSend={() => send(text, media)}
-            voice={voice}
-          />
+          <ConversationBox of={conversation} />
         </View>
       </KeyboardAvoidingView>
       <Sheet
@@ -329,125 +258,6 @@ function Recent({
             onPress={() => onOpen(chat.id)}
           />
         ))
-      )}
-    </View>
-  );
-}
-
-function Question({ text, files }: { text: string; files: number }) {
-  const { t } = useTranslation();
-  const theme = useTheme();
-  return (
-    <View
-      style={{
-        alignSelf: "flex-end",
-        maxWidth: "88%",
-        gap: 6,
-        padding: 12,
-        borderRadius: RADIUS.panel,
-        backgroundColor: theme.accentSoft,
-      }}
-    >
-      {!!text && (
-        <Text selectable style={{ fontSize: 16, lineHeight: 23 }}>
-          {text}
-        </Text>
-      )}
-      {!!files && (
-        <Text kind="small" tone="muted">
-          {t("assistant.files", { count: files })}
-        </Text>
-      )}
-    </View>
-  );
-}
-
-function Answer({
-  message,
-  problem = sayError(message.problem ?? "UNEXPECTED"),
-  onAgain,
-}: {
-  message: Pick<ChatMessage, "text" | "used" | "state"> & Partial<ChatMessage>;
-  problem?: string;
-  /** The same thing, or to write it in another way */
-  onAgain: (isSame: boolean) => void;
-}) {
-  const { t } = useTranslation();
-  const theme = useTheme();
-  const { settle } = useLiveChats();
-  const { state, used, capture_id, settled = {} } = message;
-  const isWriting = state === "writing";
-  // Models like to write in bold, which here would only show the marks
-  const whole = message.text.replace(/\*\*/g, "");
-  const typed = useTyped(
-    whole || (state === "done" ? t("assistant.ready") : "")
-  );
-  const sources = used
-    .map((name) =>
-      t(`assistant.tools.${name as "search_services"}`, { defaultValue: name })
-    )
-    .join(", ");
-  if (state === "failed") {
-    return (
-      <View style={{ gap: 10 }}>
-        <Notice tone="late">{problem}</Notice>
-        <Row style={{ justifyContent: "flex-end" }}>
-          <Button
-            icon="edit-2"
-            label={t("common.edit")}
-            onPress={() => onAgain(false)}
-          />
-          <Button
-            icon="refresh-cw"
-            label={t("common.tryAgain")}
-            onPress={() => onAgain(true)}
-          />
-        </Row>
-      </View>
-    );
-  }
-  return (
-    <View style={{ gap: 10 }}>
-      <View style={{ maxWidth: "88%", gap: 6 }} aria-busy={isWriting}>
-        {!!typed && (
-          <Text
-            selectable
-            // Read once, and not at each word
-            accessibilityLiveRegion={isWriting ? "none" : "polite"}
-            style={{ fontSize: 16, lineHeight: 23 }}
-          >
-            {typed}
-          </Text>
-        )}
-        {isWriting && !typed && (
-          <Row gap={10}>
-            <Pulse color={theme.accent} />
-            <Text tone="muted" accessibilityLiveRegion="polite">
-              {sources
-                ? t("assistant.looking", { tools: sources })
-                : t("assistant.thinking")}
-            </Text>
-          </Row>
-        )}
-        {!isWriting && !!sources && (
-          <Text kind="small" tone="muted">
-            {t("assistant.used", { tools: sources })}
-          </Text>
-        )}
-      </View>
-      {capture_id && (
-        <Drafts
-          keeps
-          readings={(message.drafts ?? []).map((draft, position) => ({
-            captureId: capture_id,
-            position,
-            draft,
-            settled: settled[position],
-          }))}
-          onDone={({ captureId, position }, how, draft) =>
-            settle(captureId, position, how, draft)
-          }
-        />
       )}
     </View>
   );

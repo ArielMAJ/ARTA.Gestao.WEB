@@ -6,10 +6,11 @@ import { useCompany } from "@/lib/company";
 import { useCategories, useDelete, useSaveExpense } from "@/lib/data";
 import { fullDay, readDay, today } from "@/lib/dates";
 import { showFirstProblem } from "@/lib/in-sight";
-import { readMoney, writeNumber } from "@/lib/money";
+import { money, readMoney, writeNumber } from "@/lib/money";
 import { toast } from "@/lib/toasts";
+import type { Filled } from "@/lib/place";
 import type { Expense, ExpenseIn } from "@/lib/types";
-import { AdjustWithAi, type Filled, FillWithAi } from "./AdjustWithAi";
+import { AdjustWithAi, FillWithAi } from "./AdjustWithAi";
 import { ShareButton } from "./CopyLink";
 import { DateField } from "./DateField";
 import { MoneyField } from "./MoneyField";
@@ -188,6 +189,7 @@ export function ExpenseSheet({
 }) {
   const { t } = useTranslation();
   const company = useCompany();
+  const categories = useCategories().data ?? [];
   const save = useSaveExpense();
   const remove = useDelete("expenses");
   const [filled, setFilled] = useState<Filled | null>(null);
@@ -236,12 +238,28 @@ export function ExpenseSheet({
             expense ? (
               <AdjustWithAi
                 isShort
+                isOver
+                name={[
+                  categories.find(({ key }) => key === expense.category)
+                    ?.label ?? expense.category,
+                  expense.supplier,
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
+                details={[
+                  fullDay(expense.date),
+                  expense.description,
+                  money(expense.amount),
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
                 about={`expenses/${expense.id}`}
                 onSaved={onClose}
               />
             ) : (
               <FillWithAi
                 isShort
+                isOver
                 kind="expense"
                 current={current}
                 onFill={setFilled}

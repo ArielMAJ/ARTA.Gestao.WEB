@@ -130,7 +130,8 @@
         "question": "What is this month's revenue?"
       }
     },
-    "open": "Open the assistant"
+    "open": "Open the assistant",
+    "filled": "Form filled in. Review it before saving."
   },
   "auth": {
     "pitch": "Simplify how you run your company",
@@ -1211,5 +1212,107 @@
     "name": "Conversation name",
     "sure": "Delete this conversation? It can't be recovered. Anything already saved in the company stays.",
     "untitled": "Untitled conversation"
+  },
+  "place": {
+    "here": "You are in: {{type}}",
+    "began": "This conversation began in: {{type}}",
+    "expand": "Open in full screen",
+    "types": {
+      "service": "Service",
+      "expense": "Expense",
+      "partner": "Payer",
+      "form": "Service type",
+      "new": "New entry",
+      "page": "Page",
+      "setting": "Settings"
+    },
+    "reach": {
+      "one": "It only affects this record. Nothing is saved without your confirmation.",
+      "list": "I can look up, record, change or delete. Nothing is saved without your confirmation.",
+      "all": "Attention: it affects the whole company. Nothing is saved without your confirmation.",
+      "fill": "I fill in the form, and you review it before saving."
+    },
+    "of": {
+      "service": {
+        "ask": "What would you like to change in this service?",
+        "one": "The correct amount is…",
+        "two": "Mark as paid"
+      },
+      "expense": {
+        "ask": "What would you like to change in this expense?",
+        "one": "The correct amount is…",
+        "two": "It hasn't been paid yet"
+      },
+      "partner": {
+        "ask": "What would you like to change in this payer?",
+        "one": "The base price is now…",
+        "two": "The phone number changed to…"
+      },
+      "form": {
+        "ask": "What would you like to change in this service type?",
+        "one": "Add the field…",
+        "two": "Change the name to…"
+      },
+      "newService": {
+        "ask": "How was the service?",
+        "one": "It was for the customer…",
+        "two": "It was today, from…"
+      },
+      "newExpense": {
+        "ask": "How was the expense?",
+        "one": "I paid today…",
+        "two": "Still to be paid…"
+      },
+      "newPartner": {
+        "ask": "Who is the payer, and what was agreed?",
+        "one": "The name is…",
+        "two": "The base price is…"
+      },
+      "newForm": {
+        "ask": "What is this service type like?",
+        "one": "The name is…",
+        "two": "The price is calculated by…"
+      },
+      "services": {
+        "ask": "What do you need in the services?",
+        "one": "Which services are still to be received?",
+        "two": "Find the service of…"
+      },
+      "expenses": {
+        "ask": "What do you need in the expenses?",
+        "one": "What is still to be paid?",
+        "two": "Record an expense of…"
+      },
+      "partners": {
+        "ask": "What do you need in the payers?",
+        "one": "Register the payer…",
+        "two": "Increase the prices by…"
+      },
+      "categories": {
+        "ask": "Which category would you like to add or change?",
+        "one": "Add the category…",
+        "two": "Rename…"
+      },
+      "vocabulary": {
+        "ask": "What should I know about how the company writes?",
+        "one": "The abbreviation…",
+        "two": "Remove the explanation of…"
+      },
+      "company": {
+        "ask": "What would you like to change in the company details?",
+        "one": "The phone number changed to…",
+        "two": "The city is now…"
+      },
+      "team": {
+        "ask": "What do you need in the team?",
+        "one": "Invite…",
+        "two": "Who has access to the company?"
+      },
+      "history": {
+        "ask": "What are you looking for in the history?",
+        "one": "What changed today?",
+        "two": "Restore…"
+      }
+    }
   }
 }

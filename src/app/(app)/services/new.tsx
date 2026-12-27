@@ -1,12 +1,13 @@
 import { router } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { type Filled, FillWithAi } from "@/components/AdjustWithAi";
+import { FillWithAi } from "@/components/AdjustWithAi";
 import { toService } from "@/components/Drafts";
 import { SkeletonList } from "@/components/Marks";
 import { ServiceEditor } from "@/components/ServiceEditor";
 import { Fetched, Screen } from "@/components/ui";
 import { useForms, usePartners, useSaveService } from "@/lib/data";
+import type { Filled } from "@/lib/place";
 
 const NOTHING = {};
 
