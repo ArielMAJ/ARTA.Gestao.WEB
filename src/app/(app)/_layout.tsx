@@ -23,7 +23,7 @@ import { ReadingsProvider } from "@/lib/readings";
 import { returnTo } from "@/lib/return-to";
 import { useSession } from "@/lib/session";
 import { useIsWide } from "@/lib/theme";
-import { useRise } from "@/lib/typing";
+import { useIsTyping, useRise } from "@/lib/typing";
 import { useVisits } from "@/lib/way-back";
 import { useTranslation } from "react-i18next";
 
@@ -66,6 +66,8 @@ function Pages() {
   // In a conversation it goes there in one movement, and the menu stays under the keyboard
   const isTalking = usePathname() === "/assistant";
   const rise = useRise(isTalking);
+  const isTyping = useIsTyping();
+  const isMenuAway = !wide && isTalking && (!!rise || isTyping);
   const [menu, setMenu] = useState(0);
   return (
     <ReadingsProvider>
@@ -93,8 +95,8 @@ function Pages() {
             >
               {(wide || isTalking || !area) && (
                 <View
-                  aria-hidden={!wide && !!rise}
-                  pointerEvents={!wide && rise ? "none" : "auto"}
+                  aria-hidden={isMenuAway}
+                  pointerEvents={isMenuAway ? "none" : "auto"}
                   onLayout={({ nativeEvent }) =>
                     setMenu(nativeEvent.layout.height)
                   }
@@ -103,7 +105,7 @@ function Pages() {
                       // Over the page, as its button is taller than it
                       zIndex: 1,
                       flexDirection: wide ? "row" : "column",
-                      opacity: !wide && rise ? 0 : 1,
+                      opacity: isMenuAway ? 0 : 1,
                     },
                     softOpacity,
                   ]}
