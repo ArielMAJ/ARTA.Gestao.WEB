@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, View } from "react-native";
 import { AiButton } from "@/components/AiButton";
+import { HomeColumns, HomeList } from "@/components/HomeColumns";
 import { HomeSkeleton } from "@/components/HomeSkeleton";
 import { Marker, aligned } from "@/components/Marks";
 import { MonthPicker } from "@/components/MonthPicker";
@@ -62,6 +63,7 @@ export default function Home() {
         </>
       }
       top={!wide && <CompanyButton />}
+      fills={wide}
     >
       <ReadingsSummary />
       <Fetched query={overview} placeholder={<HomeSkeleton shape={shape} />}>
@@ -69,36 +71,33 @@ export default function Home() {
           <>
             <Balance data={data} />
             <Waiting data={data} />
-            <View
-              style={{
-                flexDirection: wide ? "row" : "column",
-                alignItems: "stretch",
-                gap: 14,
-              }}
-            >
-              {hasBegun || !isEmpty(data) ? (
-                <MonthsChart
-                  data={data}
-                  month={month}
-                  months={months}
-                  onChoose={choose}
-                />
-              ) : (
-                <FirstSteps />
-              )}
-              <View style={{ flex: wide ? 1 : undefined, gap: 14 }}>
+            {hasBegun || !isEmpty(data) ? (
+              <HomeColumns
+                chart={
+                  <MonthsChart
+                    data={data}
+                    month={month}
+                    months={months}
+                    onChoose={choose}
+                  />
+                }
+              >
                 <Slices
                   title={t("home.byPartner")}
+                  none={t("home.noIncome")}
                   slices={data.by_partner}
                   nameOf={(name) => name || t("service.noPartner")}
                 />
                 <Slices
                   title={t("home.byCategory")}
+                  none={t("home.noExpenses")}
                   slices={data.by_category}
                   nameOf={nameOf}
                 />
-              </View>
-            </View>
+              </HomeColumns>
+            ) : (
+              <FirstSteps />
+            )}
           </>
         )}
       </Fetched>
@@ -119,7 +118,7 @@ function FirstSteps() {
   const shown = steps.filter(([can]) => can);
   if (!shown.length) return null;
   return (
-    <Panel style={{ flex: 1 }}>
+    <Panel>
       <Text kind="heading">{t("home.begin")}</Text>
       <View>
         {shown.map(([, icon, name, href]) => (
@@ -158,6 +157,14 @@ function Balance({ data }: { data: Overview }) {
   const wide = useIsWide();
   const left = Number(data.income) - Number(data.expenses);
   const before = monthBefore(data);
+  const last = before && (
+    <Text kind="small" tone="muted">
+      {t("home.before", {
+        month: shortMonth(before.month),
+        amount: money(Number(before.income) - Number(before.expenses)),
+      })}
+    </Text>
+  );
   const side = (label: string, value: string, tone: "income" | "ink") => (
     <View style={{ gap: 2 }}>
       <Text tone="muted">{label}</Text>
@@ -173,7 +180,10 @@ function Balance({ data }: { data: Overview }) {
   return (
     <Panel style={{ gap: 16 }}>
       <View style={{ gap: 2 }}>
-        <Text tone="muted">{t(left < 0 ? "home.missing" : "home.left")}</Text>
+        <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
+          <Text tone="muted">{t(left < 0 ? "home.missing" : "home.left")}</Text>
+          {wide && last}
+        </View>
         <Text
           kind="figure"
           testID="balance"
@@ -188,14 +198,8 @@ function Balance({ data }: { data: Overview }) {
         >
           {money(left)}
         </Text>
-        {before && (
-          <Text kind="small" tone="muted">
-            {t("home.before", {
-              month: shortMonth(before.month),
-              amount: money(Number(before.income) - Number(before.expenses)),
-            })}
-          </Text>
-        )}
+        {/* Its place is there in every month, so that nothing moves */}
+        {!wide && <View style={{ height: 17 }}>{last}</View>}
       </View>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 28 }}>
         {side(t("home.in"), data.income, "income")}
@@ -278,48 +282,59 @@ function Waiting({ data }: { data: Overview }) {
 /** From the largest to the smallest, with a bar to compare them. */
 function Slices({
   title,
+  none,
   slices,
   nameOf,
 }: {
   title: string;
+  /** What it says in a month without any */
+  none: string;
   slices: Slice[];
   nameOf: (key: string) => string;
 }) {
   const theme = useTheme();
-  if (!slices.length) return null;
+  const wide = useIsWide();
   const top = Math.max(...slices.map(({ amount }) => Number(amount)), 1);
   return (
-    <Panel>
-      <Text kind="heading">{title}</Text>
-      {slices.slice(0, MOST_SLICES).map(({ key, amount }) => (
-        <View key={key} style={{ gap: 4 }}>
-          <View style={{ flexDirection: "row", gap: 10 }}>
-            <Text style={{ flex: 1 }} numberOfLines={1}>
-              {nameOf(key)}
-            </Text>
-            <Text kind="figure" style={aligned}>
-              {money(amount)}
-            </Text>
-          </View>
-          <View
-            aria-hidden
-            style={{
-              height: 5,
-              borderRadius: 3,
-              backgroundColor: theme.sunken,
-            }}
-          >
-            <View
-              style={{
-                width: `${Math.max(2, (Number(amount) / top) * 100)}%`,
-                height: 5,
-                borderRadius: 3,
-                backgroundColor: theme.fill,
-              }}
-            />
-          </View>
-        </View>
-      ))}
-    </Panel>
+    <HomeList
+      title={<Text kind="heading">{title}</Text>}
+      rows={
+        slices.length
+          ? slices.slice(0, MOST_SLICES).map(({ key, amount }) => (
+              <View key={key} style={{ gap: wide ? 2 : 4 }}>
+                <View style={{ flexDirection: "row", gap: 10 }}>
+                  <Text style={{ flex: 1 }} numberOfLines={1}>
+                    {nameOf(key)}
+                  </Text>
+                  <Text kind="figure" style={aligned}>
+                    {money(amount)}
+                  </Text>
+                </View>
+                <View
+                  aria-hidden
+                  style={{
+                    height: 5,
+                    borderRadius: 3,
+                    backgroundColor: theme.sunken,
+                  }}
+                >
+                  <View
+                    style={{
+                      width: `${Math.max(2, (Number(amount) / top) * 100)}%`,
+                      height: 5,
+                      borderRadius: 3,
+                      backgroundColor: theme.fill,
+                    }}
+                  />
+                </View>
+              </View>
+            ))
+          : [
+              <Text key="none" tone="muted">
+                {none}
+              </Text>,
+            ]
+      }
+    />
   );
 }

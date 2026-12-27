@@ -504,6 +504,8 @@
     "quiet": "No activity in this period.",
     "byPartner": "Revenue by payer",
     "byCategory": "Expenses by category",
+    "noIncome": "No income this month.",
+    "noExpenses": "No expenses this month.",
     "count_one": "{{count}} item",
     "count_other": "{{count}} items",
     "begin": "Initial setup",

@@ -504,6 +504,8 @@
     "quiet": "Sin movimiento en este período.",
     "byPartner": "Ingresos por pagador",
     "byCategory": "Gastos por categoría",
+    "noIncome": "Sin ingresos en este mes.",
+    "noExpenses": "Sin gastos en este mes.",
     "count_one": "{{count}} ítem",
     "count_other": "{{count}} ítems",
     "begin": "Configuración inicial",

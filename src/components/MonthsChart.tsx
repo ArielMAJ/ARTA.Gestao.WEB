@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   Animated,
@@ -29,7 +29,7 @@ import {
 import type { Overview } from "@/lib/types";
 import { Line, Skeleton, aligned } from "./Marks";
 import { Failed } from "./Toasts";
-import { Going, MOVE_MS, Swap, go, softColor, useSmooth } from "./motion";
+import { Going, Swap, softColor, useSmooth } from "./motion";
 import { Button, Panel, Row, Text } from "./ui";
 
 type Month = Overview["history"][number];
@@ -41,8 +41,8 @@ const HALF = 8;
 const GAP = 14;
 /** "R$ 2,5 mil" and "2,5 mil", always the same so that the bars stay in their place */
 const SCALE = { wide: 60, phone: 42 };
-/** On a computer it uses the height of what is beside it, from the smallest to the largest */
-const PLOT = { phone: 190, least: 240, most: 520 };
+/** On a computer it uses what is left of the window, but never less than this */
+const PLOT = { phone: 190, least: 145 };
 /** Around and inside of the panel: its padding and its border */
 const AROUND = 34;
 
@@ -244,9 +244,8 @@ function Frame({
   const wide = useIsWide();
   const control = useControlHeight();
   const height = useDetailsHeight();
-  const above = AROUND + control + height + 2 * GAP;
-  const inside = (
-    <>
+  return (
+    <Panel style={[{ gap: GAP }, wide && { flex: 1.3 }]}>
       <View
         style={{
           height: control,
@@ -263,54 +262,19 @@ function Frame({
         style={{
           flexDirection: "row",
           gap: 8,
-          ...(wide
-            ? { flex: 1, maxHeight: PLOT.most }
-            : { height: PLOT.phone }),
+          ...(wide ? { flex: 1 } : { height: PLOT.phone }),
         }}
       >
         {children}
       </View>
-    </>
-  );
-  return wide ? (
-    <Beside least={above + PLOT.least}>{inside}</Beside>
-  ) : (
-    <Panel style={{ gap: GAP }}>{inside}</Panel>
+    </Panel>
   );
 }
 
-/**
- * As tall as the column beside it. That one changes at once with the month, and this one
- * goes after it, so that the bars that were just pressed don't jump.
- */
-function Beside({ least, children }: { least: number; children: ReactNode }) {
-  const [height] = useState(() => new Animated.Value(0));
-  const [isPlaced, setIsPlaced] = useState(false);
-  const last = useRef(0);
-  return (
-    <View
-      style={{ flex: 1.3, minHeight: least }}
-      onLayout={({ nativeEvent }) => {
-        const next = nativeEvent.layout.height;
-        if (next === last.current) return;
-        if (last.current) go(height, next, MOVE_MS).start();
-        else height.setValue(next);
-        last.current = next;
-        setIsPlaced(true);
-      }}
-    >
-      <Animated.View
-        style={{
-          position: "absolute",
-          left: 0,
-          right: 0,
-          height: isPlaced ? height : "100%",
-        }}
-      >
-        <Panel style={{ flex: 1, gap: GAP }}>{children}</Panel>
-      </Animated.View>
-    </View>
-  );
+/** For all of it to be seen, on a computer. */
+export function useLeastHeight(): number {
+  const control = useControlHeight();
+  return AROUND + control + useDetailsHeight() + 2 * GAP + PLOT.least;
 }
 
 /** Whether the three values fit side by side. With the menu, a small computer has less */
@@ -648,7 +612,7 @@ export function MonthsSkeleton() {
                     overflow: "hidden",
                   }}
                 >
-                  <Skeleton height={PLOT.most} />
+                  <Skeleton height={900} />
                 </View>
               ))}
             </View>
