@@ -68,7 +68,7 @@ export default function BuyCredits() {
 
 function Packs({ offer, mine }: { offer: Plans; mine: MyPlan }) {
   const { t, i18n } = useTranslation();
-  const { packs, currency, plans } = offer;
+  const { packs, currency, plans, bought_days: days } = offer;
   const [chosen, setChosen] = useState(
     packs[Math.min(1, packs.length - 1)]?.id
   );
@@ -125,7 +125,7 @@ function Packs({ offer, mine }: { offer: Plans; mine: MyPlan }) {
         })}
       </View>
       <Panel style={{ gap: 10 }}>
-        <Check>{t("plans.credits.lasts")}</Check>
+        {!!days && <Check>{t("plans.credits.lasts", { count: days })}</Check>}
         <Check>{t("plans.credits.after")}</Check>
         <Check>{t("plans.credits.once")}</Check>
       </Panel>
