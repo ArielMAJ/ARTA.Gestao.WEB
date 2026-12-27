@@ -115,7 +115,9 @@ const PARENTS: [RegExp, string][] = [
   [/^\/settings\/./, "/settings"],
   [/^\/(partners|team|history|usage)$/, "/settings"],
   [/^\/connections$/, "/account"],
-  [/^\/(settings|account|assistant|platform)$/, MORE],
+  [/^\/(settings|account|platform)$/, MORE],
+  // Opened from any page, by the button in the middle
+  [/^\/assistant$/, "/"],
 ];
 
 /** The page that each one is inside of. The sections are in none. */

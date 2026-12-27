@@ -16,11 +16,14 @@ export function useVisits() {
   useEffect(() => () => void (visited = []), []);
 }
 
+/** What opens by the menu isn't inside of another page */
+const isSection = (parent: string) => parent === MORE || parent === "/";
+
 /** From something that was opened in this page, and not by the menu. It is asked while the
  * page opens. */
 export function isComingBack(path: string): boolean {
   const inside = parentOf(visited.at(-1) ?? "");
-  return visited.at(-2) === path && !!inside && inside !== "/more";
+  return visited.at(-2) === path && !!inside && !isSection(inside);
 }
 
 export function goBackTo(parent: string) {
@@ -45,6 +48,6 @@ export function useWayBack(isWide: boolean): (() => void) | null {
   const path = usePathname();
   const parent = parentOf(path);
   // With the menu on the side, these are sections too
-  if (!parent || (isWide && parent === MORE)) return null;
+  if (!parent || (isWide && isSection(parent))) return null;
   return () => goBackTo(parent);
 }
