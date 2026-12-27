@@ -360,6 +360,8 @@ export interface Draft {
   changes?: Change[];
   /** Of what changes, as people know it */
   name?: string;
+  /** What was made or changed with it */
+  saved_id?: string | null;
 }
 
 export interface Capture {

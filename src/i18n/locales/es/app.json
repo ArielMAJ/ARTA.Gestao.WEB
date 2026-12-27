@@ -899,6 +899,14 @@
     "services": "Servicio eliminado.",
     "expenses": "Gasto eliminado."
   },
+  "ended": {
+    "saved": "Guardado",
+    "confirmed": "Confirmado",
+    "remove": "Eliminado",
+    "restore": "Restaurado",
+    "invite": "Invitación creada",
+    "left": "Descartado"
+  },
   "setup": {
     "partner": "Nuevo pagador",
     "category": "Nueva categoría de gasto",

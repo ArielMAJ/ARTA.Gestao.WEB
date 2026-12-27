@@ -90,8 +90,14 @@ export function useFocusInSight(): void {
   }, []);
 }
 
+/** With the keyboard, `innerHeight` of an iPhone can get smaller too. This one doesn't */
+const pageHeight = () =>
+  Math.max(document.documentElement.clientHeight, window.innerHeight);
+export const isKeyboard = (seen: number): boolean =>
+  pageHeight() - seen > KEYBOARD_PX;
+
 /** What is left of the screen while the keyboard is open. Null while it isn't. */
 export function useKeyboardArea() {
   const area = useVisibleArea(true);
-  return area && window.innerHeight - area.height > KEYBOARD_PX ? area : null;
+  return area && isKeyboard(area.height) ? area : null;
 }
