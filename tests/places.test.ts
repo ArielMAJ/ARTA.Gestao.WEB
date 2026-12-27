@@ -31,6 +31,7 @@ const ALL: Area[] = [
   "team",
   "usage",
   "history",
+  "deleted",
 ];
 
 describe("What the menu has", () => {
@@ -57,9 +58,9 @@ describe("What the menu has", () => {
 describe("What is in the company", () => {
   it.each<[string, Visitor, Area[]]>([
     ["admin", who("admin"), ALL],
-    ["platform", who("platform"), ALL],
-    ["manager", who("manager"), ["partners", "team", "usage"]],
-    ["staff", who("staff"), ["partners"]],
+    ["platform", who("platform"), ALL.filter((area) => area !== "deleted")],
+    ["manager", who("manager"), ["partners", "team", "usage", "deleted"]],
+    ["staff", who("staff"), ["partners", "deleted"]],
   ])("%s", (_, visitor, areas) => {
     expect(areasOf(visitor)).toEqual(areas);
   });
@@ -72,9 +73,19 @@ describe("What is in the company", () => {
     expect(has("ai-assistant")).toBe(true);
   });
 
+  it("has the plan only when it is on, and never for who sees only their own", () => {
+    const has = (role: Role, ...features: FeatureKey[]) =>
+      areasOf(who(role, features)).includes("plan");
+    expect(has("admin")).toBe(false);
+    expect(has("admin", "plans")).toBe(true);
+    expect(has("manager", "plans")).toBe(true);
+    expect(has("staff", "plans")).toBe(false);
+  });
+
   it("has no title over nothing", () => {
     expect(areasFor(who("staff"))).toEqual([
       { group: "registers", areas: ["partners"] },
+      { group: "access", areas: ["deleted"] },
     ]);
   });
 });

@@ -83,5 +83,13 @@
   "AUDIO_TOO_LONG": "The audio is longer than the maximum length.",
   "STILL_ANSWERING": "The previous answer is still in progress.",
   "CHAT_TOO_LONG": "This conversation has reached its message limit. Start a new conversation.",
-  "ANSWER_STOPPED": "The answer was interrupted. Try again."
+  "ANSWER_STOPPED": "The answer was interrupted. Try again.",
+  "PLAN_LIMIT": "Plan limit reached.",
+  "PLANS_UNAVAILABLE": "Plans are temporarily unavailable. Try again shortly.",
+  "ALREADY_HAS_PLAN": "The company already has a plan.",
+  "BILLING_OFF": "New subscriptions are currently unavailable.",
+  "COUPON_REFUSED": "This coupon is not valid for this plan.",
+  "NEEDS_PLAN": "Available only with a paid plan.",
+  "NOT_A_TRIAL": "The trial has already ended.",
+  "PAYMENT_REFUSED": "Payment declined. Update the payment method and try again."
 }

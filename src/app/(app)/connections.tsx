@@ -1,8 +1,10 @@
+import { router } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { CopyButton } from "@/components/CopyLink";
 import { SkeletonList } from "@/components/Marks";
+import { Check } from "@/components/PlanParts";
 import {
   Label,
   Button,
@@ -18,7 +20,16 @@ import {
 } from "@/components/ui";
 import { Leaving } from "@/components/motion";
 import { worth } from "@/lib/credits";
-import { useChange, useConnections, useCredits } from "@/lib/data";
+import { useRights } from "@/lib/company";
+import {
+  useChange,
+  useConnections,
+  useCredits,
+  usePlan,
+  usePlans,
+} from "@/lib/data";
+import { useFeature } from "@/lib/me";
+import { planName } from "@/lib/plan-names";
 import { dateAndTime } from "@/lib/dates";
 import { useTheme } from "@/lib/theme";
 import { Failed } from "@/components/Toasts";
@@ -31,6 +42,8 @@ export default function Connections() {
   const credits = useCredits().data;
   const price = credits?.prices.mcp;
   const [adding, setAdding] = useState(false);
+  const plan = usePlan(useFeature("plans")).data;
+  const isLocked = plan?.plan.limits.connections === 0;
   const end = useChange<string>((id) => [
     `connections/${id}`,
     { method: "DELETE" },
@@ -40,99 +53,106 @@ export default function Connections() {
       title={t("nav.connections")}
       tip={{ title: t("nav.connections"), text: t("connections.subtitle") }}
     >
+      {isLocked && <NotInPlan />}
       <Fetched query={connections} placeholder={<SkeletonList height={150} />}>
         {({ address, connections: all }) => (
           <>
-            <Panel>
-              <Label
-                kind="heading"
-                tip={{
-                  title: t("connections.how"),
-                  text: t("connections.howText"),
-                }}
-              >
-                {t("connections.how")}
-              </Label>
-              <Row wrap>
-                <Text
-                  selectable
-                  kind="figure"
-                  style={{
-                    flexShrink: 1,
-                    paddingVertical: 8,
-                    paddingHorizontal: 12,
-                    borderRadius: 8,
-                    backgroundColor: theme.sunken,
+            {!isLocked && (
+              <Panel>
+                <Label
+                  kind="heading"
+                  tip={{
+                    title: t("connections.how"),
+                    text: t("connections.howText"),
                   }}
                 >
-                  {address}
-                </Text>
-                <CopyButton text={address} label={t("common.copy")} />
-              </Row>
-              {price !== undefined && price > 0 && (
-                <Text kind="small" tone="muted">
-                  {t("usage.mcp", {
-                    price: credits?.currency
-                      ? worth(price, credits.currency)
-                      : t("credits.left", { count: price }),
-                  })}
-                </Text>
-              )}
-              <Text kind="strong">Claude</Text>
-              <Text tone="muted">{t("connections.claude")}</Text>
-              <Text kind="strong">Gemini CLI</Text>
-              <Text tone="muted">{t("connections.gemini")}</Text>
-              <CopyButton
-                text={`gemini mcp add --transport http gestao ${address}`}
-                label={t("connections.copyCommand")}
-              />
-              <Label
-                kind="strong"
-                tip={{
-                  title: t("connections.other"),
-                  text: t("connections.otherText"),
-                }}
-              >
-                {t("connections.other")}
-              </Label>
-              <Row>
-                <Button
-                  icon="key"
-                  label={t("connections.newKey")}
-                  onPress={() => setAdding(true)}
+                  {t("connections.how")}
+                </Label>
+                <Row wrap>
+                  <Text
+                    selectable
+                    kind="figure"
+                    style={{
+                      flexShrink: 1,
+                      paddingVertical: 8,
+                      paddingHorizontal: 12,
+                      borderRadius: 8,
+                      backgroundColor: theme.sunken,
+                    }}
+                  >
+                    {address}
+                  </Text>
+                  <CopyButton text={address} label={t("common.copy")} />
+                </Row>
+                {price !== undefined && price > 0 && (
+                  <Text kind="small" tone="muted">
+                    {t("usage.mcp", {
+                      price: credits?.currency
+                        ? worth(price, credits.currency)
+                        : t("credits.left", { count: price }),
+                    })}
+                  </Text>
+                )}
+                <Text kind="strong">Claude</Text>
+                <Text tone="muted">{t("connections.claude")}</Text>
+                <Text kind="strong">Gemini CLI</Text>
+                <Text tone="muted">{t("connections.gemini")}</Text>
+                <CopyButton
+                  text={`gemini mcp add --transport http gestao ${address}`}
+                  label={t("connections.copyCommand")}
                 />
-              </Row>
-            </Panel>
-            <Panel>
-              <Text kind="heading">{t("connections.mine")}</Text>
-              <Failed error={end.error} />
-              {!all.length && <Text tone="muted">{t("connections.none")}</Text>}
-              {all.map((one) => (
-                <Row key={one.id}>
-                  <View style={{ flex: 1 }}>
-                    <Text kind="strong">{one.name}</Text>
-                    <Text kind="small" tone="muted">
-                      {t(
-                        one.can_write
-                          ? "connections.canWrite"
-                          : "connections.onlyReads"
-                      )}
-                      {". "}
-                      {one.used_at
-                        ? t("connections.used", {
-                            date: dateAndTime(one.used_at),
-                          })
-                        : t("connections.neverUsed")}
-                    </Text>
-                  </View>
+                <Label
+                  kind="strong"
+                  tip={{
+                    title: t("connections.other"),
+                    text: t("connections.otherText"),
+                  }}
+                >
+                  {t("connections.other")}
+                </Label>
+                <Row>
                   <Button
-                    kind="danger"
-                    label={t("connections.end")}
-                    onPress={() => end.mutate(one.id)}
+                    icon="key"
+                    label={t("connections.newKey")}
+                    onPress={() => setAdding(true)}
                   />
                 </Row>
-              ))}
-            </Panel>
+              </Panel>
+            )}
+            {(!isLocked || all.length > 0) && (
+              <Panel>
+                <Text kind="heading">{t("connections.mine")}</Text>
+                <Failed error={end.error} />
+                {!all.length && (
+                  <Text tone="muted">{t("connections.none")}</Text>
+                )}
+                {all.map((one) => (
+                  <Row key={one.id}>
+                    <View style={{ flex: 1 }}>
+                      <Text kind="strong">{one.name}</Text>
+                      <Text kind="small" tone="muted">
+                        {t(
+                          one.can_write
+                            ? "connections.canWrite"
+                            : "connections.onlyReads"
+                        )}
+                        {". "}
+                        {one.used_at
+                          ? t("connections.used", {
+                              date: dateAndTime(one.used_at),
+                            })
+                          : t("connections.neverUsed")}
+                      </Text>
+                    </View>
+                    <Button
+                      kind="danger"
+                      label={t("connections.end")}
+                      onPress={() => end.mutate(one.id)}
+                    />
+                  </Row>
+                ))}
+              </Panel>
+            )}
           </>
         )}
       </Fetched>
@@ -140,6 +160,44 @@ export default function Connections() {
         {adding && <KeySheet onClose={() => setAdding(false)} />}
       </Leaving>
     </Screen>
+  );
+}
+
+/** With a plan that has none: what it is, and which plans have it. */
+function NotInPlan() {
+  const { t } = useTranslation();
+  const { isAdmin } = useRights();
+  const mine = usePlan().data;
+  const plans = usePlans().data?.plans ?? [];
+  return (
+    <Panel style={{ gap: 12 }}>
+      <Text kind="heading">{t("plans.connections.title")}</Text>
+      <Text tone="muted">{t("plans.connections.text")}</Text>
+      {plans
+        .filter(({ limits }) => limits.connections > 0)
+        .map((plan) => (
+          <Check key={plan.id}>
+            {t("plans.connections.line", {
+              plan: planName(plan),
+              count: plan.limits.connections,
+            })}
+          </Check>
+        ))}
+      {isAdmin && (
+        <Button
+          isLink
+          kind="main"
+          roomy
+          label={t("plans.see")}
+          onPress={() => router.navigate("/plans" as "/")}
+        />
+      )}
+      {mine && (
+        <Text kind="small" tone="muted">
+          {t("plans.connections.now", { plan: planName(mine.plan) })}
+        </Text>
+      )}
+    </Panel>
   );
 }
 

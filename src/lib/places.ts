@@ -29,12 +29,14 @@ const AREAS = {
   vocabulary: "/settings/vocabulary",
   history: "/history",
   usage: "/usage",
+  plan: "/plan",
+  deleted: "/deleted",
 } as const;
 export type Area = keyof typeof AREAS;
 
 const GROUPS = {
   registers: ["partners", "forms", "categories", "vocabulary"],
-  access: ["details", "team", "usage", "history"],
+  access: ["details", "team", "plan", "usage", "history", "deleted"],
 } as const satisfies Record<string, readonly Area[]>;
 export type Group = keyof typeof GROUPS;
 
@@ -42,8 +44,10 @@ export const hrefOf = (name: Section | Area): string =>
   ({ ...SECTIONS, ...AREAS })[name];
 
 const canSee = ({ role, features }: Visitor): Record<Area, boolean> => {
-  const { seesAll, seesSettings } = rightsOf(role);
+  const { seesAll, seesSettings, canWrite } = rightsOf(role);
   return {
+    plan: seesAll && features.includes("plans"),
+    deleted: canWrite,
     details: seesSettings,
     team: seesAll,
     partners: true,
@@ -94,6 +98,11 @@ const OWNERS: Record<string, Section | "account"> = {
   team: "company",
   history: "company",
   usage: "company",
+  plan: "company",
+  plans: "company",
+  credits: "company",
+  referrals: "company",
+  deleted: "company",
   platform: "platform",
   account: "account",
   connections: "account",
@@ -112,7 +121,10 @@ const PARENTS: [RegExp, string][] = [
   [/^\/partners\/./, "/partners"],
   [/^\/settings\/forms\/./, "/settings/forms"],
   [/^\/settings\/./, "/settings"],
-  [/^\/(partners|team|history|usage)$/, "/settings"],
+  [/^\/(partners|team|history|usage|plan|deleted)$/, "/settings"],
+  [/^\/(plans|referrals)$/, "/plan"],
+  [/^\/plans\/./, "/plans"],
+  [/^\/credits$/, "/usage"],
   [/^\/connections$/, "/account"],
   [/^\/(settings|account|platform)$/, MORE],
   // Opened from any page, by the button in the middle

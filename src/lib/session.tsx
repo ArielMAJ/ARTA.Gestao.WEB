@@ -12,6 +12,7 @@ import {
 import { accountOf } from "./account-of";
 import { ApiError, type Request, call, sayError, send } from "./api";
 import { emailWait } from "./email-wait";
+import { planLimit } from "./plan-limit";
 import { toast } from "./toasts";
 import { tokenStorage } from "./token-storage";
 
@@ -135,6 +136,10 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       try {
         return await send(path, request, token);
       } catch (error) {
+        // Wherever it was, the same page says what the plan allows and what to do
+        if (error instanceof ApiError && error.reached) {
+          planLimit.show(error.reached);
+        }
         if (!(error instanceof ApiError) || error.status !== 401) throw error;
         const saved = await tokenStorage.read().catch(() => null);
         if (saved && saved !== token) {

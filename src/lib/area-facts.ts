@@ -6,12 +6,14 @@ import {
   useCredits,
   useForms,
   useLastActions,
+  usePlan,
   usePartners,
   useSettings,
   useTeam,
 } from "./data";
 import { shortDay, timeOf, today } from "./dates";
 import { number } from "./money";
+import { planName } from "./plan-names";
 import type { Area } from "./places";
 
 export interface Fact {
@@ -39,6 +41,7 @@ export function useAreaFacts(areas: Area[]): Partial<Record<Area, Fact>> {
   const settings = useSettings(seesSettings).data;
   const team = useTeam(areas.includes("team")).data;
   const credits = useCredits(areas.includes("usage")).data;
+  const plan = usePlan(areas.includes("plan")).data;
   const actions = useLastActions(areas.includes("history")).data;
 
   const count = (all?: unknown[]): Fact | undefined =>
@@ -68,6 +71,10 @@ export function useAreaFacts(areas: Area[]): Partial<Record<Area, Fact>> {
         : t("settings.facts.balance", {
             amount: worth(availableOf(credits), credits.currency),
           }),
+    },
+    plan: plan && {
+      text: planName(plan.plan),
+      isMissing: plan.status === "late",
     },
     history: last
       ? {

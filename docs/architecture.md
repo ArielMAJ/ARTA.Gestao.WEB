@@ -69,9 +69,15 @@ Without the assistant, the same component shows a button that asks for one thing
 What the AI reads goes on in `lib/readings` while the person uses other pages, or closes the app. A toast and the first
 page say when it is ready, and it is there until it is reviewed.
 
-What is deleted goes at once and can be undone in the toast, or later in the history, which only the admins of the
-company see. The status of a service changes on the screen before the answer, and one change goes after the other, so it
+What is deleted goes at once and can be undone in the toast, or for 30 days in its own page (`app/(app)/deleted`). The status of a service changes on the screen before the answer, and one change goes after the other, so it
 never comes back by itself.
+
+**Plans** (behind the flag `plans`). `app/(app)/plans` shows them, `plan` what the company has and how much of it is used,
+`credits` sells credits and `referrals` has the link of who recommends the app. The numbers always come from the server,
+and `lib/plans` only says what they mean. A payment is made in the page of the gateway, which comes back to `plan?paid=yes`,
+and it asks until the server knows. When the server refuses something with `PLAN_LIMIT`, wherever it was, the session
+tells `lib/plan-limit`, and `components/LimitSheet` opens over the page with what to do. Nothing that was written is lost.
+The code of a link of recommendation (`/i/CODE`) is kept in the device until a company is registered.
 
 **Long lists have no end to wait for** (`components/LongList`). They come in pages, and the next one is asked for three
 screens before the end (`lib/in-view`). Only what is close to the screen is drawn, a few items at a time, and the rest
