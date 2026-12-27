@@ -913,6 +913,14 @@
     "services": "Serviço excluído.",
     "expenses": "Despesa excluída."
   },
+  "ended": {
+    "saved": "Salvo",
+    "confirmed": "Confirmado",
+    "remove": "Excluído",
+    "restore": "Restaurado",
+    "invite": "Convite criado",
+    "left": "Descartado"
+  },
   "setup": {
     "partner": "Novo pagador",
     "category": "Nova categoria de despesa",

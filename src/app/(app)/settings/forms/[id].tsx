@@ -75,7 +75,7 @@ export default function FormPage() {
                 save.mutate(body, {
                   onSuccess: (saved) => {
                     forget();
-                    if (savedProposed(page)) return goBackTo("/capture");
+                    if (savedProposed(page, body)) return goBackTo("/capture");
                     if (then !== "back") return leaveTo("/settings/forms");
                     pick("form", saved.id);
                     goBackTo("/services/new");

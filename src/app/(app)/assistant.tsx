@@ -437,14 +437,15 @@ function Answer({
       </View>
       {capture_id && (
         <Drafts
+          keeps
           readings={(message.drafts ?? []).map((draft, position) => ({
             captureId: capture_id,
             position,
             draft,
             settled: settled[position],
           }))}
-          onDone={({ captureId, position }, how) =>
-            settle(captureId, position, how)
+          onDone={({ captureId, position }, how, draft) =>
+            settle(captureId, position, how, draft)
           }
         />
       )}

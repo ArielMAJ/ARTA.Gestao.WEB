@@ -905,6 +905,14 @@
     "services": "Service deleted.",
     "expenses": "Expense deleted."
   },
+  "ended": {
+    "saved": "Saved",
+    "confirmed": "Confirmed",
+    "remove": "Deleted",
+    "restore": "Restored",
+    "invite": "Invitation created",
+    "left": "Discarded"
+  },
   "setup": {
     "partner": "New payer",
     "category": "New expense category",

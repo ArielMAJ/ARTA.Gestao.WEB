@@ -18,7 +18,8 @@ import { today } from "./dates";
 import { type Media, fitTogether } from "./media";
 import { useSession } from "./session";
 import { toast } from "./toasts";
-import type { Chat, ChatMessage } from "./types";
+import type { How } from "./ended";
+import type { Chat, ChatMessage, Draft } from "./types";
 
 /** A question that was just sent, and what is written of its answer until now */
 export interface Live {
@@ -39,7 +40,8 @@ interface Chats {
   look: (chat: string | null) => void;
   /** The last one that was open in this visit */
   last: () => string | null;
-  settle: (capture: string, position: number, how: "saved" | "left") => void;
+  /** Keeps how a card ended, and what was in it */
+  settle: (capture: string, position: number, how: How, draft: Draft) => void;
 }
 
 const Context = createContext<Chats | null>(null);
@@ -244,11 +246,20 @@ export function ChatsProvider({ children }: { children: ReactNode }) {
         open.current = chat;
       },
       last: () => open.current,
-      settle: (capture, position, how) =>
-        void request(`/companies/${company}/captures/${capture}/settled`, {
-          method: "PUT",
-          body: { position, how },
-        }).catch(() => null),
+      settle: (capture, position, how, draft) => {
+        const { kind, fields, changes, name, partner_name, saved_id } = draft;
+        const put = (body: object) =>
+          request(`/companies/${company}/captures/${capture}/settled`, {
+            method: "PUT",
+            body: { position, how, ...body },
+          });
+        void put({
+          draft: { kind, fields, changes, name, partner_name, saved_id },
+        })
+          // At least that it isn't offered again
+          .catch(() => put({}))
+          .catch(() => null);
+      },
     }),
     [live, send, update, request, company]
   );
