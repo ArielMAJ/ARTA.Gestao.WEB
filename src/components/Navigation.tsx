@@ -1,7 +1,7 @@
 import { router, usePathname } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Pressable, View } from "react-native";
+import { Animated, Platform, Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useCompanies, useRights } from "@/lib/company";
 import { useMe } from "@/lib/me";
@@ -11,10 +11,11 @@ import { MENU_WIDTH, RADIUS, useIsWide, useTheme } from "@/lib/theme";
 import type { Company } from "@/lib/types";
 import { AboutLink } from "./About";
 import { useAdd } from "./Add";
+import { AiButton, Star } from "./AiButton";
 import { DeletedCompanies } from "./DeletedCompanies";
 import { CompanyMark } from "./Marks";
-import { softPress } from "./motion";
-import { SECTION_ICONS, useSections } from "./Places";
+import { softPress, useSmooth } from "./motion";
+import { SECTION_ICONS, useHasAssistant, useSections } from "./Places";
 import { PreferencesBar } from "./Preferences";
 import { Avatar, Button, Icon, type IconName, Sheet, Text } from "./ui";
 
@@ -140,8 +141,10 @@ function SideMenu() {
   const { logout } = useSession();
   const user = useMe().data;
   const { canWrite } = useRights();
-  const sections = useSections();
-  const { openMenu } = useAdd();
+  const hasAssistant = useHasAssistant();
+  // Its button is over the others
+  const sections = useSections().filter((one) => one !== "assistant");
+  const { openMenu, openAssistant } = useAdd();
   const current = sectionOf(usePathname());
   const cell = (isOn: boolean) => [
     {
@@ -161,7 +164,10 @@ function SideMenu() {
       }}
     >
       <CompanyButton onSide />
-      {canWrite && (
+      {hasAssistant && (
+        <AiButton wide label={t("nav.assistant")} onPress={openAssistant} />
+      )}
+      {canWrite && !hasAssistant && (
         <Button
           kind="main"
           icon="plus"
@@ -264,16 +270,81 @@ function SideMenu() {
 /** How many of the sections are in the bar of a phone. The others are in its menu */
 export const IN_BAR = 3;
 
+const HOLD_MS = 350;
+/** Holding it would choose the text, or open a menu of the browser */
+const HELD = Platform.select({
+  web: {
+    userSelect: "none",
+    WebkitUserSelect: "none",
+    WebkitTouchCallout: "none",
+    touchAction: "manipulation",
+  } as object,
+});
+
+/** The star in the middle. Holding it records at once, from any page. */
+function AssistantTab({
+  isOpen,
+  onPress,
+  onHold,
+}: {
+  isOpen: boolean;
+  onPress: () => void;
+  onHold: () => void;
+}) {
+  const { t } = useTranslation();
+  const theme = useTheme();
+  const [isHeld, setIsHeld] = useState(false);
+  const size = useSmooth(isHeld ? 1.12 : 1, HOLD_MS);
+  return (
+    <Pressable
+      accessibilityRole="tab"
+      accessibilityLabel={t("nav.assistant")}
+      accessibilityHint={t("nav.assistantHint")}
+      aria-selected={isOpen}
+      delayLongPress={HOLD_MS}
+      onPressIn={() => setIsHeld(true)}
+      onPressOut={() => setIsHeld(false)}
+      onPress={onPress}
+      onLongPress={onHold}
+      {...{ onContextMenu: (event: Event) => event.preventDefault() }}
+      style={[{ flex: 1.15, alignItems: "center", marginTop: -26 }, HELD]}
+    >
+      <Animated.View
+        style={{
+          padding: 4,
+          borderRadius: 32,
+          backgroundColor: theme.surface,
+          transform: [{ scale: size }],
+        }}
+      >
+        <Star size={54} />
+      </Animated.View>
+      <Text
+        kind="small"
+        tone={isOpen ? "ink" : "muted"}
+        numberOfLines={1}
+        style={{ marginTop: -2 }}
+      >
+        {t("nav.assistant")}
+      </Text>
+    </Pressable>
+  );
+}
+
 function BottomBar() {
   const { t } = useTranslation();
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const path = usePathname();
   const { canWrite } = useRights();
-  const { openMenu } = useAdd();
+  const hasAssistant = useHasAssistant();
+  const { openMenu, openAssistant, talk } = useAdd();
   const main = useSections().slice(0, IN_BAR);
   const current = sectionOf(path);
-  const isMore = !main.some((section) => section === current);
+  const isMore =
+    !main.some((section) => section === current) &&
+    current !== "assistant" &&
+    !path.startsWith("/capture");
   const tab = (
     href: string,
     icon: IconName,
@@ -314,7 +385,18 @@ function BottomBar() {
       section === current
     )
   );
-  if (canWrite) {
+  if (hasAssistant) {
+    tabs.splice(
+      2,
+      0,
+      <AssistantTab
+        key="assistant"
+        isOpen={current === "assistant"}
+        onPress={openAssistant}
+        onHold={talk}
+      />
+    );
+  } else if (canWrite) {
     tabs.splice(
       2,
       0,
@@ -356,7 +438,7 @@ function BottomBar() {
       }}
     >
       {tabs}
-      {tab(MORE, "menu", t("nav.more"), isMore && !path.startsWith("/capture"))}
+      {tab(MORE, "menu", t("nav.more"), isMore)}
     </View>
   );
 }

@@ -1,6 +1,7 @@
 import {
   Platform,
   Pressable,
+  View,
   type ViewStyle,
   useWindowDimensions,
 } from "react-native";
@@ -16,6 +17,37 @@ const gradient = Platform.select({
     backgroundImage: `linear-gradient(105deg, ${FROM}, ${TO})`,
   } as unknown as ViewStyle,
 });
+
+/** For what is round and calls for attention */
+export const GLOW: ViewStyle = {
+  backgroundColor: FROM,
+  ...Platform.select({
+    web: {
+      backgroundImage: `linear-gradient(120deg, ${FROM}, ${TO})`,
+      boxShadow: "0 6px 18px rgba(91, 70, 229, 0.4)",
+    } as unknown as ViewStyle,
+  }),
+};
+
+/** The face of the assistant */
+export function Star({ size }: { size: number }) {
+  return (
+    <View
+      style={[
+        {
+          width: size,
+          height: size,
+          borderRadius: size / 2,
+          alignItems: "center",
+          justifyContent: "center",
+        },
+        GLOW,
+      ]}
+    >
+      <Sparkle size={Math.round(size / 2)} />
+    </View>
+  );
+}
 
 export function Sparkle({ size = 18 }: { size?: number }) {
   return (

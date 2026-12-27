@@ -8,6 +8,7 @@ import { toast } from "@/lib/toasts";
 import { Drafts } from "./Drafts";
 import { MediaButtons } from "./MediaButtons";
 import { Leaving, useStays } from "./motion";
+import { useHasAssistant } from "./Places";
 import { ReadingCard } from "./ReadingCards";
 import type { CaptureRef, Draft } from "@/lib/types";
 import { AiButton } from "./AiButton";
@@ -126,6 +127,8 @@ export function AskAi({
   hasUnsaved?: boolean;
   onSaved?: (kind: Draft["kind"]) => void;
 }) {
+  // The same thing, in a conversation
+  if (useHasAssistant()) return null;
   return (
     <WithAi {...more} mode="ask" place={about} target={() => ({ about })} />
   );

@@ -2,7 +2,6 @@ import { router } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, View } from "react-native";
-import { AiButton } from "@/components/AiButton";
 import { HomeColumns, HomeList } from "@/components/HomeColumns";
 import { HomeSkeleton } from "@/components/HomeSkeleton";
 import { Marker, aligned } from "@/components/Marks";
@@ -23,7 +22,6 @@ import { useCategories, useOverview } from "@/lib/data";
 import { shortMonth, thisMonth } from "@/lib/dates";
 import { MOST_SLICES, isEmpty, monthBefore } from "@/lib/home-shape";
 import { useHomeShape } from "@/lib/use-home-shape";
-import { useFeature } from "@/lib/me";
 import { money } from "@/lib/money";
 import { RADIUS, useIsWide, useTheme } from "@/lib/theme";
 import type { Overview, Slice } from "@/lib/types";
@@ -31,8 +29,7 @@ import type { Overview, Slice } from "@/lib/types";
 export default function Home() {
   const { t } = useTranslation();
   const wide = useIsWide();
-  const { seesAll, canWrite } = useRights();
-  const hasAssistant = useFeature("ai-assistant") && canWrite;
+  const { seesAll } = useRights();
   const [month, setMonth] = useState(thisMonth());
   const overview = useOverview(month);
   const shape = useHomeShape(overview.data);
@@ -50,18 +47,7 @@ export default function Home() {
   return (
     <Screen
       title={seesAll ? t("home.title") : t("home.mine")}
-      actions={
-        <>
-          <MonthPicker month={month} onChange={choose} />
-          {hasAssistant && (
-            <AiButton
-              label={t("adjust.ask.title")}
-              short={t("adjust.short")}
-              onPress={() => router.navigate("/assistant")}
-            />
-          )}
-        </>
-      }
+      actions={<MonthPicker month={month} onChange={choose} />}
       top={!wide && <CompanyButton />}
       fills={wide}
     >

@@ -112,7 +112,9 @@ function ChatRow({
           spoken={
             isChanging
               ? t("common.close")
-              : t("chats.optionsOf", { title: chat.title })
+              : t("chats.optionsOf", {
+                  title: chat.title || t("chats.untitled"),
+                })
           }
           onPress={onChange}
         />
@@ -169,7 +171,7 @@ export function ChatLink({
         )}
       </View>
       <Text numberOfLines={1} style={{ flex: 1 }}>
-        {chat.title}
+        {chat.title || t("chats.untitled")}
       </Text>
       <Text kind="small" tone="muted">
         {isWriting

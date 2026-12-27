@@ -26,9 +26,10 @@ in a `Notice`: a page that didn't load, a link that doesn't work, or what to fix
 
 **Most people use it on a phone, with one hand.** What each page is for (`main` of `Screen`) floats by the thumb, `SaveBar`
 follows a form to its end with the total beside the button, and a `Sheet` only uses what the keyboard and the bars of the
-browser leave to see (`lib/visible-area`). The "+" opens over any page (`components/Add`): with the AI, one press takes a
-picture or records, and the page that reads it (`lib/pending`) finds out if it is a service, an expense or something to
-register.
+browser leave to see (`lib/visible-area`). The star in the middle of the bar opens the assistant from any page, and
+holding it already records (`talk` in `components/Add`). Someone speaks, takes a picture or writes, and it finds out if
+it is a service, an expense, a question or something to register. Who doesn't have the assistant has a "+" in its place,
+with a service and an expense to fill in.
 
 Saving something incomplete marks each field with what it needs and moves to the first one (`lib/in-sight`), where also
 is what keeps a field above the keyboard. Services and expenses have an address of their own, whose link can be sent to
@@ -45,8 +46,8 @@ review, and leave it.
 Only what the AI does has the colors of `components/AiButton`.
 
 The AI has the same button in every page (`components/AdjustWithAi`): it fills in what is being created (`FillWithAi`),
-changes what is open (`AdjustWithAi`), or is asked for anything about a page (`AskAi`). Only a yes, or the button to save,
-saves something.
+changes what is open (`AdjustWithAi`), or, without the assistant, is asked for anything about a page (`AskAi`). Only a
+yes, or the button to save, saves something.
 
 What the AI reads goes on in `lib/readings` while the person uses other pages, or closes the app. A toast and the first
 page say when it is ready, and it is there until it is reviewed.

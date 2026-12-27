@@ -1,4 +1,4 @@
-import { router } from "expo-router";
+import { router, usePathname } from "expo-router";
 import {
   type ReactNode,
   createContext,
@@ -10,16 +10,18 @@ import {
 } from "react";
 import { useTranslation } from "react-i18next";
 import { Platform, Pressable, View } from "react-native";
-import { useRights } from "@/lib/company";
 import { useFeature, useLimits } from "@/lib/me";
 import type { Media } from "@/lib/media";
 import { useReadings } from "@/lib/readings";
 import { RADIUS, useIsWide, useTheme } from "@/lib/theme";
 import { toast } from "@/lib/toasts";
 import type { Expense } from "@/lib/types";
+import { AiButton } from "./AiButton";
 import { ExpenseSheet } from "./ExpenseForm";
 import { Pulse, useMediaInput } from "./MediaButtons";
 import { Appear, Going, Leaving } from "./motion";
+import { useHasAssistant } from "./Places";
+import { ByHand } from "./Welcome";
 import { Label, Button, Icon, type IconName, Sheet, Text } from "./ui";
 
 const SENDING_MS = 1000;
@@ -29,7 +31,15 @@ interface Add {
   openMenu: () => void;
   /** Null for a new one */
   openExpense: (expense: Expense | null) => void;
+  /** Over it, a new conversation */
+  openAssistant: () => void;
+  /** Opens it already recording */
+  talk: () => void;
+  /** What was asked of the assistant while it opens. Its page takes it */
+  wish: Wish | null;
+  takeWish: () => void;
 }
+type Wish = "new" | "talk";
 
 const AddContext = createContext<Add | null>(null);
 
@@ -43,6 +53,9 @@ export function useAdd(): Add {
 export function AddProvider({ children }: { children: ReactNode }) {
   const [menu, setMenu] = useState(false);
   const [expense, setExpense] = useState<Expense | "new" | null>(null);
+  const [wish, setWish] = useState<Wish | null>(null);
+  const isThere = useRef(false);
+  isThere.current = usePathname() === "/assistant";
   const add = useMemo(
     () => ({
       openMenu: () => setMenu(true),
@@ -50,8 +63,18 @@ export function AddProvider({ children }: { children: ReactNode }) {
         setMenu(false);
         setExpense(one ?? "new");
       },
+      openAssistant: () => {
+        if (isThere.current) setWish("new");
+        else router.navigate("/assistant");
+      },
+      talk: () => {
+        setWish("talk");
+        if (!isThere.current) router.navigate("/assistant");
+      },
+      wish,
+      takeWish: () => setWish(null),
     }),
-    []
+    [wish]
   );
   return (
     <AddContext.Provider value={add}>
@@ -70,47 +93,26 @@ export function AddProvider({ children }: { children: ReactNode }) {
   );
 }
 
+/** Only for who doesn't have the assistant. */
 function AddMenu({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation();
-  const theme = useTheme();
-  const { isAdmin, changesAll } = useRights();
-  const go = (path: string) => {
-    onClose();
-    router.navigate(path as "/");
-  };
-  const others: [boolean, IconName, string, string][] = [
-    [changesAll, "briefcase", t("partners.add"), "/partners/new"],
-    [isAdmin, "clipboard", t("forms.add"), "/settings/forms/new"],
-    [changesAll, "user-plus", t("team.inviteSomeone"), "/team?invite=yes"],
-  ];
   return (
     <Sheet open title={t("add.title")} onClose={onClose}>
-      {/* What is used the most is the lowest, by the thumb */}
-      <View>
-        {others
-          .filter(([can]) => can)
-          .map(([, icon, label, path]) => (
-            <Pressable
-              key={path}
-              accessibilityRole="button"
-              accessibilityLabel={label}
-              onPress={() => go(path)}
-              style={({ pressed }) => ({
-                flexDirection: "row",
-                alignItems: "center",
-                gap: 12,
-                minHeight: 48,
-                opacity: pressed ? 0.6 : 1,
-              })}
-            >
-              <Icon name={icon} size={18} color={theme.accent} />
-              <Text style={{ flex: 1 }}>{label}</Text>
-              <Icon name="chevron-right" color={theme.muted} />
-            </Pressable>
-          ))}
-      </View>
       <QuickAdd onDone={onClose} full />
     </Sheet>
+  );
+}
+
+/** Where a list is still empty. */
+export function BeginHere() {
+  const { t } = useTranslation();
+  const { openAssistant } = useAdd();
+  if (!useHasAssistant()) return <QuickAdd />;
+  return (
+    <View style={{ gap: 6 }}>
+      <AiButton wide label={t("assistant.open")} onPress={openAssistant} />
+      <ByHand />
+    </View>
   );
 }
 

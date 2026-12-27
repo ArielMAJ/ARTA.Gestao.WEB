@@ -45,7 +45,8 @@
     "logOut": "Sair",
     "more": "Menu",
     "platform": "Plataforma",
-    "services": "Serviços"
+    "services": "Serviços",
+    "assistantHint": "Mantenha pressionado para gravar um áudio."
   },
   "about": {
     "link": "Sobre este sistema, por {{maker}}",
@@ -75,21 +76,14 @@
     "leaveText": "Você perderá o acesso a {{company}}. Seus registros serão mantidos na empresa."
   },
   "assistant": {
-    "intro": "Faça uma consulta ou solicite um registro ou uma alteração em qualquer parte do sistema. Nada é salvo sem a sua confirmação.",
+    "intro": "Fale, fotografe ou escreva. Nada é salvo sem a sua confirmação.",
     "write": "Digite sua mensagem",
     "send": "Enviar",
     "thinking": "Processando…",
     "ready": "Pronto para revisão.",
-    "readThis": "Leia o conteúdo anexado.",
     "used": "Fontes: {{tools}}",
     "files_one": "{{count}} arquivo",
     "files_other": "{{count}} arquivos",
-    "examples": {
-      "one": "Qual é a receita deste mês?",
-      "two": "Quais serviços estão a lançar?",
-      "three": "Cadastrar um novo pagador",
-      "four": "Qual foi o serviço de maior valor deste mês?"
-    },
     "tools": {
       "get_overview": "resumo do mês",
       "search_services": "serviços",
@@ -118,7 +112,25 @@
     "looking": "Consultando: {{tools}}…",
     "arrived": "A resposta do assistente está pronta.",
     "see": "Ver",
-    "filesAgain": "Anexe novamente os arquivos para reenviar."
+    "filesAgain": "Anexe novamente os arquivos para reenviar.",
+    "greeting": "Olá, {{name}}. O que vamos registrar?",
+    "hold": "Para gravar de qualquer página, mantenha a estrela pressionada.",
+    "speak": "Gravando. Fale normalmente.",
+    "ways": {
+      "talk": {
+        "title": "Registrar um serviço",
+        "text": "“Reboque do Gol prata, 40 km, R$ 350”"
+      },
+      "photo": {
+        "title": "Lançar uma despesa",
+        "text": "Fotografe a nota ou o recibo"
+      },
+      "ask": {
+        "title": "Fazer uma pergunta",
+        "question": "Qual é a receita deste mês?"
+      }
+    },
+    "open": "Abrir o assistente"
   },
   "auth": {
     "pitch": "Simplifique a gestão da sua empresa",
@@ -886,7 +898,9 @@
       "image": "Enviando foto…",
       "audio": "Enviando áudio…",
       "images": "Enviando fotos…"
-    }
+    },
+    "byHand": "Preencher manualmente:",
+    "service": "Serviço"
   },
   "calendar": {
     "title": "Calendário",
@@ -1205,6 +1219,7 @@
     "options": "Opções",
     "optionsOf": "Opções de {{title}}",
     "name": "Nome da conversa",
-    "sure": "Excluir esta conversa? Não será possível recuperá-la. O que já foi salvo na empresa permanece."
+    "sure": "Excluir esta conversa? Não será possível recuperá-la. O que já foi salvo na empresa permanece.",
+    "untitled": "Conversa sem nome"
   }
 }
