@@ -21,7 +21,10 @@ export function Welcome({
   const name = useMe().data?.name.split(" ")[0] ?? "";
   const question = t("assistant.ways.ask.question");
   return (
-    <View style={{ flexGrow: 1, justifyContent: "center", gap: 22 }}>
+    <View
+      {...{ dataSet: { comes: "" } }}
+      style={{ flexGrow: 1, justifyContent: "center", gap: 22 }}
+    >
       <Text
         kind="title"
         style={{ fontSize: 26, lineHeight: 32, textAlign: "center" }}

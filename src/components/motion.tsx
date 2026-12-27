@@ -659,14 +659,17 @@ export const softPress = Platform.select({
   } as object,
 });
 
-/** Together with the keyboard of a phone, which moves like this. Only on the web. */
-export const softHeight = Platform.select({
-  web: {
-    transitionProperty: "height",
-    transitionDuration: "280ms",
-    transitionTimingFunction: "cubic-bezier(0.38, 0.7, 0.125, 1)",
-  } as object,
-});
+/** Together with the keyboard of a phone. When it opens, the phone moves the page too, and
+ * this only begins after it. Only on the web. */
+export const softBottom = (isOpening: boolean) =>
+  Platform.select({
+    web: {
+      transitionProperty: "bottom",
+      transitionDuration: isOpening ? "260ms" : "340ms",
+      transitionDelay: isOpening ? "70ms" : "0ms",
+      transitionTimingFunction: "cubic-bezier(0.38, 0.7, 0.125, 1)",
+    } as object,
+  });
 export const softOpacity = Platform.select({
   web: { transitionProperty: "opacity", transitionDuration: "120ms" } as object,
 });

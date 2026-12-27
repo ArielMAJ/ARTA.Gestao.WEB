@@ -31,6 +31,10 @@ holding it already records (`talk` in `components/Add`). Someone speaks, takes a
 it is a service, an expense, a question or something to register. Who doesn't have the assistant has a "+" in its place,
 with a service and an expense to fill in.
 
+**The message goes up with the keyboard in one movement** (`lib/typing`). An iPhone moves the whole page by itself when a
+field is chosen, so the page only waits. After that it takes the size that is left and undoes what the phone moved, in
+the same frame.
+
 **On a phone, the pages of the menu are side by side** (`components/Track`): pressing the menu or dragging with a
 finger slides from one to the other. Their routes only say which one is open, and `pages/` has what they show. Only the
 page that is open, and the one that comes in or goes out, are drawn. Each one keeps its own address and parameters while

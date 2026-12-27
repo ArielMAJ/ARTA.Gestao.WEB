@@ -4,7 +4,13 @@ import {
   useGlobalSearchParams,
   usePathname,
 } from "expo-router";
-import { useEffect, useState } from "react";
+import {
+  type ComponentRef,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { Platform, View } from "react-native";
 import { AddProvider } from "@/components/Add";
 import { ConfirmEmail } from "@/components/ConfirmEmail";
@@ -12,7 +18,7 @@ import { FirstCompany } from "@/components/FirstCompany";
 import { Navigation } from "@/components/Navigation";
 import { Track } from "@/components/Track";
 import { Opening } from "@/components/Opening";
-import { isStill, softHeight, softOpacity } from "@/components/motion";
+import { isStill, softBottom, softOpacity } from "@/components/motion";
 import { Button, Notice } from "@/components/ui";
 import { PlaceChatBeside } from "@/components/PlaceChat";
 import { PlacesProvider } from "@/lib/place";
@@ -24,7 +30,7 @@ import { ReadingsProvider } from "@/lib/readings";
 import { returnTo } from "@/lib/return-to";
 import { useSession } from "@/lib/session";
 import { useIsWide } from "@/lib/theme";
-import { useIsTyping, useRise } from "@/lib/typing";
+import { takePlace, useCovered, useIsTyping } from "@/lib/typing";
 import { useVisits } from "@/lib/way-back";
 import { useTranslation } from "react-i18next";
 
@@ -64,60 +70,79 @@ function Pages() {
   useVisits();
   // The page ends where the keyboard begins, so that all of it can be reached
   const area = useKeyboardArea();
-  // In a conversation it goes there in one movement, and the menu stays under the keyboard
+  // In a conversation, the phone moves the page with the keyboard. Meanwhile the message
+  // only goes down over the menu, and after that the page takes the size that is left
   const isTalking = usePathname() === "/assistant";
-  const rise = useRise(isTalking);
+  const covered = useCovered(isTalking);
   const isTyping = useIsTyping();
-  const isMenuAway = !wide && isTalking && (!!rise || isTyping);
+  const isMenuAway = !wide && isTalking && (!!covered || isTyping);
+  // It comes back over what was just pressed, such as the button to send
+  const [isMenuReady, setIsMenuReady] = useState(true);
+  useEffect(() => {
+    if (isMenuAway) return setIsMenuReady(false);
+    const ready = setTimeout(() => setIsMenuReady(true), 300);
+    return () => clearTimeout(ready);
+  }, [isMenuAway]);
   const [menu, setMenu] = useState(0);
+  const page = useRef<ComponentRef<typeof View>>(null);
+  const wasCovered = useRef(false);
+  const takesPlace = !!covered && !wasCovered.current;
+  useLayoutEffect(() => {
+    if (covered && !wasCovered.current) takePlace(page.current, covered);
+    wasCovered.current = !!covered;
+  }, [covered]);
   return (
     <ReadingsProvider>
       <ChatsProvider>
         <PlacesProvider>
           <AddProvider>
-            <View
-              style={[
-                { flexDirection: wide ? "row" : "column-reverse" },
-                isTalking && Platform.OS === "web"
-                  ? [
+            <View style={{ flex: 1, overflow: "hidden" }}>
+              <View
+                ref={page}
+                {...{ dataSet: { page: "" } }}
+                style={[
+                  { flexDirection: wide ? "row" : "column-reverse" },
+                  isTalking && Platform.OS === "web"
+                    ? [
+                        {
+                          position: "absolute",
+                          left: 0,
+                          right: 0,
+                          top: 0,
+                          bottom: covered - (isMenuAway ? menu : 0),
+                        },
+                        !isStill() && !takesPlace && softBottom(isTyping),
+                      ]
+                    : area
+                      ? { position: "absolute", left: 0, right: 0, ...area }
+                      : { flex: 1 },
+                ]}
+              >
+                {(wide || isTalking || !area) && (
+                  <View
+                    aria-hidden={isMenuAway}
+                    pointerEvents={isMenuAway || !isMenuReady ? "none" : "auto"}
+                    onLayout={({ nativeEvent }) =>
+                      setMenu(nativeEvent.layout.height)
+                    }
+                    style={[
                       {
-                        position: "absolute",
-                        left: 0,
-                        right: 0,
-                        top: rise?.top ?? 0,
-                        height: rise ? rise.seen + (wide ? 0 : menu) : "100%",
+                        // Over the page, as its button is taller than it
+                        zIndex: 1,
+                        flexDirection: wide ? "row" : "column",
+                        opacity: isMenuAway ? 0 : 1,
                       },
-                      !isStill() && softHeight,
-                    ]
-                  : area
-                    ? { position: "absolute", left: 0, right: 0, ...area }
-                    : { flex: 1 },
-              ]}
-            >
-              {(wide || isTalking || !area) && (
-                <View
-                  aria-hidden={isMenuAway}
-                  pointerEvents={isMenuAway ? "none" : "auto"}
-                  onLayout={({ nativeEvent }) =>
-                    setMenu(nativeEvent.layout.height)
-                  }
-                  style={[
-                    {
-                      // Over the page, as its button is taller than it
-                      zIndex: 1,
-                      flexDirection: wide ? "row" : "column",
-                      opacity: isMenuAway ? 0 : 1,
-                    },
-                    softOpacity,
-                  ]}
-                >
-                  <Navigation />
-                </View>
-              )}
-              <Track>
-                <Slot />
-              </Track>
-              {wide && <PlaceChatBeside />}
+                      softOpacity,
+                    ]}
+                  >
+                    <Navigation />
+                  </View>
+                )}
+                <Track>
+                  <Slot />
+                </Track>
+                {wide && <PlaceChatBeside />}
+              </View>
             </View>
           </AddProvider>
         </PlacesProvider>
