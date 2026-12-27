@@ -120,6 +120,7 @@ function Pages() {
               >
                 {(wide || isTalking || !area) && (
                   <View
+                    {...{ dataSet: { menu: "" } }}
                     aria-hidden={isMenuAway}
                     pointerEvents={isMenuAway || !isMenuReady ? "none" : "auto"}
                     onLayout={({ nativeEvent }) =>

@@ -48,6 +48,7 @@ export const typing = {
   end: () => {
     if (!isTyping) return;
     isTyping = false;
+    letGo();
     change("closing");
   },
 };
@@ -89,8 +90,129 @@ export function useCovered(isOn: boolean): number {
     const back = setTimeout(() => window.scrollTo(0, 0), SETTLED_MS);
     return () => clearTimeout(back);
   }, [isOn, phase, isMoved]);
+  useEffect(() => {
+    if (!isOn || phase !== "opening") return;
+    return () => {
+      const seen = window.visualViewport?.height;
+      if (now() !== null || !seen || isKeyboard(seen)) return;
+      // Such as with a keyboard that isn't on the screen
+      letGo();
+      remember(null);
+    };
+  }, [isOn, phase]);
   if (!isOn || phase || !height) return 0;
   return Math.max(0, document.documentElement.clientHeight - height);
+}
+
+/** How an iPhone moves the page, measured in recordings of one */
+const PHONE = {
+  delay: 50,
+  duration: 265,
+  easing: "cubic-bezier(0.487, 0.537, 0.68, 1.076)",
+};
+/** For what goes a part of that way: never before the phone, nor much after it */
+const WITH_PHONE = { delay: 85, duration: 230, easing: PHONE.easing };
+const CLOSING = {
+  duration: 340,
+  easing: "cubic-bezier(0.38, 0.7, 0.125, 1)",
+};
+/** When it begins changes a little each time. This is after the end of any of them */
+const FADE = { until: 330, all: 480 };
+
+const isStill = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/** How far the phone moves the page, which is always the same */
+const KEY = "gestao.keyboard.moves";
+const shape = () => `${innerWidth}x${document.documentElement.clientHeight}`;
+function remembered(): number | null {
+  try {
+    const kept = JSON.parse(localStorage.getItem(KEY) ?? "null");
+    return kept?.shape === shape() ? Number(kept.moves) || null : null;
+  } catch {
+    return null;
+  }
+}
+function remember(moves: number | null) {
+  try {
+    if (moves) {
+      localStorage.setItem(KEY, JSON.stringify({ shape: shape(), moves }));
+    } else localStorage.removeItem(KEY);
+  } catch {
+    // It only comes back later
+  }
+}
+
+/** Until the page takes its new size, or nobody writes anymore */
+let held: Animation[] = [];
+const letGo = () => {
+  held.forEach((one) => one.cancel());
+  held = [];
+};
+const hold = (
+  element: Element,
+  frames: Keyframe[],
+  timing: KeyframeAnimationOptions
+) => void held.push(element.animate(frames, { ...timing, fill: "both" }));
+
+/**
+ * It stays where it is while the phone moves the page, going the other way. Nothing says
+ * exactly when the phone begins, so it isn't seen while that is fast.
+ */
+export function stayInPlace(what: unknown) {
+  const element = what as HTMLElement | null;
+  if (!element || phase !== "opening") return;
+  const moves = remembered();
+  if (!moves) {
+    // The first time, it comes back when the page has its new size
+    hold(element, [{ opacity: 1 }, { opacity: 0 }], { duration: 80 });
+    element.dataset.comes = "";
+    return;
+  }
+  hold(
+    element,
+    [{ transform: "none" }, { transform: `translateY(${moves}px)` }],
+    PHONE
+  );
+  hold(
+    element,
+    [
+      { opacity: 1, offset: 0 },
+      { opacity: 0, offset: 80 / FADE.all },
+      { opacity: 0, offset: FADE.until / FADE.all },
+      { opacity: 1, offset: 1 },
+    ],
+    { duration: FADE.all }
+  );
+}
+
+/**
+ * The text of a conversation goes right to where it will be: over the message, or to the
+ * same place when all of it fits over the keyboard.
+ */
+export function followMessage(what: unknown, list: unknown) {
+  const text = what as HTMLElement | null;
+  const around = list as HTMLElement | null;
+  const last = text?.lastElementChild;
+  if (!text || !around || !last || phase !== "opening" || isStill()) return;
+  const menu = document.querySelector("[data-menu]")?.clientHeight ?? 0;
+  const { paddingTop, paddingBottom } = getComputedStyle(text.parentElement!);
+  const used =
+    last.getBoundingClientRect().bottom -
+    text.getBoundingClientRect().top +
+    parseFloat(paddingTop) +
+    parseFloat(paddingBottom);
+  const left = around.clientHeight + menu - used;
+  if (left < 1) return;
+  const moves = remembered();
+  // More than half of the page is never left without a keyboard
+  if (left >= (moves ?? around.clientHeight * 0.4)) stayInPlace(text);
+  else {
+    hold(
+      text,
+      [{ transform: "none" }, { transform: `translateY(${left}px)` }],
+      WITH_PHONE
+    );
+  }
 }
 
 /**
@@ -102,16 +224,25 @@ export function takePlace(page: unknown, covered: number) {
   if (!element) return;
   const moved = window.visualViewport?.pageTop ?? window.scrollY;
   window.scrollTo(0, 0);
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  letGo();
+  ends.forEach((keep) => keep());
+  remember(moved > 1 ? moved : null);
+  const comes = element.querySelectorAll<HTMLElement>("[data-comes]");
+  comes.forEach((one) => delete one.dataset.comes);
+  if (isStill()) return;
   const rest = covered - moved;
   if (Math.abs(rest) > 1) {
-    element.animate(
-      [{ transform: `translateY(${rest}px)` }, { transform: "none" }],
-      { duration: 260, easing: "cubic-bezier(0.32, 0.72, 0, 1)" }
-    );
+    const goes = (what: Element, from: number) =>
+      what.animate(
+        [{ transform: `translateY(${from}px)` }, { transform: "none" }],
+        { duration: 260, easing: "cubic-bezier(0.32, 0.72, 0, 1)" }
+      );
+    goes(element, rest);
+    element
+      .querySelectorAll("[data-floats]")
+      .forEach((one) => goes(one, -rest));
   }
-  // What had gone out of the screen, or has another place now
-  element.querySelectorAll("[data-comes]").forEach((one) =>
+  comes.forEach((one) =>
     one.animate([{ opacity: 0 }, { opacity: 1 }], {
       duration: 240,
       easing: "ease-out",
@@ -119,16 +250,44 @@ export function takePlace(page: unknown, covered: number) {
   );
 }
 
+/** What was in the middle of a page went to its end, or came back. */
+export function slideFromMiddle(whole: unknown, isOpening: boolean) {
+  const element = whole as HTMLElement | null;
+  const first = element?.firstElementChild;
+  const last = element?.lastElementChild;
+  if (!element || !first || !last || isStill()) return;
+  const used =
+    last.getBoundingClientRect().bottom - first.getBoundingClientRect().top;
+  const middle = (element.clientHeight - used) / 2;
+  if (middle < 1) return;
+  for (const one of element.children) {
+    one.animate(
+      [
+        { transform: `translateY(${isOpening ? -middle : middle}px)` },
+        { transform: "none" },
+      ],
+      { ...(isOpening ? WITH_PHONE : CLOSING), fill: "backwards" }
+    );
+  }
+}
+
+const ends = new Set<() => void>();
+
 /** What is at the end of a list stays there when its height changes, in the same frame. */
 export function keepEnd(list: unknown): (() => void) | undefined {
   const element = list as HTMLElement | null;
   if (!element) return;
   let height = element.clientHeight;
-  const changes = new ResizeObserver(() => {
+  const keep = () => {
     const less = height - element.clientHeight;
     height = element.clientHeight;
     if (less) element.scrollTop += less;
-  });
+  };
+  const changes = new ResizeObserver(keep);
   changes.observe(element);
-  return () => changes.disconnect();
+  ends.add(keep);
+  return () => {
+    changes.disconnect();
+    ends.delete(keep);
+  };
 }
