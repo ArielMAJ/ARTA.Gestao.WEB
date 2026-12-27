@@ -28,6 +28,7 @@ export function Floating({
   return (
     <View
       pointerEvents="box-none"
+      {...{ dataSet: { comes: "" } }}
       style={{
         position: "absolute",
         zIndex: 1,

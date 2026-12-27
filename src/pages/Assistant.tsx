@@ -19,6 +19,7 @@ import { pathOf } from "@/lib/ai-places";
 import { useLiveChats } from "@/lib/chats";
 import { useIsPageOpen, usePageParams } from "@/lib/page";
 import { useIsWide, useTheme } from "@/lib/theme";
+import { keepEnd } from "@/lib/typing";
 
 /** Closer than this to the end, the page follows what is written */
 const NEAR = 120;
@@ -70,6 +71,11 @@ export default function Assistant() {
     open(null);
     if (wish === "talk") void voice.record();
   }, [wish]); // eslint-disable-line
+  useEffect(
+    () => keepEnd(list.current?.getScrollableNode?.()),
+    // It is another one in each conversation
+    [chat]
+  );
   const follow = () => {
     if (chat && isNearEnd.current)
       list.current?.scrollToEnd({ animated: false });

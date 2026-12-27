@@ -2,17 +2,17 @@ import { useEffect, useRef, useSyncExternalStore } from "react";
 import { isKeyboard, useKeyboardArea } from "./in-sight";
 
 /**
- * The browser only says that there is a keyboard when it finished opening, and then
- * everything would jump. As it always has the same size, the page goes to its place
- * together with it, and what the browser says after only confirms.
+ * When a field is chosen, an iPhone moves the whole page up together with the keyboard, and
+ * says the final places before it finishes. Anything that the page does by itself meanwhile
+ * is added to that movement, and everything goes up and down. So the page waits, and only
+ * then takes the size that is left, without the message leaving its place.
  */
 type Phase = "opening" | "closing" | null;
 
-/** Longer than a keyboard takes to come, and for the browser to say it */
-const PHASE_MS = 700;
-/** Until then its size can still be changing */
+/** Longer than a keyboard takes to come or to go */
+const PHASE_MS = { opening: 550, closing: 700 };
+/** Someone can be moving the page */
 const SETTLED_MS = 300;
-const KEY = "gestao.keyboard.size";
 
 let phase: Phase = null;
 let isTyping = false;
@@ -22,40 +22,35 @@ const listeners = new Set<() => void>();
 const change = (next: Phase) => {
   phase = next;
   clearTimeout(timer);
-  if (next) timer = setTimeout(() => change(null), PHASE_MS);
+  if (next) timer = setTimeout(() => change(null), PHASE_MS[next]);
   listeners.forEach((listener) => listener());
 };
 
+/** A phone only opens its keyboard for a field that was touched */
+const TOUCH_MS = 1000;
+let touchedAt = -Infinity;
+for (const event of ["touchstart", "touchend"]) {
+  globalThis.document?.addEventListener(
+    event,
+    () => void (touchedAt = performance.now()),
+    { capture: true, passive: true }
+  );
+}
+
 export const typing = {
   begin: () => {
+    if (performance.now() - touchedAt > TOUCH_MS) return;
     isTyping = true;
-    change("opening");
+    // From one field to another, it is already there
+    const seen = window.visualViewport?.height;
+    change(seen && isKeyboard(seen) ? null : "opening");
   },
   end: () => {
+    if (!isTyping) return;
     isTyping = false;
     change("closing");
   },
 };
-
-/** Another one when the phone is turned */
-const shape = () => `${innerWidth}x${document.documentElement.clientHeight}`;
-
-function remembered(): number | null {
-  try {
-    const kept = JSON.parse(localStorage.getItem(KEY) ?? "null");
-    return kept?.shape === shape() ? Number(kept.seen) || null : null;
-  } catch {
-    return null;
-  }
-}
-function remember(seen: number | null) {
-  try {
-    if (seen === null) localStorage.removeItem(KEY);
-    else localStorage.setItem(KEY, JSON.stringify({ shape: shape(), seen }));
-  } catch {
-    // It only moves later
-  }
-}
 
 const subscribe = (listener: () => void) => {
   listeners.add(listener);
@@ -70,24 +65,11 @@ const typingNow = () => isTyping && matchMedia("(pointer: coarse)").matches;
 export const useIsTyping = (): boolean =>
   useSyncExternalStore(subscribe, typingNow, typingNow);
 
-/** How much of the page is seen over the keyboard. Null without one. */
-export function useRise(isOn: boolean): { top: number; seen: number } | null {
+/** How much of the page the keyboard covers, once it is in its place. */
+export function useCovered(isOn: boolean): number {
   const area = useKeyboardArea();
   const phase = useSyncExternalStore(subscribe, now, now);
   const height = area?.height;
-  useEffect(() => {
-    if (!isOn || !height || phase) return;
-    const settled = setTimeout(() => remember(height), SETTLED_MS);
-    return () => clearTimeout(settled);
-  }, [isOn, height, phase]);
-  useEffect(() => {
-    if (!isOn || phase !== "opening") return;
-    return () => {
-      // Such as with a keyboard that isn't on the screen
-      const seen = window.visualViewport?.height;
-      if (now() === null && seen && !isKeyboard(seen)) remember(null);
-    };
-  }, [isOn, phase]);
   const hadKeyboard = useRef(false);
   useEffect(() => {
     if (height) {
@@ -107,29 +89,46 @@ export function useRise(isOn: boolean): { top: number; seen: number } | null {
     const back = setTimeout(() => window.scrollTo(0, 0), SETTLED_MS);
     return () => clearTimeout(back);
   }, [isOn, phase, isMoved]);
-  if (!isOn || phase === "closing") return null;
-  const seen = (phase === "opening" && remembered()) || height;
-  if (!seen) return null;
-  // While the phone moves, it can say places that are out of the page
-  const lowest = document.documentElement.clientHeight - seen;
-  return { top: Math.max(0, Math.min(area?.top ?? 0, lowest)), seen };
+  if (!isOn || phase || !height) return 0;
+  return Math.max(0, document.documentElement.clientHeight - height);
 }
 
 /**
- * An iPhone moves the whole page to show a field that the keyboard will cover, at the same
- * time as the page makes room for it. It doesn't for one that can't be seen at the moment
- * when it is chosen, and nobody notices a single frame.
+ * Together with the page taking its new size, undoes what the phone moved: what is over the
+ * keyboard stays where it was. If the phone moved it less than that, it goes the rest.
  */
-export function stayStill(field: unknown): (() => void) | undefined {
-  const element = field as HTMLElement | null;
-  const isApple =
-    /iPhone|iPad|iPod/.test(navigator.userAgent) ||
-    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-  if (!element || !isApple) return;
-  const hide = () => {
-    element.style.opacity = "0";
-    setTimeout(() => (element.style.opacity = ""));
-  };
-  element.addEventListener("focus", hide);
-  return () => element.removeEventListener("focus", hide);
+export function takePlace(page: unknown, covered: number) {
+  const element = page as HTMLElement | null;
+  if (!element) return;
+  const moved = window.visualViewport?.pageTop ?? window.scrollY;
+  window.scrollTo(0, 0);
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const rest = covered - moved;
+  if (Math.abs(rest) > 1) {
+    element.animate(
+      [{ transform: `translateY(${rest}px)` }, { transform: "none" }],
+      { duration: 260, easing: "cubic-bezier(0.32, 0.72, 0, 1)" }
+    );
+  }
+  // What had gone out of the screen, or has another place now
+  element.querySelectorAll("[data-comes]").forEach((one) =>
+    one.animate([{ opacity: 0 }, { opacity: 1 }], {
+      duration: 240,
+      easing: "ease-out",
+    })
+  );
+}
+
+/** What is at the end of a list stays there when its height changes, in the same frame. */
+export function keepEnd(list: unknown): (() => void) | undefined {
+  const element = list as HTMLElement | null;
+  if (!element) return;
+  let height = element.clientHeight;
+  const changes = new ResizeObserver(() => {
+    const less = height - element.clientHeight;
+    height = element.clientHeight;
+    if (less) element.scrollTop += less;
+  });
+  changes.observe(element);
+  return () => changes.disconnect();
 }
