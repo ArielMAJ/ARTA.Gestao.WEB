@@ -23,14 +23,14 @@ const areasOf = (visitor: Visitor) =>
   areasFor(visitor).flatMap(({ areas }) => areas);
 
 const ALL: Area[] = [
-  "details",
-  "team",
   "partners",
   "forms",
   "categories",
   "vocabulary",
-  "history",
+  "details",
+  "team",
   "usage",
+  "history",
 ];
 
 describe("What the menu has", () => {
@@ -58,7 +58,7 @@ describe("What is in the company", () => {
   it.each<[string, Visitor, Area[]]>([
     ["admin", who("admin"), ALL],
     ["platform", who("platform"), ALL],
-    ["manager", who("manager"), ["team", "partners", "usage"]],
+    ["manager", who("manager"), ["partners", "team", "usage"]],
     ["staff", who("staff"), ["partners"]],
   ])("%s", (_, visitor, areas) => {
     expect(areasOf(visitor)).toEqual(areas);

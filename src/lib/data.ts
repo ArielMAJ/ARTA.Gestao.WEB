@@ -106,9 +106,10 @@ export const useSettings = (enabled = true) =>
   useOf<Settings>("settings", undefined, { enabled });
 export const useConnections = () =>
   useOf<{ address: string; connections: Connection[] }>("connections");
-export const useCredits = () => useOf<Credits>("credits");
-export const useCreditUsage = (month: string) =>
-  useOf<CreditUsage>("credits/usage", { month }, { keep: true });
+export const useCredits = (enabled = true) =>
+  useOf<Credits>("credits", undefined, { enabled });
+export const useCreditUsage = (month: string, enabled = true) =>
+  useOf<CreditUsage>("credits/usage", { month }, { keep: true, enabled });
 export function useCreditHistory() {
   const { id } = useCompany();
   const { request } = useSession();
@@ -296,6 +297,9 @@ export interface HistoryFilters {
   start?: string;
   end?: string;
 }
+/** Only the last ones, for a look at them */
+export const useLastActions = (enabled: boolean) =>
+  useOf<Page<HistoryEvent>>("history", { limit: 3 }, { enabled });
 export const useHistory = (filters: HistoryFilters) =>
   usePages<HistoryEvent>("history", { ...filters });
 export const useSaveExpense = () =>

@@ -33,9 +33,8 @@ const AREAS = {
 export type Area = keyof typeof AREAS;
 
 const GROUPS = {
-  company: ["details", "team"],
   registers: ["partners", "forms", "categories", "vocabulary"],
-  followUp: ["history", "usage"],
+  access: ["details", "team", "usage", "history"],
 } as const satisfies Record<string, readonly Area[]>;
 export type Group = keyof typeof GROUPS;
 

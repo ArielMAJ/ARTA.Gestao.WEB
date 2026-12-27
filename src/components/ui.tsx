@@ -250,6 +250,7 @@ export function Button({
   wait = 0,
   round,
   faces,
+  isLink,
 }: {
   label: string;
   /** For screen readers, when many in the same page have the same label */
@@ -271,6 +272,8 @@ export function Button({
   wait?: number;
   /** For an icon inside of a box that already has a border. Only the main one is filled */
   round?: boolean;
+  /** It only opens another page */
+  isLink?: boolean;
   /** Everything it can show, when it answers in its own place. `label` is the one now */
   faces?: { label: string; icon: IconName }[];
 }) {
@@ -299,7 +302,7 @@ export function Button({
   );
   return (
     <Pressable
-      accessibilityRole="button"
+      accessibilityRole={isLink ? "link" : "button"}
       accessibilityLabel={spoken}
       aria-disabled={inactive}
       aria-busy={busy}
@@ -1406,8 +1409,11 @@ export function Screen({
   fills,
   upTo,
   top,
+  mark,
 }: {
   title: string;
+  /** Before the title, such as the one of the company */
+  mark?: ReactNode;
   /** Over the title, such as the company on a phone */
   top?: ReactNode;
   tip?: Term;
@@ -1436,7 +1442,7 @@ export function Screen({
   const wide = useIsWide();
   const around = wide ? (full ? 16 : 28) : 14;
   /** The buttons take the room of the text */
-  const isTight = !wide && !!actions;
+  const isTight = !wide && !!actions && !mark;
   const floats = main && !wide;
   return (
     <View style={{ flex: 1, backgroundColor: theme.ground }}>
@@ -1470,7 +1476,7 @@ export function Screen({
           }}
         >
           {top}
-          <Row gap={8} wrap={!wide}>
+          <Row gap={mark && wide ? 14 : 8} wrap={!wide}>
             {back && (
               <Button
                 iconOnly
@@ -1479,7 +1485,8 @@ export function Screen({
                 onPress={back}
               />
             )}
-            <View style={{ flex: 1, minWidth: 150 }}>
+            {mark}
+            <View style={{ flex: 1, minWidth: mark ? 100 : 150 }}>
               <Label
                 kind="title"
                 accessibilityRole="header"
