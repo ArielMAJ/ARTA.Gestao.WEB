@@ -16,7 +16,7 @@ export function HomeSkeleton({ shape }: { shape?: HomeShape }) {
   return (
     <View
       accessibilityLabel={t("common.loading")}
-      style={[{ gap: 14 }, wide && { flexGrow: 1 }]}
+      style={[{ gap: 14 }, wide && !shape.empty && { flexGrow: 1 }]}
     >
       <Balance before={shape.before} />
       {shape.waiting > 0 && (
