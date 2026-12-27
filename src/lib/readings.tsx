@@ -12,6 +12,7 @@ import {
 } from "react";
 import { useTranslation } from "react-i18next";
 import { Platform } from "react-native";
+import { useAiLimit } from "./ai-limit";
 import { ApiError, sayError } from "./api";
 import { useCompany } from "./company";
 import { today } from "./dates";
@@ -75,6 +76,7 @@ export function ReadingsProvider({ children }: { children: ReactNode }) {
   const { id: company } = useCompany();
   const { account, request } = useSession();
   const queries = useQueryClient();
+  const limitOf = useAiLimit();
   const key = `gestao.readings.${account}.${company}`;
   const [jobs, setJobs] = useState<Job[]>([]);
   const all = useRef<Job[]>([]);
@@ -128,9 +130,9 @@ export function ReadingsProvider({ children }: { children: ReactNode }) {
     [update, say, t, queries, company]
   );
   const failed = useCallback(
-    (id: string, problem: string) => {
+    (id: string, problem: string, isSaid = false) => {
       update(id, { state: "failed", problem });
-      say(id, problem, "danger");
+      if (!isSaid) say(id, problem, "danger");
       void queries.invalidateQueries({
         queryKey: ["company", company, "credits"],
       });
@@ -193,15 +195,16 @@ export function ReadingsProvider({ children }: { children: ReactNode }) {
         // The browser stops what is on its way when the page closes. It is asked for when
         // it opens again
         if (isClosing.current) return;
-        const { code, message } = error as ApiError;
+        const { code, message, stopped } = error as ApiError;
         // It may have arrived there. The server says when it doesn't know it
         if (code === "OFFLINE" && Date.now() - began > ASK_AGAIN_MS) {
           return wait(id, began);
         }
-        failed(id, message);
+        const limit = limitOf(stopped);
+        failed(id, limit ?? message, !!limit);
       }
     },
-    [arrived, failed, request, company, wait]
+    [arrived, failed, request, company, wait, limitOf]
   );
 
   useEffect(() => {

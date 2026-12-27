@@ -1,6 +1,6 @@
 import i18n from "@/i18n";
 import en from "@/i18n/locales/en/errors.json";
-import type { Reached } from "./plan-limit";
+import { type Reached, type Stopped, stoppedBy } from "./plan-limit";
 
 export const API_URL = (
   process.env.EXPO_PUBLIC_API_URL ?? "http://localhost:5001"
@@ -15,7 +15,9 @@ export class ApiError extends Error {
     /** How long to wait, when it was too much */
     readonly seconds = 0,
     /** What the plan of the company doesn't allow more of */
-    readonly reached?: Reached
+    readonly reached?: Reached,
+    /** Which limit of the AI ended */
+    readonly stopped?: Stopped
   ) {
     super(sayError(code, seconds));
   }
@@ -86,7 +88,8 @@ export async function send(
     error?.seconds,
     error?.code === "PLAN_LIMIT" && error.limit
       ? { limit: error.limit, allowed: error.allowed }
-      : undefined
+      : undefined,
+    stoppedBy(error)
   );
 }
 
