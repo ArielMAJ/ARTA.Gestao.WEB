@@ -88,6 +88,11 @@ sequenceDiagram
     Note over S: Compares both, to know<br/>how well the AI reads
 ```
 
+"My company" isn't only a menu: each part says what it has now. On a computer it is a panel
+(`components/CompanyPanel`), with what is done the most one press away. On a phone it is a short list
+(`components/CompanyAreas`), the same one of the menu. `lib/places` says which parts each person can open, and nothing is
+asked of the server about the others. One that couldn't be loaded says it in its place, and the others are still there.
+
 ## 3. Forms of the company
 
 `FieldInput` draws any field of any form, and `priceOf` does its price, so a company that adds a field sees it in the
