@@ -18,6 +18,7 @@ import {
   Sheet,
   Text,
 } from "@/components/ui";
+import { Leaving } from "@/components/motion";
 import { type Given, RoleSelect } from "@/components/RoleSelect";
 import { sayError } from "@/lib/api";
 import { useCompany, useRights } from "@/lib/company";
@@ -183,15 +184,17 @@ export default function Team() {
           </>
         )}
       </Fetched>
-      {inviting && (
-        <InviteSheet
-          again={inviting}
-          onClose={() => {
-            setInviting(null);
-            if (asked) router.setParams({ invite: undefined });
-          }}
-        />
-      )}
+      <Leaving>
+        {inviting && (
+          <InviteSheet
+            again={inviting}
+            onClose={() => {
+              setInviting(null);
+              if (asked) router.setParams({ invite: undefined });
+            }}
+          />
+        )}
+      </Leaving>
       <ConfirmSheet
         open={!!removing}
         title={t("team.remove", { name: removing?.name })}
