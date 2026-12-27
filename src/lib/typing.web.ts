@@ -1,5 +1,5 @@
 import { useEffect, useSyncExternalStore } from "react";
-import { useKeyboardArea } from "./in-sight";
+import { isKeyboard, useKeyboardArea } from "./in-sight";
 
 /**
  * The browser only says that there is a keyboard when it finished opening, and then
@@ -12,9 +12,10 @@ type Phase = "opening" | "closing" | null;
 const PHASE_MS = 700;
 /** Until then its size can still be changing */
 const SETTLED_MS = 300;
-const KEY = "gestao.keyboard";
+const KEY = "gestao.keyboard.size";
 
 let phase: Phase = null;
+let isTyping = false;
 let timer: ReturnType<typeof setTimeout> | undefined;
 const listeners = new Set<() => void>();
 
@@ -26,8 +27,14 @@ const change = (next: Phase) => {
 };
 
 export const typing = {
-  begin: () => change("opening"),
-  end: () => change("closing"),
+  begin: () => {
+    isTyping = true;
+    change("opening");
+  },
+  end: () => {
+    isTyping = false;
+    change("closing");
+  },
 };
 
 /** Another one when the phone is turned */
@@ -56,6 +63,13 @@ const subscribe = (listener: () => void) => {
 };
 const now = () => phase;
 
+const typingNow = () => isTyping && matchMedia("(pointer: coarse)").matches;
+
+/** Whether someone is writing a message with their fingers, whatever the browser says about
+ * the keyboard. */
+export const useIsTyping = (): boolean =>
+  useSyncExternalStore(subscribe, typingNow, typingNow);
+
 /** How much of the page is seen over the keyboard. Null without one. */
 export function useRise(isOn: boolean): { top: number; seen: number } | null {
   const area = useKeyboardArea();
@@ -70,43 +84,40 @@ export function useRise(isOn: boolean): { top: number; seen: number } | null {
     if (!isOn || phase !== "opening") return;
     return () => {
       // Such as with a keyboard that isn't on the screen
-      const { height = innerHeight } = window.visualViewport ?? {};
-      if (now() === null && innerHeight - height < 1) remember(null);
+      const seen = window.visualViewport?.height;
+      if (now() === null && seen && !isKeyboard(seen)) remember(null);
     };
   }, [isOn, phase]);
+  const isMoved = (area?.top ?? 0) > 1;
+  useEffect(() => {
+    if (!isOn || phase || !isMoved) return;
+    // All of the page fits over the keyboard, so there is nothing further down to see
+    const back = setTimeout(() => window.scrollTo(0, 0), SETTLED_MS);
+    return () => clearTimeout(back);
+  }, [isOn, phase, isMoved]);
   if (!isOn || phase === "closing") return null;
   const seen = (phase === "opening" && remembered()) || height;
-  return seen ? { top: area?.top ?? 0, seen } : null;
+  if (!seen) return null;
+  // While the phone moves, it can say places that are out of the page
+  const lowest = document.documentElement.clientHeight - seen;
+  return { top: Math.max(0, Math.min(area?.top ?? 0, lowest)), seen };
 }
-
-/** Further than this, the finger was moving the page */
-const STILL_PX = 10;
 
 /**
  * An iPhone moves the whole page to show a field that the keyboard will cover, at the same
- * time as the page makes room for it. It doesn't when the field is out of the way at the
- * moment when it is chosen.
+ * time as the page makes room for it. It doesn't for one that can't be seen at the moment
+ * when it is chosen, and nobody notices a single frame.
  */
-export function watchTouch(field: unknown): (() => void) | undefined {
+export function stayStill(field: unknown): (() => void) | undefined {
   const element = field as HTMLElement | null;
   const isApple =
     /iPhone|iPad|iPod/.test(navigator.userAgent) ||
     (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   if (!element || !isApple) return;
-  let began = 0;
-  const start = ({ touches }: TouchEvent) => void (began = touches[0].clientY);
-  const end = (event: TouchEvent) => {
-    const moved = Math.abs(event.changedTouches[0].clientY - began);
-    if (document.activeElement === element || moved > STILL_PX) return;
-    event.preventDefault();
-    element.style.transform = "translateY(-2000px)";
-    element.focus({ preventScroll: true });
-    requestAnimationFrame(() => (element.style.transform = ""));
+  const hide = () => {
+    element.style.opacity = "0";
+    setTimeout(() => (element.style.opacity = ""));
   };
-  element.addEventListener("touchstart", start, { passive: true });
-  element.addEventListener("touchend", end);
-  return () => {
-    element.removeEventListener("touchstart", start);
-    element.removeEventListener("touchend", end);
-  };
+  element.addEventListener("focus", hide);
+  return () => element.removeEventListener("focus", hide);
 }

@@ -2,5 +2,6 @@
 export const typing = { begin: () => undefined, end: () => undefined };
 export const useRise = (_isOn: boolean): { top: number; seen: number } | null =>
   null;
-export const watchTouch = (_field: unknown): (() => void) | undefined =>
+export const stayStill = (_field: unknown): (() => void) | undefined =>
   undefined;
+export const useIsTyping = (): boolean => false;
