@@ -323,6 +323,7 @@ function Answer({
       </View>
       {capture_id && !isFilled && (
         <Drafts
+          keeps
           onReview={place?.onReview}
           onAllDone={(kind, how) => how === "saved" && place?.onSaved?.(kind)}
           readings={(message.drafts ?? []).map((draft, position) => ({
@@ -331,8 +332,8 @@ function Answer({
             draft,
             settled: settled[position],
           }))}
-          onDone={({ captureId, position }, how) =>
-            settle(captureId, position, how)
+          onDone={({ captureId, position }, how, draft) =>
+            settle(captureId, position, how, draft)
           }
         />
       )}

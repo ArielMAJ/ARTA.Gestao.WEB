@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { router } from "expo-router";
+import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, View } from "react-native";
 import {
@@ -16,8 +17,10 @@ import { priceOf } from "@/lib/price";
 import { type Job, changeOf } from "@/lib/jobs";
 import { useReadings } from "@/lib/readings";
 import { useTheme } from "@/lib/theme";
-import type { Draft, ExpenseIn, Form, ServiceIn } from "@/lib/types";
+import { type Ended, type How, asSaved, isAnswer } from "@/lib/ended";
+import type { Draft, ExpenseIn, Form, Service, ServiceIn } from "@/lib/types";
 import { ExpenseForm } from "./ExpenseForm";
+import { EndedMark } from "./EndedMark";
 import { Plate, StatusMark, aligned } from "./Marks";
 import { Reveal } from "./motion";
 import { ServiceEditor } from "./ServiceEditor";
@@ -33,12 +36,12 @@ export interface Reading {
   position: number;
   draft: Draft;
   /** In another visit */
-  settled?: "saved" | "left";
+  settled?: How;
 }
 
 /** What was saved or left out in this visit, for when the person comes back to this page
  * after correcting one of them in another */
-const settled: Record<string, "saved" | "left"> = {};
+const settled: Record<string, Ended> = {};
 
 const keyOf = ({ captureId, position }: Reading) => `${captureId}.${position}`;
 
@@ -86,22 +89,28 @@ const isSure = ({ draft }: Reading) =>
  */
 export function Drafts({
   readings: given,
+  keeps = false,
   onDone,
   onAllDone,
   onReview,
 }: {
   readings: Reading[];
-  /** Of each one that was saved or left out */
-  onDone?: (reading: Reading, how: "saved" | "left") => void;
-  onAllDone?: (kind: Draft["kind"], how: "saved" | "left") => void;
+  /** In a conversation: what was saved or left out stays there, and says which. In the
+   * other places this is a list of what is left to review */
+  keeps?: boolean;
+  /** Of each one that was saved or left out, with what was in it at the end */
+  onDone?: (reading: Reading, how: How, draft: Draft) => void;
+  onAllDone?: (kind: Draft["kind"], how: How) => void;
   /** Where the page to correct it is the one that is open */
   onReview?: (draft: Draft) => void;
 }) {
   const { t } = useTranslation();
   const forms = useForms().data;
-  const [done, setDone] = useState(() => ({
+  const [done, setDone] = useState<Record<string, Ended>>(() => ({
     ...Object.fromEntries(
-      given.flatMap((one) => (one.settled ? [[keyOf(one), one.settled]] : []))
+      given.flatMap((one) =>
+        one.settled ? [[keyOf(one), { how: one.settled }]] : []
+      )
     ),
     ...settled,
   }));
@@ -110,7 +119,9 @@ export function Drafts({
   if (gone.length) {
     setDone({
       ...done,
-      ...Object.fromEntries(gone.map((one) => [keyOf(one), one.settled!])),
+      ...Object.fromEntries(
+        gone.map((one) => [keyOf(one), { how: one.settled! }])
+      ),
     });
   }
   const [open, setOpen] = useState<string | null>(null);
@@ -124,24 +135,43 @@ export function Drafts({
   const readings = given.map((original) => {
     const key = keyOf(original);
     const change = changeOf(jobs, key);
-    return { ...newest(original, change), key, original, change };
+    const ended = done[key];
+    // An answer that was closed before conversations kept them shows again
+    const isKept = keeps && isAnswer(original.draft);
+    const reading = ended?.draft
+      ? { ...original, draft: ended.draft }
+      : newest(original, change);
+    return { ...reading, key, original, change, ended, isKept };
   });
   type Item = (typeof readings)[number];
-  const left = readings.filter(({ key }) => !done[key]);
+  const left = readings.filter(({ ended, isKept }) => !ended && !isKept);
   const sure = left.filter(
     (one) => isSure(one) && one.change?.state !== "reading"
   );
   const replies = left.filter(({ draft }) => draft.kind === "reply").length;
-  const isAnswer = left.every(({ draft }) =>
-    ["reply", "found"].includes(draft.kind)
-  );
-  const saved = readings.filter(({ key }) => done[key] === "saved").length;
-  const finish = (item: Item, how: "saved" | "left") => {
-    settled[item.key] = how;
-    setDone((now) => ({ ...now, [item.key]: how }));
+  const hasOnlyAnswers = left.every(({ draft }) => isAnswer(draft));
+  const found = readings.filter(({ draft }) => draft.kind === "found").length;
+  const saved = readings.filter(({ ended }) => ended?.how === "saved").length;
+  const title = left.length
+    ? // An answer has nothing to review
+      t(hasOnlyAnswers ? "capture.results" : "capture.found", {
+        count: left.length - (hasOnlyAnswers ? replies : 0) || left.length,
+      })
+    : keeps
+      ? // Each one already says how it ended
+        found === readings.length
+        ? t("capture.results", { count: found })
+        : null
+      : saved
+        ? t("capture.saved", { count: saved })
+        : null;
+  const finish = (item: Item, how: How, final: Partial<Draft> = {}) => {
+    const draft = { ...item.draft, ...final, unsure: [], problems: [] };
+    settled[item.key] = { how, draft };
+    setDone((now) => ({ ...now, [item.key]: { how, draft } }));
     setOpen(null);
     if (item.change) forget(item.change.id);
-    onDone?.(item.original, how);
+    onDone?.(item.original, how, draft);
     if (left.length === 1) onAllDone?.(item.draft.kind, how);
   };
   const ask =
@@ -163,18 +193,24 @@ export function Drafts({
       const capture = id ? undefined : { id: captureId, position };
       try {
         if (draft.kind === "expense") {
-          await saveExpense.mutateAsync({
+          const expense = toExpense(reading);
+          const made = await saveExpense.mutateAsync({
             id,
-            expense: { ...toExpense(reading), capture },
+            expense: { ...expense, capture },
+          });
+          finish(reading, "saved", {
+            ...asSaved(draft, expense, expense),
+            saved_id: made.id,
           });
         } else {
-          await saveService.mutateAsync({
+          const service = toService(reading, formOf(reading));
+          const made = await saveService.mutateAsync({
             id,
-            ...toService(reading, formOf(reading)),
+            ...service,
             capture,
           });
+          finish(reading, "saved", savedService(draft, service, service, made));
         }
-        finish(reading, "saved");
       } catch (error) {
         setFailed((now) => ({
           ...now,
@@ -187,32 +223,29 @@ export function Drafts({
 
   return (
     <View style={{ gap: 12 }}>
-      <Row wrap style={{ justifyContent: "space-between" }}>
-        <Text kind="heading" accessibilityLiveRegion="polite">
-          {left.length
-            ? // An answer has nothing to review
-              t(isAnswer ? "capture.results" : "capture.found", {
-                count: left.length - (isAnswer ? replies : 0) || left.length,
-              })
-            : t("capture.saved", { count: saved })}
-        </Text>
-        {sure.length > 1 && (
-          <Button
-            kind="main"
-            icon="check"
-            label={t("capture.saveSure", { count: sure.length })}
-            busy={isSavingAll}
-            onPress={saveAll}
-          />
-        )}
-      </Row>
+      <Reveal open={!!title} gap={12}>
+        <Row wrap style={{ justifyContent: "space-between" }}>
+          <Text kind="heading" accessibilityLiveRegion="polite">
+            {title}
+          </Text>
+          {sure.length > 1 && (
+            <Button
+              kind="main"
+              icon="check"
+              label={t("capture.saveSure", { count: sure.length })}
+              busy={isSavingAll}
+              onPress={saveAll}
+            />
+          )}
+        </Row>
+      </Reveal>
       {readings.map((reading) => {
-        const { key, change } = reading;
+        const { key, change, ended, isKept } = reading;
         const isChanging = change?.state === "reading";
         // Another one, and not the same with something written
         const version = `${change?.id}.${change?.state}`;
         return (
-          <Reveal key={key} open={!done[key]} gap={12}>
+          <Reveal key={key} open={keeps || !ended} gap={12}>
             {change && (
               <View style={{ marginBottom: 10 }}>
                 <ChangeState job={change} />
@@ -226,8 +259,10 @@ export function Drafts({
                 <SetupCard
                   key={version}
                   draft={reading.draft}
+                  ended={keeps ? ended?.how : undefined}
+                  isKept={isKept}
                   onAsk={ask(reading)}
-                  onDone={(how) => finish(reading, how)}
+                  onDone={(how, final) => finish(reading, how, final)}
                   onReview={onReview}
                 />
               ) : (
@@ -235,12 +270,13 @@ export function Drafts({
                   key={version}
                   onAsk={ask(reading)}
                   reading={reading}
+                  ended={keeps ? ended?.how : undefined}
                   form={formOf(reading)}
                   forms={forms}
                   isOpen={open === key}
                   problem={failed[key]}
                   onToggle={() => setOpen(open === key ? null : key)}
-                  onDone={(how) => finish(reading, how)}
+                  onDone={(how, final) => finish(reading, how, final)}
                 />
               )}
             </View>
@@ -250,6 +286,22 @@ export function Drafts({
     </View>
   );
 }
+
+const savedService = (
+  draft: Draft,
+  read: ServiceIn,
+  sent: ServiceIn,
+  made: Service
+): Partial<Draft> => {
+  const { fields, changes } = asSaved(draft, read, sent);
+  return {
+    // The prices can change later, and this is what it was
+    fields: { ...fields, total: made.total },
+    changes,
+    partner_name: made.partner_name,
+    saved_id: made.id,
+  };
+};
 
 /** What happened with the change that was asked */
 function ChangeState({ job }: { job: Job }) {
@@ -290,6 +342,7 @@ function ChangeState({ job }: { job: Job }) {
 
 function DraftCard({
   reading,
+  ended,
   form,
   forms,
   isOpen,
@@ -299,13 +352,14 @@ function DraftCard({
   onDone,
 }: {
   reading: Reading;
+  ended?: How;
   form: Form;
   forms: Form[];
   isOpen: boolean;
   problem?: string;
   onToggle: () => void;
   onAsk: AskForChange;
-  onDone: (how: "saved" | "left") => void;
+  onDone: (how: How, final?: Partial<Draft>) => void;
 }) {
   const { t } = useTranslation();
   const theme = useTheme();
@@ -325,7 +379,9 @@ function DraftCard({
   if (partnerId) service.partner_id = partnerId;
   const total = isExpense
     ? (draft.fields.amount ?? "0")
-    : priceOf(form, service.values, service.extras, service.agreed_total).total;
+    : ((ended && draft.fields.total) ??
+      priceOf(form, service.values, service.extras, service.agreed_total)
+        .total);
   const values = form.fields.filter(({ key }) => service.values[key]);
   const plate = values.find(({ type }) => type === "plate");
   const places = values.filter(({ type }) => type === "place");
@@ -350,20 +406,54 @@ function DraftCard({
       current={() => ({ ...draft, fields: { ...draft.fields, ...current() } })}
     />
   );
-  const looks = draft.problems.length > 0 || draft.unsure.length > 0;
+  const looks =
+    !ended && (draft.problems.length > 0 || draft.unsure.length > 0);
+  const sendExpense = (expense: ExpenseIn) =>
+    saveExpense.mutate(
+      { id, expense: { ...expense, capture } },
+      {
+        onSuccess: (made) =>
+          onDone("saved", {
+            ...asSaved(draft, toExpense(reading), expense),
+            saved_id: made.id,
+          }),
+      }
+    );
+  const sendService = (body: ServiceIn) =>
+    saveService.mutate(
+      { ...body, capture },
+      {
+        onSuccess: (made) =>
+          onDone("saved", savedService(draft, service, body, made)),
+      }
+    );
+  /** The one that was saved, or the one that would have changed */
+  const recordId = ended && (draft.saved_id ?? id);
 
   return (
-    <Panel style={{ borderColor: looks ? theme.late : theme.edge }}>
+    <Panel
+      style={{
+        borderColor: looks ? theme.late : theme.edge,
+        backgroundColor: ended ? "transparent" : theme.surface,
+      }}
+    >
       <Pressable
-        accessibilityRole="button"
-        aria-expanded={isOpen}
-        onPress={onToggle}
+        accessibilityRole={ended ? (recordId ? "link" : undefined) : "button"}
+        aria-expanded={ended ? undefined : isOpen}
+        disabled={!!ended && !recordId}
+        onPress={() =>
+          ended
+            ? router.navigate(
+                `/${isExpense ? "expenses" : "services"}/${recordId}` as "/"
+              )
+            : onToggle()
+        }
         style={{ flexDirection: "row", gap: 12 }}
       >
         <Icon
           name={(isExpense ? "shopping-bag" : form.icon) as IconName}
           size={20}
-          color={theme.accent}
+          color={ended ? theme.muted : theme.accent}
         />
         <View style={{ flex: 1, gap: 5 }}>
           {!!id && (
@@ -371,7 +461,7 @@ function DraftCard({
               {t(isExpense ? "setup.changeExpense" : "setup.changeService")}
             </Text>
           )}
-          <Text kind="strong">
+          <Text kind="strong" tone={recordId ? "accent" : undefined}>
             {[
               isExpense ? (category?.label ?? t("expense.one")) : form.name,
               isExpense ? draft.fields.supplier : partner,
@@ -397,11 +487,13 @@ function DraftCard({
           {draft.changes?.map((one) => (
             <What key={one.field + one.label} change={one} />
           ))}
-          {!id && !isExpense && others.length > 0 && (
-            <Text kind="small" tone="muted">
-              {others.join(" · ")}
-            </Text>
-          )}
+          {!(id && draft.changes?.length) &&
+            !isExpense &&
+            others.length > 0 && (
+              <Text kind="small" tone="muted">
+                {others.join(" · ")}
+              </Text>
+            )}
         </View>
         <Text kind="figure" style={[{ fontSize: 20 }, aligned]}>
           {money(total)}
@@ -441,27 +533,39 @@ function DraftCard({
           )}
         </View>
       )}
-      {!!draft.partner_name && !partnerId && changesAll && !isExpense && (
-        <Row wrap>
-          <Text kind="small" tone="muted" style={{ flexShrink: 1 }}>
-            {t("capture.newPartner", { name: draft.partner_name })}
-          </Text>
-          <Button
-            icon="plus"
-            label={t("common.register")}
-            busy={addPartner.isPending}
-            onPress={() =>
-              addPartner.mutate(
-                { name: draft.partner_name, contact: "", notes: "", rates: {} },
-                { onSuccess: ({ id }) => setPartnerId(id) }
-              )
-            }
-          />
-        </Row>
-      )}
+      {!!draft.partner_name &&
+        !ended &&
+        !partnerId &&
+        changesAll &&
+        !isExpense && (
+          <Row wrap>
+            <Text kind="small" tone="muted" style={{ flexShrink: 1 }}>
+              {t("capture.newPartner", { name: draft.partner_name })}
+            </Text>
+            <Button
+              icon="plus"
+              label={t("common.register")}
+              busy={addPartner.isPending}
+              onPress={() =>
+                addPartner.mutate(
+                  {
+                    name: draft.partner_name,
+                    contact: "",
+                    notes: "",
+                    rates: {},
+                  },
+                  { onSuccess: ({ id }) => setPartnerId(id) }
+                )
+              }
+            />
+          </Row>
+        )}
       {!!problem && <Notice>{problem}</Notice>}
 
-      <Reveal open={!isOpen} gap={12}>
+      <Reveal open={!!ended} gap={12}>
+        {ended && <EndedMark how={ended} />}
+      </Reveal>
+      <Reveal open={!isOpen && !ended} gap={12}>
         <Row wrap style={{ justifyContent: "flex-end" }}>
           <Button
             label={t("capture.leaveOut")}
@@ -476,14 +580,8 @@ function DraftCard({
               busy={saveService.isPending || saveExpense.isPending}
               onPress={() =>
                 isExpense
-                  ? saveExpense.mutate(
-                      { id, expense: { ...toExpense(reading), capture } },
-                      { onSuccess: () => onDone("saved") }
-                    )
-                  : saveService.mutate(
-                      { ...service, capture },
-                      { onSuccess: () => onDone("saved") }
-                    )
+                  ? sendExpense(toExpense(reading))
+                  : sendService(service)
               }
             />
           )}
@@ -493,18 +591,14 @@ function DraftCard({
         error={isOpen ? null : (saveService.error ?? saveExpense.error)}
       />
       {isOpen &&
+        !ended &&
         (isExpense ? (
           <ExpenseForm
             expense={toExpense(reading)}
             isSaving={saveExpense.isPending}
             error={saveExpense.error}
             aside={adjust}
-            onSave={(expense) =>
-              saveExpense.mutate(
-                { id, expense: { ...expense, capture } },
-                { onSuccess: () => onDone("saved") }
-              )
-            }
+            onSave={sendExpense}
           />
         ) : (
           <ServiceEditor
@@ -516,9 +610,7 @@ function DraftCard({
             isSaving={saveService.isPending}
             error={saveService.error}
             aside={(_, current) => adjust(current)}
-            onSave={(body) =>
-              saveService.mutate(body, { onSuccess: () => onDone("saved") })
-            }
+            onSave={sendService}
           />
         ))}
     </Panel>

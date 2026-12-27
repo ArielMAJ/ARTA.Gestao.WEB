@@ -17,9 +17,12 @@ import { propose } from "@/lib/proposed";
 import { useSession } from "@/lib/session";
 import { useTheme } from "@/lib/theme";
 import { toast } from "@/lib/toasts";
-import type { Draft, Setup, SetupKind } from "@/lib/types";
+import { type How, withCorrections } from "@/lib/ended";
+import type { Draft, FormIn, PartnerIn, Setup, SetupKind } from "@/lib/types";
 import { keyFrom } from "@/lib/values";
+import { EndedMark } from "./EndedMark";
 import { StatusMark } from "./Marks";
+import { Reveal } from "./motion";
 import { ShareButton } from "./CopyLink";
 import { RoleSelect } from "./RoleSelect";
 import { Failed } from "./Toasts";
@@ -63,23 +66,36 @@ export const isSetup = (draft: Draft): draft is Draft & { kind: SetupKind } =>
  */
 export function SetupCard({
   draft,
+  ended,
+  isKept = false,
   onAsk,
   onDone,
   onReview,
 }: {
   draft: Draft & { kind: SetupKind };
+  /** In a conversation, where it stays */
+  ended?: How;
+  /** An answer that can't be closed */
+  isKept?: boolean;
   onAsk: AskForChange;
-  onDone: (how: "saved" | "left") => void;
+  onDone: OnDone;
   /** Where the page to correct it is the one that is open */
   onReview?: (draft: Draft) => void;
 }) {
   const { kind } = draft;
   if (kind === "found") {
-    return <FoundCard fields={draft.fields} onClose={() => onDone("left")} />;
+    return (
+      <FoundCard
+        fields={draft.fields}
+        onClose={isKept ? undefined : () => onDone("left")}
+      />
+    );
   }
   return (
     <ToConfirm
       draft={{ ...draft, kind }}
+      ended={ended}
+      isKept={isKept}
       onAsk={onAsk}
       onDone={onDone}
       onReview={onReview}
@@ -88,22 +104,29 @@ export function SetupCard({
 }
 
 type Changing = Exclude<SetupKind, "found">;
+type OnDone = (how: How, final?: Partial<Draft>) => void;
 
 function ToConfirm({
   draft,
+  ended,
+  isKept,
   onAsk,
   onDone,
   onReview,
 }: {
   draft: Draft & { kind: Changing };
+  ended?: How;
+  isKept: boolean;
   onAsk: AskForChange;
-  onDone: (how: "saved" | "left") => void;
+  onDone: OnDone;
   onReview?: (draft: Draft) => void;
 }) {
   const { t } = useTranslation();
   const theme = useTheme();
   const { kind } = draft;
-  const [fields, setFields] = useState(draft.fields);
+  const [written, setFields] = useState(draft.fields);
+  // Also what was corrected in its own page
+  const fields = ended ? draft.fields : written;
   const [isOpen, setIsOpen] = useState(false);
   const [invitation, setInvitation] = useState<string | null>(null);
   const company = useCompany();
@@ -125,13 +148,15 @@ function ToConfirm({
       ? t(`setup.${kind}Change`)
       : t(`setup.${kind}`);
 
+  const finish = (how: How) =>
+    onDone(how, { fields, changes: withCorrections(draft, fields) });
   const confirm = () =>
     save.mutate(undefined, {
       onSuccess: (link) => {
         toast.show(t("setup.done"), "info");
         // It is only shown once
         if (link) setInvitation(link);
-        else onDone("saved");
+        else finish("saved");
       },
     });
   /** The ones with many fields are corrected where they always are */
@@ -151,8 +176,19 @@ function ToConfirm({
   const edit = () => {
     if (!page) return setIsOpen(!isOpen);
     if (onReview) return onReview({ ...draft, fields });
-    propose(page, kind === "partner" ? partnerOf(fields) : fields.form, () =>
-      onDone("saved")
+    propose(
+      page,
+      kind === "partner" ? partnerOf(fields) : fields.form,
+      (saved) => {
+        const now =
+          kind === "partner"
+            ? { ...fields, ...(saved as PartnerIn) }
+            : { ...fields, form: saved as FormIn };
+        onDone("saved", {
+          fields: now,
+          changes: withCorrections(draft, now),
+        });
+      }
     );
     router.navigate(
       (page[0] === "p" ? `/${page}` : `/settings/${page}`) as "/"
@@ -176,26 +212,35 @@ function ToConfirm({
             </Text>
           </View>
         </View>
-        <Row style={{ justifyContent: "flex-end" }}>
-          <Button label={t("common.close")} onPress={() => onDone("left")} />
-        </Row>
+        {!isKept && (
+          <Row style={{ justifyContent: "flex-end" }}>
+            <Button label={t("common.close")} onPress={() => onDone("left")} />
+          </Row>
+        )}
       </Panel>
     );
   }
+  const showsEditor = isOpen && !ended;
   return (
-    <Panel>
+    <Panel style={ended && { backgroundColor: "transparent" }}>
       <View style={{ flexDirection: "row", gap: 12 }}>
         <Icon
           name={ICONS[kind]}
           size={20}
-          color={REMOVES.includes(kind) ? theme.danger : theme.accent}
+          color={
+            ended
+              ? theme.muted
+              : REMOVES.includes(kind)
+                ? theme.danger
+                : theme.accent
+          }
         />
         <View style={{ flex: 1, gap: 4 }}>
           <Text kind="small" tone="muted">
             {title}
           </Text>
           {!!name && <Text kind="heading">{name}</Text>}
-          {!isOpen &&
+          {!showsEditor &&
             draft.changes?.map((one) => (
               <What key={one.field + one.label + one.before} change={one} />
             ))}
@@ -203,13 +248,15 @@ function ToConfirm({
             <Text key={line}>{line}</Text>
           ))}
           {(kind === "remove" || kind === "leave") && (
-            <Text kind="small" tone="muted">
-              {t(`setup.${kind}Text`)}
-            </Text>
+            <Reveal open={!ended} gap={4}>
+              <Text kind="small" tone="muted">
+                {t(`setup.${kind}Text`)}
+              </Text>
+            </Reveal>
           )}
         </View>
       </View>
-      {isOpen && (
+      {showsEditor && (
         <View style={{ gap: 10 }}>
           {kind === "category" && (
             <Field
@@ -258,45 +305,56 @@ function ToConfirm({
         </View>
       )}
       <Failed error={save.error} />
-      {invitation ? (
-        <>
-          <Text kind="small" tone="muted">
-            {t("team.linkText", { email: fields.email })}
-          </Text>
+      <Reveal open={!!ended} gap={12}>
+        {ended && <EndedMark how={ended} kind={kind} isNew={isNew} />}
+      </Reveal>
+      <Reveal open={!ended} gap={12}>
+        {invitation ? (
+          <View style={{ gap: 12 }}>
+            <Text kind="small" tone="muted">
+              {t("team.linkText", { email: fields.email })}
+            </Text>
+            <Row wrap style={{ justifyContent: "flex-end" }}>
+              <ShareButton
+                kind="main"
+                link={invitation}
+                text={t("team.shareText", { company: company.name })}
+                label={t("team.share")}
+              />
+              <Button
+                label={t("setup.finish")}
+                onPress={() => finish("saved")}
+              />
+            </Row>
+          </View>
+        ) : (
           <Row wrap style={{ justifyContent: "flex-end" }}>
-            <ShareButton
-              kind="main"
-              link={invitation}
-              text={t("team.shareText", { company: company.name })}
-              label={t("team.share")}
+            <Button
+              label={t("capture.leaveOut")}
+              onPress={() => finish("left")}
             />
-            <Button label={t("setup.finish")} onPress={() => onDone("saved")} />
-          </Row>
-        </>
-      ) : (
-        <Row wrap style={{ justifyContent: "flex-end" }}>
-          <Button
-            label={t("capture.leaveOut")}
-            onPress={() => onDone("left")}
-          />
-          {WITH_AI.includes(kind) && (
-            <AdjustDraft onAsk={onAsk} current={() => ({ ...draft, fields })} />
-          )}
-          {(!!page || isShort) && !isOpen && (
-            <Button icon="edit-2" label={t("common.review")} onPress={edit} />
-          )}
-          <Button
-            kind={REMOVES.includes(kind) ? "danger" : "main"}
-            icon="check"
-            label={t(
-              isNew && kind !== "invite" ? "common.save" : "setup.confirm"
+            {WITH_AI.includes(kind) && (
+              <AdjustDraft
+                onAsk={onAsk}
+                current={() => ({ ...draft, fields })}
+              />
             )}
-            disabled={!save.isReady}
-            busy={save.isPending}
-            onPress={confirm}
-          />
-        </Row>
-      )}
+            {(!!page || isShort) && !isOpen && (
+              <Button icon="edit-2" label={t("common.review")} onPress={edit} />
+            )}
+            <Button
+              kind={REMOVES.includes(kind) ? "danger" : "main"}
+              icon="check"
+              label={t(
+                isNew && kind !== "invite" ? "common.save" : "setup.confirm"
+              )}
+              disabled={!save.isReady}
+              busy={save.isPending}
+              onPress={confirm}
+            />
+          </Row>
+        )}
+      </Reveal>
     </Panel>
   );
 }
@@ -313,7 +371,8 @@ function FoundCard({
   onClose,
 }: {
   fields: Draft["fields"];
-  onClose: () => void;
+  /** Without it, it stays: it is part of the conversation */
+  onClose?: () => void;
 }) {
   const { t } = useTranslation();
   const theme = useTheme();
@@ -353,7 +412,9 @@ function FoundCard({
           {status && <StatusMark status={status} />}
         </View>
       </Pressable>
-      <Button iconOnly icon="x" label={t("common.close")} onPress={onClose} />
+      {onClose && (
+        <Button iconOnly icon="x" label={t("common.close")} onPress={onClose} />
+      )}
     </Panel>
   );
 }

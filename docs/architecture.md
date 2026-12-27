@@ -38,6 +38,11 @@ anyone and only opens for who can see it.
 Everything that the AI prepares is a card to confirm (`components/Drafts`), also changes in what exists, with what it was
 and what it will be. The ones with many fields are corrected in their own page (`lib/proposed`).
 
+In a conversation these cards are part of its history (`keeps`, in `Drafts`): what was found can't be closed, and what
+was saved, deleted or discarded stays without buttons, says which one it was (`components/EndedMark`) and shows what was
+really saved (`lib/ended`). In the page to register and in the sheets of the AI, they are a list of what is left to
+review, and leave it.
+
 Only what the AI does has the colors of `components/AiButton`.
 
 **The assistant already knows the page where it is called** (`components/PlaceChat`). Each page says what is open
