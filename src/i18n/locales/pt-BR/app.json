@@ -424,13 +424,15 @@
       "emails": "E-mails",
       "ai-capture": "Leitura de fotos e áudios",
       "ai-assistant": "Assistente",
-      "mcp": "Integrações (MCP)"
+      "mcp": "Integrações (MCP)",
+      "plans": "Planos"
     },
     "descriptions": {
       "emails": "Envia confirmações de conta, redefinições de senha, convites e avisos de compartilhamento. Quando desativado, a confirmação de e-mail não é exigida e os convites são enviados por link.",
       "ai-capture": "Preenche registros a partir de fotos, áudios e textos. Cada leitura tem custo.",
       "ai-assistant": "Responde a consultas sobre os dados da empresa e prepara rascunhos. Cada pergunta tem custo.",
-      "mcp": "Permite o acesso aos dados da empresa pelo Claude, pelo Gemini e por outros aplicativos. Quando desativado, todas as integrações são interrompidas imediatamente."
+      "mcp": "Permite o acesso aos dados da empresa pelo Claude, pelo Gemini e por outros aplicativos. Quando desativado, todas as integrações são interrompidas imediatamente.",
+      "plans": "Exibe os planos, as barras de consumo e os créditos extras da empresa."
     }
   },
   "forms": {
@@ -618,6 +620,7 @@
     "period": "Renovação",
     "periods": {
       "day": "Diária",
+      "week": "Semanal",
       "month": "Mensal"
     },
     "ownerLimit": "Limite diário por empresa",
@@ -664,7 +667,9 @@
       "most": "Máximo por uso"
     },
     "meterExample": "Um uso que custa {{cost}} é cobrado por {{price}}.",
-    "meterWrong": "Verifique os valores da cobrança pelo consumo."
+    "meterWrong": "Verifique os valores da cobrança pelo consumo.",
+    "session": "Por pessoa em 5 horas",
+    "sessionHint": "O máximo dos créditos recorrentes que uma pessoa utiliza em 5 horas. Em branco para não limitar."
   },
   "preferences": {
     "title": "Idioma e aparência",
@@ -841,7 +846,8 @@
       "welcome": "Créditos iniciais",
       "gift": "Ajuste da plataforma",
       "use": "Uso",
-      "refund": "Estorno"
+      "refund": "Estorno",
+      "grant": "Concessão com vencimento"
     },
     "near": "{{what}}: cerca de {{price}}",
     "money": {
@@ -854,7 +860,8 @@
       "ask": "Solicitar saldo",
       "welcome": "Saldo inicial",
       "subject": "Solicitação de saldo: {{name}}"
-    }
+    },
+    "week": "esta semana"
   },
   "arta": {
     "or": "ou",
@@ -1337,5 +1344,48 @@
         "two": "Restaurar…"
       }
     }
+  },
+  "limits": {
+    "title": "Limites de uso",
+    "session": "Sua sessão atual",
+    "week": "Semana da empresa",
+    "used": "{{share}}% utilizado",
+    "left": "{{share}}% restante",
+    "renews": "Renova {{when}}",
+    "in": "em {{time}}",
+    "begins": "Inicia no próximo uso e dura 5 horas",
+    "tip": "Cada pessoa tem uma sessão de 5 horas, dentro do limite semanal da empresa.",
+    "chip": "IA: {{share}}% utilizado",
+    "extra": "Créditos extras",
+    "extraHint": "Continuar quando um limite terminar",
+    "kinds": {
+      "bonus": "Bônus do plano",
+      "bought": "Comprados",
+      "referral": "Bônus de indicações",
+      "other": "Outros créditos"
+    },
+    "ends": "Vence em {{day}}",
+    "rest": "Sem vencimento",
+    "available": "Disponível",
+    "none": "Nenhum crédito extra disponível.",
+    "onlyAdmins": "Somente administradores podem alterar esta opção.",
+    "limit": "Limite de gasto",
+    "limitLabel": "Máximo por mês",
+    "limitHint": "Deixe em branco para não limitar.",
+    "limitNow": "Máximo de {{amount}} por mês",
+    "wrong": "Informe um valor válido.",
+    "people": "Por pessoa, nesta semana",
+    "someone": "Pessoa removida",
+    "nobody": "Nenhum uso nesta semana.",
+    "onlySeen": "Visível somente para administradores.",
+    "more": "O que mais consome",
+    "moreText": "Conversas longas e arquivos grandes utilizam mais. Inicie uma conversa nova a cada assunto.",
+    "over": {
+      "session": "Limite da sessão atingido",
+      "week": "Limite semanal atingido"
+    },
+    "overText": "Renova {{when}}. O registro manual continua disponível.",
+    "overPlain": "O registro manual continua disponível.",
+    "goOn": "Continuar com créditos extras"
   }
 }

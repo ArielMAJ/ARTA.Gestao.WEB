@@ -1,8 +1,15 @@
+import i18n from "../src/i18n";
+import { plainDay, untilThen } from "../src/lib/dates";
 import {
   availableOf,
+  extrasOf,
+  hasBars,
   isShort,
   meteredPrice,
+  percentUsed,
   readAmount,
+  spendable,
+  stopOf,
   writeAmount,
 } from "../src/lib/credits";
 import type { Credits } from "../src/lib/types";
@@ -75,4 +82,102 @@ it("has the same prices as the server", () => {
   expect([0, 0.001, 0.02, 1].map((cost) => meteredPrice(rules, cost))).toEqual([
     5, 15, 115, 1000,
   ]);
+});
+
+it("only says that it ended when it did", () => {
+  const of = (left: number) => percentUsed(left, 1000);
+  expect([1000, 999, 620, 1, 0, -5].map(of)).toEqual([0, 1, 38, 99, 100, 100]);
+  expect(percentUsed(0, 0)).toBe(100);
+});
+
+const week = (more: Partial<Credits>): Credits =>
+  has({
+    allowance: 100,
+    allowance_period: "week",
+    allowance_left: 80,
+    ...more,
+  });
+const session = (left: number) => ({
+  allowance: 40,
+  left,
+  resets_at: "2026-12-26T19:40:00Z",
+});
+
+it("has bars only with something that comes back each week", () => {
+  expect(hasBars(week({}))).toBe(true);
+  expect(hasBars(week({ unlimited: true }))).toBe(false);
+  expect(hasBars(week({ allowance: 0 }))).toBe(false);
+  expect(hasBars(has({ allowance: 10 }))).toBe(false);
+});
+
+it("uses the credits only as the company chose", () => {
+  const spending = { enabled: true, monthly_limit: null, used_this_month: 30 };
+  expect(spendable(week({ credits: 50 }))).toBe(50);
+  expect(spendable(week({ credits: 50, spending }))).toBe(50);
+  const limited = { ...spending, monthly_limit: 40 };
+  expect(spendable(week({ credits: 50, spending: limited }))).toBe(10);
+  const over = { ...spending, monthly_limit: 20 };
+  expect(spendable(week({ credits: 50, spending: over }))).toBe(0);
+  const off = { ...spending, enabled: false };
+  expect(spendable(week({ credits: 50, spending: off }))).toBe(0);
+});
+
+it("says what ended, and until when", () => {
+  expect(stopOf(week({}), "capture")).toBeNull();
+  expect(stopOf(week({ session: session(5) }), "capture")).toBeNull();
+  expect(stopOf(week({ session: session(0) }), "capture")).toEqual({
+    limit: "session",
+    resets_at: "2026-12-26T19:40:00Z",
+    hasCredits: false,
+  });
+  const ended = { allowance_left: 0, session: session(20) };
+  expect(stopOf(week(ended), "assistant")).toMatchObject({
+    limit: "week",
+    resets_at: "2026-12-26T03:00:00Z",
+  });
+  const off = { enabled: false, monthly_limit: null, used_this_month: 0 };
+  const waiting = week({ ...ended, credits: 90, spending: off });
+  expect(stopOf(waiting, "assistant")?.hasCredits).toBe(true);
+  expect(stopOf(week({ ...ended, credits: 90 }), "assistant")).toBeNull();
+});
+
+it("puts together the credits of the same kind", () => {
+  const grant = (kind: string, left: number, day: number) => ({
+    kind,
+    left,
+    amount: 10,
+    expires_at: `2027-01-${day}T00:00:00Z`,
+  });
+  const grants = [
+    grant("bonus", 0, 10),
+    grant("referral", 4, 11),
+    grant("bought", 10, 12),
+    grant("referral", 6, 13),
+  ];
+  expect(extrasOf(week({ credits: 25, grants }))).toEqual({
+    groups: [
+      { ...grant("referral", 10, 11), amount: 20 },
+      grant("bought", 10, 12),
+    ],
+    rest: 5,
+  });
+  // They aren't changed, as they are also in the memory of the app
+  expect(grants[1].left).toBe(4);
+  expect(extrasOf(week({}))).toEqual({ groups: [], rest: 0 });
+});
+
+it("says when something comes back", async () => {
+  await i18n.changeLanguage("pt-BR");
+  const now = new Date("2026-12-26T12:00:00Z");
+  const after = (minutes: number) =>
+    untilThen(new Date(now.getTime() + minutes * 60_000).toISOString(), now);
+  expect([-3, 5, 60, 130].map(after)).toEqual([
+    "em 1 min",
+    "em 5 min",
+    "em 1 h",
+    "em 2 h 10 min",
+  ]);
+  expect(after(48 * 60)).toMatch(/^segunda-feira, \d\d:\d\d$/);
+  expect(plainDay("2027-01-26T12:00:00Z", now)).toBe("26 de janeiro de 2027");
+  expect(plainDay("2026-12-30T12:00:00Z", now)).toBe("30 de dezembro");
 });
