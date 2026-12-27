@@ -83,5 +83,13 @@
   "AUDIO_TOO_LONG": "O áudio excede a duração máxima.",
   "STILL_ANSWERING": "A resposta anterior ainda está em andamento.",
   "CHAT_TOO_LONG": "Esta conversa atingiu o limite de mensagens. Inicie uma nova conversa.",
-  "ANSWER_STOPPED": "A resposta foi interrompida. Tente novamente."
+  "ANSWER_STOPPED": "A resposta foi interrompida. Tente novamente.",
+  "PLAN_LIMIT": "Limite do plano atingido.",
+  "PLANS_UNAVAILABLE": "Planos temporariamente indisponíveis. Tente novamente em instantes.",
+  "ALREADY_HAS_PLAN": "A empresa já possui um plano.",
+  "BILLING_OFF": "As contratações estão indisponíveis no momento.",
+  "COUPON_REFUSED": "Cupom inválido para este plano.",
+  "NEEDS_PLAN": "Disponível somente com um plano pago.",
+  "NOT_A_TRIAL": "O teste já foi encerrado.",
+  "PAYMENT_REFUSED": "Pagamento recusado. Atualize a forma de pagamento e tente novamente."
 }

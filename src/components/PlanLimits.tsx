@@ -1,3 +1,4 @@
+import { router } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Animated, View } from "react-native";
@@ -32,7 +33,7 @@ import {
 } from "./ui";
 
 /** How much of something, from 0 to 100, with what it is and what comes next. */
-function Bar({
+export function Bar({
   label,
   value,
   share,
@@ -201,6 +202,17 @@ export function ExtraPanel({ credits }: { credits: Credits }) {
         </Row>
       )}
       {!groups.length && !rest && <Text tone="muted">{t("limits.none")}</Text>}
+      {isAdmin && (
+        <Row>
+          <Button
+            isLink
+            icon="plus"
+            label={t("plans.credits.buy")}
+            spoken={`${t("plans.credits.buy")}: ${t("plans.credits.title")}`}
+            onPress={() => router.navigate("/credits" as "/")}
+          />
+        </Row>
+      )}
       <Reveal open={isAdmin && isOn} gap={14}>
         <Row wrap>
           <Button
@@ -353,6 +365,22 @@ export function LimitReached({
                 : t("limits.overPlain")
             }`}
           </Notice>
+          {!stop.hasCredits && isAdmin && (
+            <Row wrap>
+              <Button
+                isLink
+                kind="main"
+                label={t("plans.see")}
+                onPress={() => router.navigate("/plans" as "/")}
+              />
+              <Button
+                isLink
+                label={t("plans.credits.buy")}
+                spoken={`${t("plans.credits.buy")}: ${t("plans.credits.title")}`}
+                onPress={() => router.navigate("/credits" as "/")}
+              />
+            </Row>
+          )}
           {stop.hasCredits && isAdmin && (
             <Button
               kind="main"

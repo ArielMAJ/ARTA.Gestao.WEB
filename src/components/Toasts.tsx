@@ -289,6 +289,8 @@ export function Toasts() {
 const isLoggedOut = (error: Error) =>
   error instanceof ApiError &&
   (error.code === "NOT_LOGGED_IN" || error.code === "REPLACED");
+/** And this one opens over the page, with what to do */
+const isOfPlan = (error: Error) => error instanceof ApiError && !!error.reached;
 
 /** Tells that what was asked for with a press didn't work. */
 export function Failed({
@@ -299,7 +301,7 @@ export function Failed({
   tone?: ToastTone;
 }) {
   useEffect(() => {
-    if (!error || isLoggedOut(error)) return;
+    if (!error || isLoggedOut(error) || isOfPlan(error)) return;
     toast.show(error.message, tone);
     // When it is tried again, or the form is gone
     return () => toast.hide(error.message);

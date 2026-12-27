@@ -7,7 +7,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import type { Request } from "./api";
+import type { ApiError, Request } from "./api";
 import { useCompany } from "./company";
 import { useSession } from "./session";
 import { nextOf, onlyOnce } from "./parts";
@@ -35,8 +35,12 @@ import type {
   Module,
   Overview,
   Page,
+  Deleted,
+  MyPlan,
   Partner,
   PartnerIn,
+  Payment,
+  Plans,
   Service,
   ServiceIn,
   Settings,
@@ -51,7 +55,11 @@ const FRESH_MS = 30_000;
 function useOf<T>(
   name: string,
   query?: Request["query"],
-  options: { enabled?: boolean; keep?: boolean } = {}
+  options: {
+    enabled?: boolean;
+    keep?: boolean;
+    again?: (data?: T) => number | false;
+  } = {}
 ) {
   const { id } = useCompany();
   const { request } = useSession();
@@ -61,6 +69,7 @@ function useOf<T>(
     staleTime: FRESH_MS,
     placeholderData: options.keep ? keepPreviousData : undefined,
     queryFn: () => request<T>(`/companies/${id}/${name}`, { query }),
+    refetchInterval: ({ state }) => options.again?.(state.data as T) ?? false,
   });
 }
 
@@ -104,6 +113,25 @@ export const useTeam = (enabled = true) =>
   useOf<Team>("team", undefined, { enabled });
 export const useSettings = (enabled = true) =>
   useOf<Settings>("settings", undefined, { enabled });
+export const useDeleted = () => useOf<Deleted[]>("deleted");
+/** Asked again while the payment that was just made isn't known here */
+export const usePlan = (enabled = true, isWaiting = false) =>
+  useOf<MyPlan>("plan", undefined, {
+    enabled,
+    again: (plan) => (isWaiting && plan?.status === "free" ? 2500 : false),
+  });
+export const usePayments = (enabled: boolean) =>
+  useOf<Payment[]>("plan/payments", undefined, { enabled });
+/** The same for every company */
+export function usePlans(enabled = true) {
+  const { request } = useSession();
+  return useQuery({
+    queryKey: ["plans"],
+    enabled,
+    staleTime: 5 * 60_000,
+    queryFn: () => request<Plans>("/plans"),
+  });
+}
 export const useConnections = () =>
   useOf<{ address: string; connections: Connection[] }>("connections");
 export const useCredits = (enabled = true) =>
@@ -289,7 +317,8 @@ export function useRestore() {
       );
       toast.show(t("undo.done"), "info");
     } catch (error) {
-      toast.show((error as Error).message);
+      // What the plan doesn't allow opens a page of its own
+      if (!(error as ApiError).reached) toast.show((error as Error).message);
     }
     await queries.invalidateQueries({ queryKey: ["company", company] });
   };
