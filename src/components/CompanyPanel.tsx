@@ -13,12 +13,14 @@ import {
   useForms,
   useLastActions,
   usePartners,
+  usePlan,
   useSettings,
   useTeam,
 } from "@/lib/data";
 import { dateAndTime, thisMonth } from "@/lib/dates";
 import { number } from "@/lib/money";
 import { type Area, hrefOf } from "@/lib/places";
+import { planName } from "@/lib/plan-names";
 import { useRoom, useTheme } from "@/lib/theme";
 import { describedBy } from "./CompanyAreas";
 import { Line, aligned } from "./Marks";
@@ -35,8 +37,10 @@ export function CompanyPanel() {
   const has = (area: Area) => areas.includes(area);
   const isRoomy = useRoom() >= 860;
   const follow = [
+    has("plan") && <PlanPanel key="plan" />,
     has("usage") && <UsagePanel key="usage" />,
     has("history") && <LastPanel key="history" />,
+    has("deleted") && <DeletedPanel key="deleted" />,
   ].filter(Boolean);
   return (
     <>
@@ -354,6 +358,39 @@ function TeamPanel() {
           )}
         </Row>
       )}
+    </Part>
+  );
+}
+
+/** Which one it is. The money is only in its page */
+function PlanPanel() {
+  const { t } = useTranslation();
+  const plan = usePlan();
+  return (
+    <Part area="plan" action={t("settings.facts.details")}>
+      <Loaded query={plan} placeholder={<Lines rows={1} height={24} />}>
+        {({ plan: { id, name }, status }) => (
+          <Row style={{ justifyContent: "space-between" }}>
+            <Text kind="strong">{planName({ id, name })}</Text>
+            {status === "late" && (
+              <Text kind="small" tone="late" style={{ flexShrink: 1 }}>
+                {t("plans.status.late")}
+              </Text>
+            )}
+          </Row>
+        )}
+      </Loaded>
+    </Part>
+  );
+}
+
+function DeletedPanel() {
+  const { t } = useTranslation();
+  return (
+    <Part area="deleted" action={t("settings.facts.all")}>
+      <Text kind="small" tone="muted">
+        {t("deleted.text")}
+      </Text>
     </Part>
   );
 }
