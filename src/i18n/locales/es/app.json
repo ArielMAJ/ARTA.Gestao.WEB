@@ -45,7 +45,8 @@
     "logOut": "Cerrar sesión",
     "more": "Menú",
     "platform": "Plataforma",
-    "services": "Servicios"
+    "services": "Servicios",
+    "assistantHint": "Mantenga presionado para grabar un audio."
   },
   "about": {
     "link": "Acerca de este sistema, por {{maker}}",
@@ -75,21 +76,14 @@
     "leaveText": "Perderá el acceso a {{company}}. Sus registros se conservarán en la empresa."
   },
   "assistant": {
-    "intro": "Haga una consulta o solicite un registro o una modificación en cualquier parte del sistema. Nada se guarda sin su confirmación.",
+    "intro": "Hable, tome una foto o escriba. Nada se guarda sin su confirmación.",
     "write": "Escriba su mensaje",
     "send": "Enviar",
     "thinking": "Procesando…",
     "ready": "Listo para revisión.",
-    "readThis": "Lea el contenido adjunto.",
     "used": "Fuentes: {{tools}}",
     "files_one": "{{count}} archivo",
     "files_other": "{{count}} archivos",
-    "examples": {
-      "one": "¿Cuáles son los ingresos de este mes?",
-      "two": "¿Qué servicios están pendientes de facturar?",
-      "three": "Registrar un nuevo pagador",
-      "four": "¿Cuál fue el servicio de mayor valor de este mes?"
-    },
     "tools": {
       "get_overview": "resumen del mes",
       "search_services": "servicios",
@@ -118,7 +112,25 @@
     "looking": "Consultando: {{tools}}…",
     "arrived": "La respuesta del asistente está lista.",
     "see": "Ver",
-    "filesAgain": "Adjunte nuevamente los archivos para reenviar."
+    "filesAgain": "Adjunte nuevamente los archivos para reenviar.",
+    "greeting": "Hola, {{name}}. ¿Qué vamos a registrar?",
+    "hold": "Para grabar desde cualquier página, mantenga presionada la estrella.",
+    "speak": "Grabando. Hable normalmente.",
+    "ways": {
+      "talk": {
+        "title": "Registrar un servicio",
+        "text": "“Remolque del Gol plateado, 40 km, 350”"
+      },
+      "photo": {
+        "title": "Registrar un gasto",
+        "text": "Tome una foto de la factura o del recibo"
+      },
+      "ask": {
+        "title": "Hacer una pregunta",
+        "question": "¿Cuáles son los ingresos de este mes?"
+      }
+    },
+    "open": "Abrir el asistente"
   },
   "auth": {
     "pitch": "Simplifique la gestión de su empresa",
@@ -884,7 +896,9 @@
       "image": "Enviando foto…",
       "audio": "Enviando audio…",
       "images": "Enviando fotos…"
-    }
+    },
+    "byHand": "Completar manualmente:",
+    "service": "Servicio"
   },
   "calendar": {
     "title": "Calendario",
@@ -1203,6 +1217,7 @@
     "options": "Opciones",
     "optionsOf": "Opciones de {{title}}",
     "name": "Nombre de la conversación",
-    "sure": "¿Eliminar esta conversación? No será posible recuperarla. Lo que ya se guardó en la empresa permanece."
+    "sure": "¿Eliminar esta conversación? No será posible recuperarla. Lo que ya se guardó en la empresa permanece.",
+    "untitled": "Conversación sin nombre"
   }
 }

@@ -121,6 +121,7 @@ describe("The way back", () => {
     ["/connections", "/account"],
     ["/account", "/more"],
     ["/settings", "/more"],
+    ["/assistant", "/"],
   ])("%s is inside of %s", (path, parent) => {
     expect(parentOf(path)).toBe(parent);
   });

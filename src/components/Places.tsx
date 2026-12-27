@@ -46,6 +46,8 @@ function useVisitor(): Visitor {
 
 /** The pages that this person can open, in the company that is open. */
 export const useSections = () => sectionsFor(useVisitor());
+/** With it, the assistant is the way to write anything down */
+export const useHasAssistant = () => useSections().includes("assistant");
 export const useAreas = () => areasFor(useVisitor());
 export const useHasConnections = () => hasConnections(useVisitor());
 

@@ -35,7 +35,8 @@ export default function More() {
   const user = useMe().data;
   const others = useSections()
     .slice(IN_BAR)
-    .filter((section) => section !== "company");
+    // The assistant has the button in the middle
+    .filter((section) => section !== "company" && section !== "assistant");
   const areas = useAreas().flatMap(({ areas }) => areas);
   return (
     <Screen title={t("nav.more")} top={<CompanyButton />}>
