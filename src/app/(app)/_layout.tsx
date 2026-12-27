@@ -10,6 +10,7 @@ import { AddProvider } from "@/components/Add";
 import { ConfirmEmail } from "@/components/ConfirmEmail";
 import { FirstCompany } from "@/components/FirstCompany";
 import { Navigation } from "@/components/Navigation";
+import { Track } from "@/components/Track";
 import { Opening } from "@/components/Opening";
 import { isStill, softHeight, softOpacity } from "@/components/motion";
 import { Button, Notice } from "@/components/ui";
@@ -113,9 +114,9 @@ function Pages() {
                   <Navigation />
                 </View>
               )}
-              <View style={{ flex: 1 }}>
+              <Track>
                 <Slot />
-              </View>
+              </Track>
               {wide && <PlaceChatBeside />}
             </View>
           </AddProvider>

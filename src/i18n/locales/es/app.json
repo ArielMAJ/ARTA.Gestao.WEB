@@ -1233,7 +1233,8 @@
     "optionsOf": "Opciones de {{title}}",
     "name": "Nombre de la conversación",
     "sure": "¿Eliminar esta conversación? No será posible recuperarla. Lo que ya se guardó en la empresa permanece.",
-    "untitled": "Conversación sin nombre"
+    "untitled": "Conversación sin nombre",
+    "rename": "Renombrar la conversación {{title}}"
   },
   "place": {
     "here": "Usted está en: {{type}}",

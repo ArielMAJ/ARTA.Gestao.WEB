@@ -102,8 +102,8 @@ export function MessageBox({
         gap: 2,
         borderWidth: 1,
         borderColor: focused ? theme.accent : theme.line,
-        borderRadius: 24,
-        backgroundColor: theme.sunken,
+        borderRadius: 26,
+        backgroundColor: theme.surface,
       }}
     >
       {isPlain ? (
@@ -301,8 +301,8 @@ function Recording({ voice }: { voice: MediaInput }) {
         paddingLeft: 14,
         gap: 4,
         justifyContent: "space-between",
-        borderRadius: 23,
-        backgroundColor: theme.sunken,
+        borderRadius: 25,
+        backgroundColor: theme.surface,
         opacity,
       }}
     >

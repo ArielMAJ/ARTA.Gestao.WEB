@@ -1,6 +1,6 @@
-import { usePathname } from "expo-router";
 import { useState } from "react";
 import { useCompany } from "./company";
+import { usePagePath } from "./page";
 import { isComingBack } from "./way-back";
 
 /** Where a list was, for who opens something in it and comes back. */
@@ -16,7 +16,7 @@ const kept = new Map<string, { chosen: unknown; place: Place }>();
 export function useKeptList<T extends object>(
   start: T
 ): [chosen: T, choose: (some: Partial<T>) => void, place: Place] {
-  const path = usePathname();
+  const path = usePagePath();
   const name = `${useCompany().id} ${path}`;
   const [first] = useState(() => {
     const before = isComingBack(path) ? kept.get(name) : undefined;

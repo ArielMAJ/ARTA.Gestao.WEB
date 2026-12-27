@@ -1,4 +1,4 @@
-import { router, useLocalSearchParams } from "expo-router";
+import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { Pressable, View } from "react-native";
 import { Download } from "@/components/Download";
@@ -13,13 +13,14 @@ import { itemsOf, useCategories, useExpenses } from "@/lib/data";
 import { fullDay, lastDay, thisMonth } from "@/lib/dates";
 import { useKeptList } from "@/lib/kept-list";
 import { money } from "@/lib/money";
+import { usePageParams } from "@/lib/page";
 import { RADIUS, useTheme } from "@/lib/theme";
 
 export function ExpenseList() {
   const { t } = useTranslation();
   const theme = useTheme();
   const { canWrite } = useRights();
-  const asked = useLocalSearchParams<{ paid?: string }>().paid === "no";
+  const asked = usePageParams<{ paid: string }>().paid === "no";
   const [{ onlyUnpaid, month }, choose, place] = useKeptList({
     onlyUnpaid: asked,
     month: thisMonth(),
