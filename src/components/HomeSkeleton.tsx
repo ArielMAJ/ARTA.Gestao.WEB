@@ -3,6 +3,7 @@ import { View } from "react-native";
 import { useRights } from "@/lib/company";
 import type { HomeShape } from "@/lib/home-shape";
 import { RADIUS, useIsWide, useTheme } from "@/lib/theme";
+import { HomeColumns, HomeList } from "./HomeColumns";
 import { Line, Skeleton } from "./Marks";
 import { MonthsSkeleton } from "./MonthsChart";
 import { Panel } from "./ui";
@@ -13,7 +14,10 @@ export function HomeSkeleton({ shape }: { shape?: HomeShape }) {
   const wide = useIsWide();
   if (!shape) return null;
   return (
-    <View accessibilityLabel={t("common.loading")} style={{ gap: 14 }}>
+    <View
+      accessibilityLabel={t("common.loading")}
+      style={[{ gap: 14 }, wide && !shape.empty && { flexGrow: 1 }]}
+    >
       <Balance before={shape.before} />
       {shape.waiting > 0 && (
         <View style={{ flexDirection: wide ? "row" : "column", gap: 10 }}>
@@ -22,13 +26,14 @@ export function HomeSkeleton({ shape }: { shape?: HomeShape }) {
           ))}
         </View>
       )}
-      <View style={{ flexDirection: wide ? "row" : "column", gap: 14 }}>
-        {shape.empty ? <FirstSteps /> : <MonthsSkeleton />}
-        <View style={{ flex: wide ? 1 : undefined, gap: 14 }}>
+      {shape.empty ? (
+        <FirstSteps />
+      ) : (
+        <HomeColumns chart={<MonthsSkeleton />}>
           <Slices rows={shape.partners} title={164} />
           <Slices rows={shape.categories} title={176} />
-        </View>
-      </View>
+        </HomeColumns>
+      )}
     </View>
   );
 }
@@ -44,13 +49,16 @@ function Balance({ before }: { before: boolean }) {
   return (
     <Panel style={{ gap: 16 }}>
       <View style={{ gap: 2 }}>
-        <Line height={21} bar={12} width={110} />
+        <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
+          <Line height={21} bar={12} width={110} />
+          {wide && before && <Line height={21} bar={11} width={172} />}
+        </View>
         <Line
           height={wide ? 52 : 44}
           bar={wide ? 34 : 30}
           width={wide ? 260 : 210}
         />
-        {before && <Line height={17} bar={11} width={172} />}
+        {!wide && <Line height={17} bar={before ? 11 : 0} width={172} />}
       </View>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 28 }}>
         {side(58, 108)}
@@ -95,7 +103,7 @@ function FirstSteps() {
   const steps = [seesAll, seesSettings, isAdmin].filter(Boolean).length;
   if (!steps) return null;
   return (
-    <Panel style={{ flex: 1 }}>
+    <Panel>
       <Line height={24} bar={16} width={150} />
       <View>
         {[112, 136, 96].slice(0, steps).map((width) => (
@@ -123,27 +131,34 @@ function FirstSteps() {
 }
 
 function Slices({ rows, title }: { rows: number; title: number }) {
-  if (!rows) return null;
+  const wide = useIsWide();
   return (
-    <Panel>
-      <Line height={24} bar={16} width={title} />
-      {([96, 72, 54, 38, 26, 18] as const)
-        .slice(0, rows)
-        .map((share, index) => (
-          <View key={share} style={{ gap: 4 }}>
-            <View
-              style={{ flexDirection: "row", justifyContent: "space-between" }}
-            >
-              <Line
-                height={22}
-                bar={12}
-                width={[118, 82, 104, 70, 96, 78][index]}
-              />
-              <Line height={22} bar={14} width={72} />
-            </View>
-            <Skeleton height={5} width={`${share}%`} />
-          </View>
-        ))}
-    </Panel>
+    <HomeList
+      title={<Line height={24} bar={16} width={title} />}
+      rows={
+        rows
+          ? ([96, 72, 54, 38, 26, 18] as const)
+              .slice(0, rows)
+              .map((share, index) => (
+                <View key={share} style={{ gap: wide ? 2 : 4 }}>
+                  <View
+                    style={{
+                      flexDirection: "row",
+                      justifyContent: "space-between",
+                    }}
+                  >
+                    <Line
+                      height={22}
+                      bar={12}
+                      width={[118, 82, 104, 70, 96, 78][index]}
+                    />
+                    <Line height={22} bar={14} width={72} />
+                  </View>
+                  <Skeleton height={5} width={`${share}%`} />
+                </View>
+              ))
+          : [<Line key="none" height={21} bar={12} width={170} />]
+      }
+    />
   );
 }
