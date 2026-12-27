@@ -1213,7 +1213,8 @@
     "optionsOf": "Options for {{title}}",
     "name": "Conversation name",
     "sure": "Delete this conversation? It can't be recovered. Anything already saved in the company stays.",
-    "untitled": "Untitled conversation"
+    "untitled": "Untitled conversation",
+    "rename": "Rename the conversation {{title}}"
   },
   "place": {
     "here": "You are in: {{type}}",

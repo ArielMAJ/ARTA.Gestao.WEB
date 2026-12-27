@@ -1,5 +1,6 @@
 import { router, usePathname } from "expo-router";
 import { useEffect } from "react";
+import { usePagePath } from "./page";
 import { MORE, parentOf } from "./places";
 
 /** The pages opened since the login, the last one at the end */
@@ -45,7 +46,7 @@ export function leaveTo(list: string) {
  * address. It never leaves the app. Null in the sections, which have their own buttons.
  */
 export function useWayBack(isWide: boolean): (() => void) | null {
-  const path = usePathname();
+  const path = usePagePath();
   const parent = parentOf(path);
   // With the menu on the side, these are sections too
   if (!parent || (isWide && isSection(parent))) return null;

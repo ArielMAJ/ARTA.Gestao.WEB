@@ -2,9 +2,8 @@ import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { Pressable, View } from "react-native";
 import { useMe } from "@/lib/me";
-import { RADIUS, useIsWide, useTheme } from "@/lib/theme";
+import { RADIUS, useTheme } from "@/lib/theme";
 import { useAdd } from "./Add";
-import { Star } from "./AiButton";
 import { softPress } from "./motion";
 import { Icon, type IconName, Row, Text } from "./ui";
 
@@ -19,21 +18,19 @@ export function Welcome({
   onAsk: (question: string) => void;
 }) {
   const { t } = useTranslation();
-  const wide = useIsWide();
   const name = useMe().data?.name.split(" ")[0] ?? "";
   const question = t("assistant.ways.ask.question");
   return (
-    <View style={{ gap: 12 }}>
-      <View style={{ alignItems: "center", gap: 8 }}>
-        <Star size={52} />
-        <Text kind="title" style={{ textAlign: "center" }}>
-          {t("assistant.greeting", { name })}
-        </Text>
-        <Text tone="muted" style={{ textAlign: "center" }}>
-          {t("assistant.intro")}
-        </Text>
-      </View>
-      <View style={{ gap: 10 }}>
+    <View style={{ flexGrow: 1, justifyContent: "center", gap: 22 }}>
+      <Text
+        kind="title"
+        style={{ fontSize: 26, lineHeight: 32, textAlign: "center" }}
+      >
+        {t("assistant.greeting", { name })}
+      </Text>
+      <View
+        style={{ gap: 4, alignSelf: "center", width: "100%", maxWidth: 460 }}
+      >
         <Way
           icon="mic"
           title={t("assistant.ways.talk.title")}
@@ -53,12 +50,6 @@ export function Welcome({
           onPress={() => onAsk(question)}
         />
       </View>
-      <ByHand />
-      {!wide && (
-        <Text kind="small" tone="muted" style={{ textAlign: "center" }}>
-          {t("assistant.hold")}
-        </Text>
-      )}
     </View>
   );
 }
@@ -84,29 +75,20 @@ function Way({
           flexDirection: "row",
           alignItems: "center",
           gap: 14,
-          padding: 14,
+          minHeight: 58,
+          paddingHorizontal: 10,
+          paddingVertical: 8,
           borderRadius: RADIUS.panel,
-          borderWidth: 1,
-          borderColor: theme.edge,
-          backgroundColor: pressed ? theme.sunken : theme.surface,
+          backgroundColor: pressed ? theme.surface : "transparent",
         },
         softPress,
       ]}
     >
-      <View
-        style={{
-          width: 42,
-          height: 42,
-          borderRadius: 21,
-          alignItems: "center",
-          justifyContent: "center",
-          backgroundColor: theme.accentSoft,
-        }}
-      >
-        <Icon name={icon} size={20} color={theme.accent} />
-      </View>
+      <Icon name={icon} size={22} color={theme.accent} />
       <View style={{ flex: 1, gap: 1 }}>
-        <Text kind="strong">{title}</Text>
+        <Text kind="strong" style={{ fontSize: 17, lineHeight: 22 }}>
+          {title}
+        </Text>
         <Text kind="small" tone="muted">
           {text}
         </Text>

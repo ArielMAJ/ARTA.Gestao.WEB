@@ -1,0 +1,287 @@
+import { type Href, router, usePathname } from "expo-router";
+import {
+  type ComponentRef,
+  type ComponentType,
+  type ReactNode,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import { Platform, View } from "react-native";
+import { BesideContext } from "@/lib/page";
+import { MORE, hrefOf } from "@/lib/places";
+import { canBegin, goesOn, isSideways, placeOf } from "@/lib/slide";
+import { useIsWide } from "@/lib/theme";
+import { useIsTyping } from "@/lib/typing";
+import Assistant from "@/pages/Assistant";
+import Home from "@/pages/Home";
+import More from "@/pages/More";
+import Services from "@/pages/Services";
+import { ExpenseList } from "./ExpenseList";
+import { IN_BAR } from "./Navigation";
+import { MOVE_MS, isStill } from "./motion";
+import { useSections } from "./Places";
+
+const PAGES: Record<string, ComponentType> = {
+  "/": Home,
+  "/services": Services,
+  "/assistant": Assistant,
+  "/expenses": ExpenseList,
+  [MORE]: More,
+};
+
+/** Of a page that a phone shows beside the others, in `Track`. */
+export function besideOthers(Page: ComponentType) {
+  return function Alone() {
+    return useIsWide() ? <Page /> : null;
+  };
+}
+
+/** In the order of the menu. */
+function useOrder(): string[] {
+  const sections = useSections();
+  return useMemo(() => {
+    const paths = sections.slice(0, IN_BAR).map(hrefOf);
+    // It has the place in the middle
+    if (sections.includes("assistant")) paths.splice(2, 0, hrefOf("assistant"));
+    return [...paths, MORE];
+  }, [sections]);
+}
+
+/** The page that is open, and the one that comes in or goes out beside it */
+interface Shown {
+  path: string;
+  other?: {
+    path: string;
+    side: 1 | -1;
+    /** It takes the place, and isn't only seen under a finger */
+    goes?: boolean;
+  };
+}
+
+/** Pages that move by themselves, or have something that is dragged */
+const OWN =
+  "[role=slider], [role=switch], [role=radiogroup], input, [contenteditable], [data-drags]";
+
+/** What scrolls sideways moves by itself, and not the page. */
+function movesAlone(from: Element, until: Element): boolean {
+  if (from.closest(OWN)) return true;
+  for (
+    let at: Element | null = from;
+    at && at !== until;
+    at = at.parentElement
+  ) {
+    if (
+      at.scrollWidth > at.clientWidth + 1 &&
+      /auto|scroll/.test(getComputedStyle(at).overflowX)
+    ) {
+      return true;
+    }
+  }
+  return false;
+}
+
+const EASE = "cubic-bezier(0.32, 0.72, 0, 1)";
+
+/**
+ * On a phone, the pages of the menu are side by side: pressing one or dragging with a
+ * finger goes from one to the other. Only the ones that can be seen are there.
+ */
+export function Track({ children }: { children: ReactNode }) {
+  const path = usePathname();
+  const order = useOrder();
+  const wide = useIsWide();
+  const isTyping = useIsTyping();
+  const isBeside = !wide && order.includes(path);
+  const [shown, setShown] = useState<Shown>({ path });
+  const track = useRef<ComponentRef<typeof View>>(null);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  /** Where the pages are now, in px from the one that is open */
+  const place = useRef(0);
+  const node = () => track.current as unknown as HTMLElement | null;
+
+  const put = (x: number, isSmooth: boolean) => {
+    place.current = x;
+    const { style } = node() ?? {};
+    if (!style) return;
+    style.transition = isSmooth ? `transform ${MOVE_MS}ms ${EASE}` : "none";
+    // At rest without any, so that something inside can cover the whole screen
+    style.transform = x || isSmooth ? `translateX(${x}px)` : "none";
+  };
+  const seenAt = () => {
+    const now = getComputedStyle(node()!).transform;
+    return now === "none" ? 0 : new DOMMatrix(now).m41;
+  };
+
+  // Another page was opened, by the menu, by a link or by the end of a movement
+  if (
+    isBeside &&
+    (shown.other?.goes ? shown.other.path : shown.path) !== path
+  ) {
+    if (shown.other?.path === path) {
+      setShown({ ...shown, other: { ...shown.other, goes: true } });
+    } else {
+      // In the middle of a movement, it goes on from the one that was coming in
+      const from = shown.other?.goes ? shown.other.path : shown.path;
+      const side = order.indexOf(path) > order.indexOf(from) ? 1 : -1;
+      setShown(
+        order.includes(from) && Platform.OS === "web" && !isStill()
+          ? { path: from, other: { path, side, goes: true } }
+          : { path }
+      );
+    }
+  }
+  if (!isBeside && shown.path !== path) setShown({ path });
+
+  const { other } = shown;
+  const goesTo = other?.goes ? other : null;
+  useLayoutEffect(() => {
+    if (!goesTo) return;
+    const element = node();
+    if (!element) return setShown({ path });
+    // It begins where the finger, or the movement before it, left it
+    put(place.current, false);
+    void element.offsetWidth;
+    put(-goesTo.side * element.clientWidth, true);
+    timer.current = setTimeout(() => setShown({ path }), MOVE_MS + 20);
+    return () => {
+      clearTimeout(timer.current);
+      // From the one that came in: nothing at the end, and what is left in the middle
+      place.current = isBeside
+        ? seenAt() + goesTo.side * element.clientWidth
+        : 0;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [goesTo?.path]);
+  // The one that came in is now the one that is open
+  useLayoutEffect(() => {
+    if (!other) put(0, false);
+  }, [shown.path, other]);
+
+  const now = useRef({ shown, order, path, isTyping });
+  useEffect(() => {
+    now.current = { shown, order, path, isTyping };
+  });
+  useEffect(() => {
+    if (!isBeside || Platform.OS !== "web") return;
+    const element = node();
+    if (!element) return;
+    let begun: { x: number; y: number } | null = null;
+    let isMoving = false;
+    let last = { x: 0, at: 0, speed: 0 };
+    const start = ({ touches, target }: TouchEvent) => {
+      const { clientX: x, clientY: y } = touches[0];
+      const { shown, isTyping } = now.current;
+      isMoving = false;
+      begun =
+        touches.length === 1 &&
+        !isTyping &&
+        !shown.other &&
+        canBegin(x, element.clientWidth) &&
+        !movesAlone(target as Element, element)
+          ? { x, y }
+          : null;
+      last = { x, at: performance.now(), speed: 0 };
+    };
+    const move = (event: TouchEvent) => {
+      if (!begun) return;
+      const { clientX: x, clientY: y } = event.touches[0];
+      const dx = x - begun.x;
+      if (!isMoving) {
+        const sideways = isSideways(dx, y - begun.y);
+        if (sideways === null) return;
+        if (!sideways) {
+          begun = null;
+          return;
+        }
+        isMoving = true;
+        // From here, and not with a jump of what it took to know
+        begun.x = x;
+      }
+      if (event.cancelable) event.preventDefault();
+      const { order, path } = now.current;
+      const side = dx < 0 ? 1 : -1;
+      const next = order[order.indexOf(path) + side];
+      setShown((was) =>
+        was.other?.path === next
+          ? was
+          : { path, other: next ? { path: next, side } : undefined }
+      );
+      const at = performance.now();
+      const speed = (x - last.x) / Math.max(1, at - last.at);
+      last = { x, at, speed: last.speed * 0.4 + speed * 0.6 };
+      const moved = x - begun.x;
+      put(placeOf(moved, !!next && Math.sign(moved || dx) === -side), false);
+    };
+    const end = () => {
+      if (!begun || !isMoving) return;
+      const moved = last.x - begun.x;
+      begun = null;
+      isMoving = false;
+      const { order, path } = now.current;
+      const next = order[order.indexOf(path) + (moved < 0 ? 1 : -1)];
+      const speed = performance.now() - last.at > 80 ? 0 : last.speed;
+      if (next && goesOn(moved, speed, element.clientWidth)) {
+        router.navigate(next as Href);
+        return;
+      }
+      put(0, !isStill());
+      timer.current = setTimeout(() => setShown({ path }), MOVE_MS + 20);
+    };
+    element.addEventListener("touchstart", start, { passive: true });
+    element.addEventListener("touchmove", move, { passive: false });
+    element.addEventListener("touchend", end);
+    element.addEventListener("touchcancel", end);
+    return () => {
+      element.removeEventListener("touchstart", start);
+      element.removeEventListener("touchmove", move);
+      element.removeEventListener("touchend", end);
+      element.removeEventListener("touchcancel", end);
+    };
+  }, [isBeside]);
+
+  const pages = [{ path: shown.path, side: 0 }, ...(other ? [other] : [])];
+  return (
+    <View style={{ flex: 1, overflow: "hidden" }}>
+      {isBeside && (
+        <View
+          ref={track}
+          {...{ dataSet: { track: "" } }}
+          style={[
+            { flex: 1 },
+            Platform.select({ web: { touchAction: "pan-y" } as object }),
+          ]}
+        >
+          {pages.map(({ path: one, side }) => {
+            const Page = PAGES[one];
+            return (
+              Page && (
+                <View
+                  key={one}
+                  aria-hidden={one !== path}
+                  style={{
+                    position: "absolute",
+                    top: 0,
+                    bottom: 0,
+                    width: "100%",
+                    left: `${side * 100}%`,
+                  }}
+                >
+                  <BesideContext value={{ path: one, isOpen: one === path }}>
+                    <Page />
+                  </BesideContext>
+                </View>
+              )
+            );
+          })}
+        </View>
+      )}
+      {/* It is what goes to the other pages, so it is always here */}
+      <View style={isBeside ? { display: "none" } : { flex: 1 }}>
+        {children}
+      </View>
+    </View>
+  );
+}

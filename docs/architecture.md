@@ -31,6 +31,11 @@ holding it already records (`talk` in `components/Add`). Someone speaks, takes a
 it is a service, an expense, a question or something to register. Who doesn't have the assistant has a "+" in its place,
 with a service and an expense to fill in.
 
+**On a phone, the pages of the menu are side by side** (`components/Track`): pressing the menu or dragging with a
+finger slides from one to the other. Their routes only say which one is open, and `pages/` has what they show. Only the
+page that is open, and the one that comes in or goes out, are drawn. Each one keeps its own address and parameters while
+it moves (`lib/page`).
+
 Saving something incomplete marks each field with what it needs and moves to the first one (`lib/in-sight`), where also
 is what keeps a field above the keyboard. Services and expenses have an address of their own, whose link can be sent to
 anyone and only opens for who can see it.

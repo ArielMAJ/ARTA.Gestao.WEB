@@ -1221,7 +1221,8 @@
     "optionsOf": "Opções de {{title}}",
     "name": "Nome da conversa",
     "sure": "Excluir esta conversa? Não será possível recuperá-la. O que já foi salvo na empresa permanece.",
-    "untitled": "Conversa sem nome"
+    "untitled": "Conversa sem nome",
+    "rename": "Renomear a conversa {{title}}"
   },
   "place": {
     "here": "Você está em: {{type}}",
