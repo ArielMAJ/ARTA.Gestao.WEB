@@ -1,12 +1,19 @@
 import type { ChatMessage, ChatSummary } from "./types";
 
+/** A draft, by the answer that prepared it */
+export interface Waited {
+  capture_id: string;
+  position: number;
+}
+
 /** What the server says while the assistant answers */
 export type ChatEvent =
   | { type: "text"; text: string }
   | { type: "clear" }
   | { type: "tool"; name: string }
-  /** `said` is the question, with what was said in an audio */
-  | { type: "done"; message: ChatMessage; said?: string }
+  /** `said` is the question, with what was said in an audio. Another draft took the place
+   * of the ones in `replaced` */
+  | { type: "done"; message: ChatMessage; said?: string; replaced?: Waited[] }
   | { type: "title"; title: string }
   | { type: "failed"; code: string; seconds?: number };
 
@@ -41,4 +48,20 @@ export function byAge(
   return (["today", "yesterday", "week", "older"] as const)
     .map((age) => ({ age, chats: chats.filter((one) => ageOf(one) === age) }))
     .filter(({ chats }) => chats.length > 0);
+}
+
+/** The drafts that were corrected don't wait anymore */
+export function without(
+  replaced: Waited[] = [],
+  messages: ChatMessage[]
+): ChatMessage[] {
+  return messages.map((one) => {
+    const gone = replaced.filter(
+      ({ capture_id }) => capture_id === one.capture_id
+    );
+    if (!gone.length) return one;
+    const settled = { ...one.settled };
+    for (const { position } of gone) settled[position] = "left";
+    return { ...one, settled };
+  });
 }

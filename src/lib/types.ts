@@ -374,6 +374,9 @@ export interface Capture {
 export interface ChatSummary {
   id: string;
   title: string;
+  /** Where it began, and its name there. Empty in the page of the assistant */
+  about?: string;
+  about_name?: string;
   updated_at: string;
   is_writing: boolean;
 }

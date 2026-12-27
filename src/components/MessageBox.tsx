@@ -37,6 +37,7 @@ export function MessageBox({
   busy,
   onSend,
   voice,
+  focus,
 }: {
   text: string;
   onChangeText: (text: string) => void;
@@ -46,6 +47,8 @@ export function MessageBox({
   onSend: () => void;
   /** Of the page, as it can also begin outside of the box */
   voice: MediaInput;
+  /** To go on writing what a suggestion began */
+  focus?: { current: (() => void) | null };
 }) {
   const hasSomething = !!text.trim() || media.length > 0;
   const { t } = useTranslation();
@@ -57,6 +60,9 @@ export function MessageBox({
   useEffect(() => stayStill(field.current), []);
   // Leaving the page isn't always leaving the field first
   useEffect(() => () => typing.end(), []);
+  useEffect(() => {
+    if (focus) focus.current = () => field.current?.focus();
+  }, [focus]);
   // The keyboard has nothing to do while someone speaks
   useEffect(() => {
     if (voice.isRecording) field.current?.blur();

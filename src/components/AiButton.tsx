@@ -18,6 +18,8 @@ const gradient = Platform.select({
   } as unknown as ViewStyle,
 });
 
+export const AI_COLOR = FROM;
+
 /** For what is round and calls for attention */
 export const GLOW: ViewStyle = {
   backgroundColor: FROM,
