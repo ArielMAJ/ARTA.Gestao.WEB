@@ -1,10 +1,11 @@
-import { useState } from "react";
+import { type ComponentRef, useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRenameChat } from "@/lib/data";
 import { useTheme } from "@/lib/theme";
 import { toast } from "@/lib/toasts";
+import { stayInPlace, useIsTyping } from "@/lib/typing";
 import { softPress } from "./motion";
 import { Button, Field, Icon, type IconName, Row, Sheet, Text } from "./ui";
 
@@ -25,10 +26,17 @@ export function Floating({
 }) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
+  // They stay there while a phone moves the page to show the keyboard
+  const isTyping = useIsTyping();
+  const whole = useRef<ComponentRef<typeof View>>(null);
+  useLayoutEffect(() => {
+    if (isTyping) stayInPlace(whole.current);
+  }, [isTyping]);
   return (
     <View
+      ref={whole}
+      {...{ dataSet: { floats: "" } }}
       pointerEvents="box-none"
-      {...{ dataSet: { comes: "" } }}
       style={{
         position: "absolute",
         zIndex: 1,
