@@ -1,4 +1,4 @@
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 import { isKeyboard, useKeyboardArea } from "./in-sight";
 
 /**
@@ -88,6 +88,18 @@ export function useRise(isOn: boolean): { top: number; seen: number } | null {
       if (now() === null && seen && !isKeyboard(seen)) remember(null);
     };
   }, [isOn, phase]);
+  const hadKeyboard = useRef(false);
+  useEffect(() => {
+    if (height) {
+      hadKeyboard.current = true;
+      return;
+    }
+    if (phase || !hadKeyboard.current) return;
+    hadKeyboard.current = false;
+    // The button that closes a keyboard leaves the field chosen. Then the next press
+    // wouldn't say that someone begins to write, and the page would only follow it late
+    if (isTyping) (document.activeElement as HTMLElement | null)?.blur();
+  }, [height, phase]);
   const isMoved = (area?.top ?? 0) > 1;
   useEffect(() => {
     if (!isOn || phase || !isMoved) return;
