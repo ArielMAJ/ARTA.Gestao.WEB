@@ -12,7 +12,6 @@ import {
   Messages,
   useConversation,
 } from "@/components/Conversation";
-import { CreditsLeft } from "@/components/Credits";
 import { Welcome } from "@/components/Welcome";
 import { Button, Row, Sheet, Text } from "@/components/ui";
 import { pathOf } from "@/lib/ai-places";
@@ -20,7 +19,6 @@ import { byAge } from "@/lib/chat-events";
 import { useLiveChats } from "@/lib/chats";
 import { itemsOf, useChats } from "@/lib/data";
 import { useIsWide, useTheme } from "@/lib/theme";
-import { useWayBack } from "@/lib/way-back";
 
 /** Closer than this to the end, the page follows what is written */
 const NEAR = 120;
@@ -32,7 +30,6 @@ export default function Assistant() {
   const theme = useTheme();
   const wide = useIsWide();
   const insets = useSafeAreaInsets();
-  const back = useWayBack(wide);
   const params = useLocalSearchParams<{ chat?: string }>();
   const { look, last } = useLiveChats();
   const [isNew, setIsNew] = useState(false);
@@ -125,14 +122,6 @@ export default function Assistant() {
           }}
         >
           <Row style={{ width: "100%", maxWidth: 780 }}>
-            {back && (
-              <Button
-                iconOnly
-                icon="arrow-left"
-                label={t("common.back")}
-                onPress={back}
-              />
-            )}
             <Text
               kind="title"
               accessibilityRole="header"
@@ -178,7 +167,6 @@ export default function Assistant() {
           <View style={{ width: "100%", maxWidth: 780, gap: 16 }}>
             {!chat && (
               <>
-                <CreditsLeft page="assistant" />
                 <Welcome
                   onTalk={voice.record}
                   onPhoto={() =>

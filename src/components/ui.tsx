@@ -1406,6 +1406,7 @@ export function Screen({
   footer,
   full,
   narrow,
+  fills,
   upTo,
   top,
   mark,
@@ -1427,6 +1428,8 @@ export function Screen({
   full?: boolean;
   /** A single column in the middle, with the title in line with it */
   narrow?: keyof typeof NARROW;
+  /** At least as tall as the window, for something inside to use what is left of it */
+  fills?: boolean;
   /** Offers to go up to here, once it is out of sight on a phone */
   upTo?: { y: number; label: string };
 }) {
@@ -1461,10 +1464,12 @@ export function Screen({
           paddingTop: around + insets.top,
           paddingBottom: upTo || floats ? 84 : 28,
           alignItems: "center",
+          flexGrow: fills ? 1 : undefined,
         }}
       >
         <View
           style={{
+            flexGrow: fills ? 1 : undefined,
             width: "100%",
             maxWidth: narrow ? NARROW[narrow] : full ? 1600 : 1160,
             gap: 14,
