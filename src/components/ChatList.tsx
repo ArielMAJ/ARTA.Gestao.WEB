@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, View } from "react-native";
+import { PLACES, kindOf } from "@/lib/ai-places";
 import { type Age, byAge } from "@/lib/chat-events";
 import { useLiveChats } from "@/lib/chats";
 import { itemsOf, useChats, useDeleteChat, useRenameChat } from "@/lib/data";
@@ -141,6 +142,8 @@ export function ChatLink({
   const { t } = useTranslation();
   const theme = useTheme();
   const { live } = useLiveChats();
+  const kind = kindOf(chat.about ?? "");
+  const origin = kind && PLACES[kind];
   const isWriting =
     chat.is_writing || (!!live[chat.id] && !live[chat.id].problem);
   return (
@@ -167,12 +170,21 @@ export function ChatLink({
         {isWriting ? (
           <Pulse color={theme.accent} />
         ) : (
-          <Icon name="message-circle" size={15} color={theme.muted} />
+          <Icon
+            name={origin?.icon ?? "message-circle"}
+            size={16}
+            color={theme.muted}
+          />
         )}
       </View>
-      <Text numberOfLines={1} style={{ flex: 1 }}>
-        {chat.title || t("chats.untitled")}
-      </Text>
+      <View style={{ flex: 1, paddingVertical: 6 }}>
+        <Text numberOfLines={1}>{chat.title || t("chats.untitled")}</Text>
+        {origin && (
+          <Text kind="small" tone="muted" numberOfLines={1}>
+            {`${t(`place.types.${origin.type}`)} · ${chat.about_name}`}
+          </Text>
+        )}
+      </View>
       <Text kind="small" tone="muted">
         {isWriting
           ? t("chats.writing")

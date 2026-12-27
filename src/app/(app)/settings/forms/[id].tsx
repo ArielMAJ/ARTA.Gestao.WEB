@@ -55,6 +55,7 @@ export default function FormPage() {
                   <AdjustWithAi
                     isShort
                     about={`forms/${form.id}`}
+                    name={form.name}
                     hasUnsaved={hasUnsaved}
                     onReview={({ fields }) => begin(fields.form)}
                     onSaved={(kind) =>

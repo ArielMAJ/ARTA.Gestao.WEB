@@ -12,6 +12,7 @@ import { useTranslation } from "react-i18next";
 import { Platform, Pressable, View } from "react-native";
 import { useFeature, useLimits } from "@/lib/me";
 import type { Media } from "@/lib/media";
+import { type Place, usePlaces } from "@/lib/place";
 import { useReadings } from "@/lib/readings";
 import { RADIUS, useIsWide, useTheme } from "@/lib/theme";
 import { toast } from "@/lib/toasts";
@@ -20,6 +21,7 @@ import { AiButton } from "./AiButton";
 import { ExpenseSheet } from "./ExpenseForm";
 import { Pulse, useMediaInput } from "./MediaButtons";
 import { Appear, Going, Leaving } from "./motion";
+import { PlaceChatOver } from "./PlaceChat";
 import { useHasAssistant } from "./Places";
 import { ByHand } from "./Welcome";
 import { Label, Button, Icon, type IconName, Sheet, Text } from "./ui";
@@ -31,13 +33,22 @@ interface Add {
   openMenu: () => void;
   /** Null for a new one */
   openExpense: (expense: Expense | null) => void;
-  /** Over it, a new conversation */
+  /** Where the person is, if the page has something to say. If not, in its own page.
+   * Over that one, a new conversation */
   openAssistant: () => void;
   /** Opens it already recording */
   talk: () => void;
   /** What was asked of the assistant while it opens. Its page takes it */
   wish: Wish | null;
   takeWish: () => void;
+  /** The conversation over the page */
+  panel: Panel | null;
+  openPanel: (place: Place, talks?: boolean) => void;
+  closePanel: () => void;
+}
+interface Panel {
+  place: Place;
+  talks: boolean;
 }
 type Wish = "new" | "talk";
 
@@ -54,6 +65,8 @@ export function AddProvider({ children }: { children: ReactNode }) {
   const [menu, setMenu] = useState(false);
   const [expense, setExpense] = useState<Expense | "new" | null>(null);
   const [wish, setWish] = useState<Wish | null>(null);
+  const [panel, setPanel] = useState<Panel | null>(null);
+  const { top } = usePlaces();
   const isThere = useRef(false);
   isThere.current = usePathname() === "/assistant";
   const add = useMemo(
@@ -64,17 +77,24 @@ export function AddProvider({ children }: { children: ReactNode }) {
         setExpense(one ?? "new");
       },
       openAssistant: () => {
+        const place = top();
         if (isThere.current) setWish("new");
+        else if (place) setPanel({ place, talks: false });
         else router.navigate("/assistant");
       },
       talk: () => {
+        const place = top();
+        if (place && !isThere.current) return setPanel({ place, talks: true });
         setWish("talk");
         if (!isThere.current) router.navigate("/assistant");
       },
       wish,
       takeWish: () => setWish(null),
+      panel,
+      openPanel: (place: Place, talks = false) => setPanel({ place, talks }),
+      closePanel: () => setPanel(null),
     }),
-    [wish]
+    [wish, panel, top]
   );
   return (
     <AddContext.Provider value={add}>
@@ -89,6 +109,7 @@ export function AddProvider({ children }: { children: ReactNode }) {
           />
         )}
       </Leaving>
+      <PlaceChatOver />
     </AddContext.Provider>
   );
 }

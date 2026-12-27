@@ -114,6 +114,16 @@ export function Drafts({
     ),
     ...settled,
   }));
+  // One that took the place of another can come later
+  const gone = given.filter((one) => one.settled && !done[keyOf(one)]);
+  if (gone.length) {
+    setDone({
+      ...done,
+      ...Object.fromEntries(
+        gone.map((one) => [keyOf(one), { how: one.settled! }])
+      ),
+    });
+  }
   const [open, setOpen] = useState<string | null>(null);
   const [failed, setFailed] = useState<Record<string, string>>({});
   const { jobs, start, forget } = useReadings();
