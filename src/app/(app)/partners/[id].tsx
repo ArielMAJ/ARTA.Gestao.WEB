@@ -253,6 +253,8 @@ function PartnerForm({
                 <AdjustWithAi
                   isShort
                   about={`partners/${partner.id}`}
+                  name={partner.name}
+                  details={partner.contact}
                   hasUnsaved={!!filled || JSON.stringify(current()) !== first}
                   onReview={({ fields }) => onBegin(partnerOf(fields))}
                   onSaved={(kind) =>

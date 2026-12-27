@@ -40,9 +40,14 @@ and what it will be. The ones with many fields are corrected in their own page (
 
 Only what the AI does has the colors of `components/AiButton`.
 
-The AI has the same button in every page (`components/AdjustWithAi`): it fills in what is being created (`FillWithAi`),
-changes what is open (`AdjustWithAi`), or, without the assistant, is asked for anything about a page (`AskAi`). Only a
-yes, or the button to save, saves something.
+**The assistant already knows the page where it is called** (`components/PlaceChat`). Each page says what is open
+(`usePlace`, through `components/AdjustWithAi`), and the star opens a conversation over it, or beside it on a big screen.
+Its opening is written by the app (`components/Began`): where the person is, what can change and that nothing is saved
+without a yes. A conversation stays about the thing where it began, in the server too, and is only kept after the first
+message. In what is being filled in, what is prepared goes to the form, which is where it is reviewed and saved. Every
+place, with its suggestions, is in `lib/ai-places` and in the texts under `place`.
+
+Without the assistant, the same component shows a button that asks for one thing at a time, with `captures`.
 
 What the AI reads goes on in `lib/readings` while the person uses other pages, or closes the app. A toast and the first
 page say when it is ready, and it is there until it is reviewed.

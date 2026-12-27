@@ -12,13 +12,13 @@ import {
 } from "react";
 import { useTranslation } from "react-i18next";
 import { ApiError, sayError } from "./api";
-import { type ChatEvent, eventReader } from "./chat-events";
+import { type ChatEvent, eventReader, without } from "./chat-events";
 import { useCompany } from "./company";
 import { today } from "./dates";
 import { type Media, fitTogether } from "./media";
 import { useSession } from "./session";
 import { toast } from "./toasts";
-import type { Chat, ChatMessage } from "./types";
+import type { Chat, ChatMessage, Draft } from "./types";
 
 /** A question that was just sent, and what is written of its answer until now */
 export interface Live {
@@ -28,15 +28,26 @@ export interface Live {
   tools: string[];
   /** Why there is no answer */
   problem?: string;
+  from?: From;
+}
+
+/** Where someone was when they asked */
+export interface From {
+  about: string;
+  name: string;
+  /** What is written in the form */
+  draft?: Pick<Draft, "kind" | "fields">;
 }
 
 interface Chats {
   live: Record<string, Live>;
-  say: (chat: string, said: string, media: Media[]) => void;
+  say: (chat: string, said: string, media: Media[], from?: From) => void;
   /** Takes away one that failed, to be written again */
   drop: (chat: string) => void;
   /** The one that is on the screen, whose answer needs no notice */
   look: (chat: string | null) => void;
+  /** The same, over another page */
+  watch: (chat: string | null) => void;
   /** The last one that was open in this visit */
   last: () => string | null;
   settle: (capture: string, position: number, how: "saved" | "left") => void;
@@ -65,6 +76,7 @@ export function ChatsProvider({ children }: { children: ReactNode }) {
   const isHere = useRef(true);
   const open = useRef<string | null>(null);
   const looking = useRef<string | null>(null);
+  const watched = useRef<string | null>(null);
   const isInPage = useRef(false);
   isInPage.current = usePathname() === "/assistant";
 
@@ -86,6 +98,7 @@ export function ChatsProvider({ children }: { children: ReactNode }) {
   const tell = useCallback(
     (chat: string, text: string, tone: "info" | "danger") => {
       if (isInPage.current && looking.current === chat) return;
+      if (watched.current === chat) return;
       toast.show(text, tone, {
         label: t("assistant.see"),
         onPress: () =>
@@ -147,7 +160,7 @@ export function ChatsProvider({ children }: { children: ReactNode }) {
   );
 
   const send = useCallback(
-    async (chat: string, said: string, media: Media[]) => {
+    async (chat: string, said: string, media: Media[], from?: From) => {
       const key = ["company", company, `chats/${chat}`, {}];
       const began = Date.now();
       let isOver = false;
@@ -180,10 +193,16 @@ export function ChatsProvider({ children }: { children: ReactNode }) {
             ...(now ?? {
               id: chat,
               title: said.slice(0, 60),
+              about: from?.about,
+              about_name: from?.name,
               updated_at: event.message.created_at,
             }),
             is_writing: false,
-            messages: [...answered(now?.messages), question, event.message],
+            messages: [
+              ...without(event.replaced, answered(now?.messages)),
+              question,
+              event.message,
+            ],
           }));
           update(chat, () => null);
           tell(chat, t("assistant.arrived"), "info");
@@ -198,6 +217,14 @@ export function ChatsProvider({ children }: { children: ReactNode }) {
         const body = new FormData();
         body.append("text", said);
         body.append("today", today());
+        if (from) {
+          body.append("about", from.about);
+          body.append("about_name", from.name.slice(0, 120));
+        }
+        if (from?.draft) {
+          const draft = { ...from.draft, by_hand: true };
+          body.append("draft", JSON.stringify(draft));
+        }
         for (const { part } of await fitTogether(media)) {
           body.append("files", part as Blob, "file");
         }
@@ -231,18 +258,19 @@ export function ChatsProvider({ children }: { children: ReactNode }) {
   const value = useMemo<Chats>(
     () => ({
       live,
-      say: (chat, said, media) => {
+      say: (chat, said, media, from) => {
         setLive((all) => ({
           ...all,
-          [chat]: { said, media, text: "", tools: [] },
+          [chat]: { said, media, text: "", tools: [], from },
         }));
-        void send(chat, said, media);
+        void send(chat, said, media, from);
       },
       drop: (chat) => update(chat, () => null),
       look: (chat) => {
         looking.current = chat;
         open.current = chat;
       },
+      watch: (chat) => void (watched.current = chat),
       last: () => open.current,
       settle: (capture, position, how) =>
         void request(`/companies/${company}/captures/${capture}/settled`, {

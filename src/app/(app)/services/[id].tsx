@@ -5,6 +5,7 @@ import { AdjustWithAi } from "@/components/AdjustWithAi";
 import { Bill } from "@/components/Bill";
 import { ShareButton } from "@/components/CopyLink";
 import { Plate, SkeletonList, StatusMark } from "@/components/Marks";
+import { useHasAssistant } from "@/components/Places";
 import { ServiceEditor } from "@/components/ServiceEditor";
 import { WhoSees } from "@/components/ShareService";
 import {
@@ -34,6 +35,7 @@ export default function ServicePage() {
   const { t } = useTranslation();
   const { id, edit } = useLocalSearchParams<{ id: string; edit?: string }>();
   const company = useCompany();
+  const hasAssistant = useHasAssistant();
   const service = useService(id);
   const forms = useForms();
   // In the address, so that someone who goes to add a payer comes back to the same place
@@ -46,6 +48,12 @@ export default function ServicePage() {
   const adjusted = (kind: Draft["kind"]) => {
     if (kind === "remove") router.replace("/services");
     else setIsEditing(false);
+  };
+  const known = {
+    about: `services/${id}` as const,
+    name: [data?.form_name, data?.partner_name].filter(Boolean).join(" · "),
+    details: data && `${fullDay(data.date)} · ${money(data.total)}`,
+    onSaved: adjusted,
   };
   return (
     <Screen
@@ -94,6 +102,9 @@ export default function ServicePage() {
           : undefined
       }
     >
+      {hasAssistant && data?.can_edit && !isEditing && (
+        <AdjustWithAi {...known} />
+      )}
       <Fetched query={service} placeholder={<SkeletonList height={150} />}>
         {(one) => (
           <Fetched query={forms} placeholder={<SkeletonList height={150} />}>
@@ -106,12 +117,7 @@ export default function ServicePage() {
                   isSaving={save.isPending}
                   error={save.error}
                   aside={(hasUnsaved) => (
-                    <AdjustWithAi
-                      isShort
-                      hasUnsaved={hasUnsaved}
-                      about={`services/${id}`}
-                      onSaved={adjusted}
-                    />
+                    <AdjustWithAi isShort hasUnsaved={hasUnsaved} {...known} />
                   )}
                   onSave={(body, forget) =>
                     save.mutate(body, {

@@ -130,7 +130,8 @@
         "question": "Qual é a receita deste mês?"
       }
     },
-    "open": "Abrir o assistente"
+    "open": "Abrir o assistente",
+    "filled": "Formulário preenchido. Revise antes de salvar."
   },
   "auth": {
     "pitch": "Simplifique a gestão da sua empresa",
@@ -1211,5 +1212,107 @@
     "name": "Nome da conversa",
     "sure": "Excluir esta conversa? Não será possível recuperá-la. O que já foi salvo na empresa permanece.",
     "untitled": "Conversa sem nome"
+  },
+  "place": {
+    "here": "Você está em: {{type}}",
+    "began": "Esta conversa começou em: {{type}}",
+    "expand": "Abrir em tela cheia",
+    "types": {
+      "service": "Serviço",
+      "expense": "Despesa",
+      "partner": "Pagador",
+      "form": "Tipo de serviço",
+      "new": "Novo registro",
+      "page": "Página",
+      "setting": "Configuração"
+    },
+    "reach": {
+      "one": "Vale só para este registro. Nada é salvo sem a sua confirmação.",
+      "list": "Posso consultar, registrar, alterar ou excluir. Nada é salvo sem a sua confirmação.",
+      "all": "Atenção: vale para toda a empresa. Nada é salvo sem a sua confirmação.",
+      "fill": "Preencho o formulário, e você revisa antes de salvar."
+    },
+    "of": {
+      "service": {
+        "ask": "O que deseja mudar neste serviço?",
+        "one": "O valor correto é…",
+        "two": "Marcar como pago"
+      },
+      "expense": {
+        "ask": "O que deseja mudar nesta despesa?",
+        "one": "O valor correto é…",
+        "two": "Ainda não foi paga"
+      },
+      "partner": {
+        "ask": "O que deseja mudar neste pagador?",
+        "one": "O valor da saída agora é…",
+        "two": "O telefone mudou para…"
+      },
+      "form": {
+        "ask": "O que deseja mudar neste tipo de serviço?",
+        "one": "Adicionar o campo…",
+        "two": "Mudar o nome para…"
+      },
+      "newService": {
+        "ask": "Como foi o serviço?",
+        "one": "Foi para o cliente…",
+        "two": "Foi hoje, de…"
+      },
+      "newExpense": {
+        "ask": "Como foi a despesa?",
+        "one": "Paguei hoje…",
+        "two": "Falta pagar…"
+      },
+      "newPartner": {
+        "ask": "Quem é o pagador e o que foi combinado?",
+        "one": "O nome é…",
+        "two": "O valor da saída é…"
+      },
+      "newForm": {
+        "ask": "Como é este tipo de serviço?",
+        "one": "O nome é…",
+        "two": "O preço é feito por…"
+      },
+      "services": {
+        "ask": "O que você precisa nos serviços?",
+        "one": "Quais serviços falta receber?",
+        "two": "Encontrar o serviço de…"
+      },
+      "expenses": {
+        "ask": "O que você precisa nas despesas?",
+        "one": "O que falta pagar?",
+        "two": "Registrar uma despesa de…"
+      },
+      "partners": {
+        "ask": "O que você precisa nos pagadores?",
+        "one": "Cadastrar o pagador…",
+        "two": "Aumentar os preços em…"
+      },
+      "categories": {
+        "ask": "Que categoria deseja adicionar ou mudar?",
+        "one": "Adicionar a categoria…",
+        "two": "Mudar o nome de…"
+      },
+      "vocabulary": {
+        "ask": "O que devo saber sobre como a empresa escreve?",
+        "one": "A abreviação…",
+        "two": "Remover a explicação de…"
+      },
+      "company": {
+        "ask": "O que deseja mudar nos dados da empresa?",
+        "one": "O telefone mudou para…",
+        "two": "A cidade agora é…"
+      },
+      "team": {
+        "ask": "O que você precisa na equipe?",
+        "one": "Convidar…",
+        "two": "Quem tem acesso à empresa?"
+      },
+      "history": {
+        "ask": "O que você procura no histórico?",
+        "one": "O que mudou hoje?",
+        "two": "Restaurar…"
+      }
+    }
   }
 }
