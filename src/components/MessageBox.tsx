@@ -17,7 +17,7 @@ import {
 import type { Media } from "@/lib/media";
 import { font, useIsWide, useTheme } from "@/lib/theme";
 import { toast } from "@/lib/toasts";
-import { typing, stayStill } from "@/lib/typing";
+import { typing } from "@/lib/typing";
 import { GLOW } from "./AiButton";
 import { MediaButtons, type MediaInput, Pulse } from "./MediaButtons";
 import { softOpacity, useSmooth } from "./motion";
@@ -57,7 +57,6 @@ export function MessageBox({
   const [isPlain] = useState(needsPlainField);
   const [focused, setFocused] = useState(false);
   const field = useRef<ComponentRef<typeof TextInput>>(null);
-  useEffect(() => stayStill(field.current), []);
   // Leaving the page isn't always leaving the field first
   useEffect(() => () => typing.end(), []);
   useEffect(() => {

@@ -21,7 +21,7 @@ import More from "@/pages/More";
 import Services from "@/pages/Services";
 import { ExpenseList } from "./ExpenseList";
 import { IN_BAR } from "./Navigation";
-import { MOVE_MS, isStill } from "./motion";
+import { isStill } from "./motion";
 import { useSections } from "./Places";
 
 const PAGES: Record<string, ComponentType> = {
@@ -83,7 +83,13 @@ function movesAlone(from: Element, until: Element): boolean {
   return false;
 }
 
-const EASE = "cubic-bezier(0.32, 0.72, 0, 1)";
+/** A whole page goes further than anything else, so it takes longer */
+const SLIDE_MS = 480;
+/** It begins and ends slowly. What a finger let go is already moving, and only slows down */
+const EASE = {
+  begins: "cubic-bezier(0.45, 0.05, 0.15, 1)",
+  goesOn: "cubic-bezier(0.22, 0.7, 0.2, 1)",
+};
 
 /**
  * On a phone, the pages of the menu are side by side: pressing one or dragging with a
@@ -103,10 +109,11 @@ export function Track({ children }: { children: ReactNode }) {
   const node = () => track.current as unknown as HTMLElement | null;
 
   const put = (x: number, isSmooth: boolean) => {
+    const ease = place.current ? EASE.goesOn : EASE.begins;
     place.current = x;
     const { style } = node() ?? {};
     if (!style) return;
-    style.transition = isSmooth ? `transform ${MOVE_MS}ms ${EASE}` : "none";
+    style.transition = isSmooth ? `transform ${SLIDE_MS}ms ${ease}` : "none";
     // At rest without any, so that something inside can cover the whole screen
     style.transform = x || isSmooth ? `translateX(${x}px)` : "none";
   };
@@ -145,7 +152,7 @@ export function Track({ children }: { children: ReactNode }) {
     put(place.current, false);
     void element.offsetWidth;
     put(-goesTo.side * element.clientWidth, true);
-    timer.current = setTimeout(() => setShown({ path }), MOVE_MS + 20);
+    timer.current = setTimeout(() => setShown({ path }), SLIDE_MS + 20);
     return () => {
       clearTimeout(timer.current);
       // From the one that came in: nothing at the end, and what is left in the middle
@@ -228,7 +235,7 @@ export function Track({ children }: { children: ReactNode }) {
         return;
       }
       put(0, !isStill());
-      timer.current = setTimeout(() => setShown({ path }), MOVE_MS + 20);
+      timer.current = setTimeout(() => setShown({ path }), SLIDE_MS + 20);
     };
     element.addEventListener("touchstart", start, { passive: true });
     element.addEventListener("touchmove", move, { passive: false });
