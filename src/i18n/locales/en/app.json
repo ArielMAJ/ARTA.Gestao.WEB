@@ -749,7 +749,6 @@
       "people_other": "{{count}} users",
       "more_one": "{{count}} more user",
       "more_other": "{{count}} more users",
-      "balance": "Balance: {{amount}}",
       "today": "Today, {{time}}",
       "used": "used this month",
       "free": "{{used}} of {{all}} free used",
@@ -1134,7 +1133,9 @@
     "count_other": "{{count}} uses",
     "none": "No usage this month",
     "noneText": "AI readings and questions show here.",
-    "mcp": "{{price}} for every 10 calls made by connected apps."
+    "mcp": "{{price}} for every 10 calls made by connected apps.",
+    "inMonth_one": "use this month",
+    "inMonth_other": "uses this month"
   },
   "chats": {
     "title": "Conversations",
