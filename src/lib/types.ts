@@ -10,9 +10,14 @@ export const STATUSES: Status[] = [
   "cancelled",
 ];
 
+/** Only changes the words and the plan that is suggested */
+export type Kind = "personal" | "company";
+
 export interface Company {
   id: string;
-  cnpj: string;
+  kind: Kind;
+  /** Of any country. Empty for who isn't an admin */
+  tax_id: string;
   name: string;
   phone: string;
   city: string;
@@ -470,7 +475,9 @@ export interface Feature extends FeatureRules {
 
 export interface AdminCompany {
   id: string;
-  cnpj: string;
+  kind: Kind;
+  /** Of any country. Empty for who isn't an admin */
+  tax_id: string;
   name: string;
   currency: string;
   people: number;

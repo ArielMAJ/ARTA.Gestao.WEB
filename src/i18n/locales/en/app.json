@@ -39,6 +39,7 @@
     "add": "New entry",
     "assistant": "Assistant",
     "company": "My company",
+    "company_personal": "My space",
     "connections": "Integrations",
     "expenses": "Expenses",
     "home": "Home",
@@ -256,23 +257,37 @@
     "graphite": "Graphite"
   },
   "company": {
-    "first": "Company registration",
-    "firstText": "{{name}}, register the company to begin. To join an existing one, request an invitation from its administrator.",
-    "cnpj": "CNPJ",
+    "first": "First access",
+    "firstText": "{{name}}, enter the details to begin. To join an existing company, request an invitation from its administrator.",
+    "use": "How you will use it",
+    "kinds": {
+      "personal": "For myself",
+      "personalText": "Personal use or self-employed work.",
+      "company": "For my company",
+      "companyText": "With the name of the company and its team, if any."
+    },
+    "taxId": "Tax ID (optional)",
+    "taxIdTitle": "Tax ID",
+    "taxIdHint": "Used for identification and to control the free trial. Tax IDs of any country are accepted, and only administrators can view them.",
     "name": "Company name",
+    "name_personal": "Space name",
     "nameHint": "Name displayed in the system.",
     "color": "Company color",
+    "color_personal": "Space color",
     "phone": "Phone",
     "city": "City",
     "create": "Register company",
+    "create_personal": "Create space",
     "beginWith": "Initial setup",
     "beginHint": "Suggested fields and calculations, which can be changed at any time.",
-    "add": "Register another company",
-    "mine": "My companies",
+    "add": "New company or personal space",
+    "mine": "My companies and spaces",
     "change": "{{name}}. Change company",
     "stopVisit": "Exit {{name}}",
     "currency": "Currency",
-    "deleted": "Deleted companies"
+    "searchCurrency": "Search currency",
+    "noCurrency": "No currency found.",
+    "deleted": "Deleted companies and spaces"
   },
   "templates": {
     "towing": "Towing and taxi",
@@ -540,7 +555,7 @@
     "subtitle": "Companies, features and AI usage.",
     "companies": "Companies",
     "visitText": "Read-only access. Each access is recorded.",
-    "search": "Search by name or CNPJ",
+    "search": "Search by name or tax ID",
     "noneFound": "No company found.",
     "look": "View",
     "limits": "Limits of {{name}}",
@@ -694,6 +709,7 @@
     },
     "areas": {
       "details": "Company details",
+      "details_personal": "Space details",
       "team": "Team",
       "partners": "Payers",
       "forms": "Service types",
@@ -709,10 +725,13 @@
     "newCategory": "New category",
     "removeCategory": "Remove {{name}}",
     "delete": "Delete company",
+    "delete_personal": "Delete space",
     "deleteForever": "Delete permanently",
     "deleteAbout": "Ends the access of all users. The company can be restored.",
+    "deleteAbout_personal": "Ends everyone's access. The space can be restored.",
     "deleteText": "All users will lose access to {{name}}. The company can be restored later, in the list of companies.",
-    "writeCnpj": "Enter {{cnpj}} to confirm",
+    "deleteText_personal": "All users will lose access to {{name}}. The space can be restored later, in the list of companies and spaces.",
+    "writeName": "Enter {{name}} to confirm",
     "eraseText": "All data of {{name}} will be permanently deleted, including services, expenses, prices and users. This action cannot be undone.",
     "facts": {
       "rates_one": "{{count}} with agreed prices",
@@ -1031,6 +1050,8 @@
       "city": "City",
       "color": "Color",
       "currency": "Currency",
+      "kind": "Use",
+      "tax_id": "Tax ID",
       "role": "Access level",
       "price": "Price item"
     },
@@ -1079,7 +1100,11 @@
       "month": "Last 30 days",
       "custom": "Custom"
     },
-    "customHint": "Enter the start and end dates."
+    "customHint": "Enter the start and end dates.",
+    "kinds": {
+      "personal": "Personal",
+      "company": "Company"
+    }
   },
   "form": {
     "pending_one": "Pending field: {{names}}.",
@@ -1292,7 +1317,9 @@
     "eachMonth": "per month",
     "each6": "every 6 months",
     "billed1": "Billed every month, per company.",
+    "billed1_personal": "Billed every month.",
     "billed6": "Billed every 6 months, per company.",
+    "billed6_personal": "Billed every 6 months.",
     "free_one": "{{count}} month free.",
     "free_other": "{{count}} months free.",
     "try": "Try {{plan}}",

@@ -23,9 +23,11 @@ export function What({ change }: { change: Change }) {
       case "role":
         return t(`roles.${value as "staff"}`);
       default:
-        return change.field === "color"
-          ? t(`colors.${value as "blue"}`)
-          : value;
+        if (change.field === "color") return t(`colors.${value as "blue"}`);
+        if (change.field === "kind") {
+          return t(`history.kinds.${value as "company"}`);
+        }
+        return value;
     }
   };
   const label =

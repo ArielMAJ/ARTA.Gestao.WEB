@@ -39,6 +39,7 @@
     "add": "Nuevo registro",
     "assistant": "Asistente",
     "company": "Mi empresa",
+    "company_personal": "Mi espacio",
     "connections": "Integraciones",
     "expenses": "Gastos",
     "home": "Inicio",
@@ -256,23 +257,37 @@
     "graphite": "Grafito"
   },
   "company": {
-    "first": "Registro de la empresa",
-    "firstText": "{{name}}, registre la empresa para comenzar. Para acceder a una existente, solicite una invitación al administrador.",
-    "cnpj": "CNPJ",
+    "first": "Primer acceso",
+    "firstText": "{{name}}, complete los datos para comenzar. Para acceder a una empresa ya existente, solicite una invitación al administrador.",
+    "use": "Cómo lo va a usar",
+    "kinds": {
+      "personal": "Para mí",
+      "personalText": "Uso personal o trabajo por cuenta propia.",
+      "company": "Para mi empresa",
+      "companyText": "Con el nombre de la empresa y, si lo hay, el equipo."
+    },
+    "taxId": "Identificación fiscal (opcional)",
+    "taxIdTitle": "Identificación fiscal",
+    "taxIdHint": "Se usa para la identificación y el control de la prueba gratuita. Se aceptan documentos de cualquier país, visibles solo para administradores.",
     "name": "Nombre de la empresa",
+    "name_personal": "Nombre del espacio",
     "nameHint": "Nombre que se muestra en el sistema.",
     "color": "Color de la empresa",
+    "color_personal": "Color del espacio",
     "phone": "Teléfono",
     "city": "Ciudad",
     "create": "Registrar empresa",
+    "create_personal": "Crear espacio",
     "beginWith": "Configuración inicial",
     "beginHint": "Campos y cálculos sugeridos, que se pueden modificar en cualquier momento.",
-    "add": "Registrar otra empresa",
-    "mine": "Mis empresas",
+    "add": "Nueva empresa o espacio personal",
+    "mine": "Mis empresas y espacios",
     "change": "{{name}}. Cambiar de empresa",
     "stopVisit": "Salir de {{name}}",
     "currency": "Moneda",
-    "deleted": "Empresas eliminadas"
+    "searchCurrency": "Buscar moneda",
+    "noCurrency": "No se encontró ninguna moneda.",
+    "deleted": "Empresas y espacios eliminados"
   },
   "templates": {
     "towing": "Grúa y taxi",
@@ -540,7 +555,7 @@
     "subtitle": "Empresas, funciones y uso de la IA.",
     "companies": "Empresas",
     "visitText": "Acceso solo de consulta. Cada acceso queda registrado.",
-    "search": "Buscar por nombre o CNPJ",
+    "search": "Buscar por nombre o identificación fiscal",
     "noneFound": "Ninguna empresa encontrada.",
     "look": "Consultar",
     "limits": "Límites de {{name}}",
@@ -695,6 +710,7 @@
     },
     "areas": {
       "details": "Datos de la empresa",
+      "details_personal": "Datos del espacio",
       "team": "Equipo",
       "partners": "Pagadores",
       "forms": "Tipos de servicio",
@@ -710,10 +726,13 @@
     "newCategory": "Nueva categoría",
     "removeCategory": "Quitar {{name}}",
     "delete": "Eliminar empresa",
+    "delete_personal": "Eliminar espacio",
     "deleteForever": "Eliminar definitivamente",
     "deleteAbout": "Finaliza el acceso de todos. La empresa podrá restaurarse.",
+    "deleteAbout_personal": "Finaliza el acceso de todos. El espacio podrá restaurarse.",
     "deleteText": "Todos los usuarios perderán el acceso a {{name}}. La empresa podrá restaurarse posteriormente, en la lista de empresas.",
-    "writeCnpj": "Escriba {{cnpj}} para confirmar",
+    "deleteText_personal": "Todos los usuarios perderán el acceso a {{name}}. El espacio podrá restaurarse posteriormente, en la lista de empresas y espacios.",
+    "writeName": "Escriba {{name}} para confirmar",
     "eraseText": "Todos los datos de {{name}} se eliminarán definitivamente, incluidos servicios, gastos, precios y usuarios. Esta acción no se puede deshacer.",
     "facts": {
       "rates_one": "{{count}} con precios acordados",
@@ -1034,6 +1053,8 @@
       "city": "Ciudad",
       "color": "Color",
       "currency": "Moneda",
+      "kind": "Uso",
+      "tax_id": "Identificación fiscal",
       "role": "Nivel de acceso",
       "price": "Ítem del cálculo"
     },
@@ -1082,7 +1103,11 @@
       "month": "Últimos 30 días",
       "custom": "Personalizado"
     },
-    "customHint": "Indique las fechas de inicio y de fin."
+    "customHint": "Indique las fechas de inicio y de fin.",
+    "kinds": {
+      "personal": "Personal",
+      "company": "Empresa"
+    }
   },
   "form": {
     "pending_one": "Campo pendiente: {{names}}.",
@@ -1295,7 +1320,9 @@
     "eachMonth": "por mes",
     "each6": "cada 6 meses",
     "billed1": "Se cobra cada mes, por empresa.",
+    "billed1_personal": "Se cobra cada mes.",
     "billed6": "Se cobra cada 6 meses, por empresa.",
+    "billed6_personal": "Se cobra cada 6 meses.",
     "free_one": "{{count}} mes gratis.",
     "free_other": "{{count}} meses gratis.",
     "try": "Probar {{plan}}",
