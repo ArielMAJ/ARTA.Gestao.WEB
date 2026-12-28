@@ -21,8 +21,6 @@ interface Current {
   company: Company | null;
   isReady: boolean;
   open: (id: string) => void;
-  /** Someone who takes care of the platform looks at a company that isn't theirs */
-  visit: (company: Company | null) => void;
 }
 
 const CompanyContext = createContext<Current | null>(null);
@@ -39,10 +37,8 @@ export function CompanyProvider({ children }: { children: ReactNode }) {
   const me = useMe();
   /** undefined until it is read */
   const [saved, setSaved] = useState<string | null>();
-  const [visited, setVisited] = useState<Company | null>(null);
   const key = `gestao.company.${account}`;
   useEffect(() => {
-    setVisited(null);
     setSaved(undefined);
     settings
       .read(key)
@@ -51,8 +47,7 @@ export function CompanyProvider({ children }: { children: ReactNode }) {
   }, [key]);
 
   const mine = me.data?.companies;
-  const company =
-    visited ?? mine?.find(({ id }) => id === saved) ?? mine?.[0] ?? null;
+  const company = mine?.find(({ id }) => id === saved) ?? mine?.[0] ?? null;
   const name = company?.name;
   // Before the pages inside of it are drawn
   setCurrency(company?.currency ?? "BRL");
@@ -68,11 +63,9 @@ export function CompanyProvider({ children }: { children: ReactNode }) {
       company: isReady ? company : null,
       isReady,
       open: (id: string) => {
-        setVisited(null);
         setSaved(id);
         settings.save(key, id).catch(() => null);
       },
-      visit: setVisited,
     }),
     [company, isReady, key]
   );

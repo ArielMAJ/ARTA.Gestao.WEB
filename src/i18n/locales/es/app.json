@@ -46,7 +46,6 @@
     "home": "Inicio",
     "logOut": "Cerrar sesión",
     "more": "Menú",
-    "platform": "Plataforma",
     "services": "Servicios",
     "assistantHint": "Mantenga presionado para grabar un audio.",
     "support": "Soporte"
@@ -288,7 +287,6 @@
     "add": "Nueva empresa o espacio personal",
     "mine": "Mis empresas y espacios",
     "change": "{{name}}. Cambiar de empresa",
-    "stopVisit": "Salir de {{name}}",
     "currency": "Moneda",
     "searchCurrency": "Buscar moneda",
     "noCurrency": "No se encontró ninguna moneda.",
@@ -304,11 +302,9 @@
     "admin": "Administrador",
     "manager": "Acceso total",
     "staff": "Acceso restringido",
-    "platform": "Consulta de la plataforma, solo lectura",
     "adminText": "Consulta y modifica todo, incluidos los datos de la empresa y el equipo.",
     "managerText": "Consulta y modifica todos los servicios, gastos y precios. No modifica los datos de la empresa, los tipos de servicio ni las categorías de gasto.",
-    "staffText": "Consulta solo sus propios registros y los servicios compartidos.",
-    "platformText": "Consulta todo, sin permiso para modificar."
+    "staffText": "Consulta solo sus propios registros y los servicios compartidos."
   },
   "status": {
     "scheduled": "Agendado",
@@ -380,52 +376,6 @@
   },
   "fields": {
     "dateExample": "dd/mm/aaaa"
-  },
-  "features": {
-    "title": "Funciones",
-    "tip": "Las funciones desactivadas no se muestran a los usuarios.",
-    "change": "Modificar {{name}}",
-    "turnedOn": "Activado",
-    "turnedOnHint": "Cuando está desactivado, se aplica a todos. Las demás opciones se conservan.",
-    "whoHasIt": "Disponibilidad",
-    "whoHasItTip": "Se recomienda una liberación gradual.",
-    "everyone": "Todos",
-    "percentage": "Porcentaje",
-    "chosen": "Seleccionados",
-    "share": "Usuarios (%)",
-    "shareTip": "Al aumentar el porcentaje, quienes ya tienen acceso lo conservan.",
-    "always": "Siempre activado para",
-    "never": "Nunca activado para",
-    "nameOrEmail": "Correo",
-    "inOther": "Ya figura en la otra lista.",
-    "removeOne": "Quitar {{email}}",
-    "lastChanges": "Historial de cambios",
-    "neverChanged": "Sin cambios.",
-    "changeText": "{{what}}, por {{who}} el {{date}}",
-    "off": "Desactivado",
-    "onEveryone": "Activado para todos",
-    "onNobody": "Sin usuarios activados",
-    "onSome": "Activado para {{groups}}",
-    "both": "{{one}} y {{other}}",
-    "shareOf": "{{share}}% de los usuarios",
-    "chosenCount_one": "{{count}} seleccionado",
-    "chosenCount_other": "{{count}} seleccionados",
-    "except_one": "{{who}}, excepto {{count}}",
-    "except_other": "{{who}}, excepto {{count}}",
-    "names": {
-      "emails": "Correos",
-      "ai-assistant": "Asistente",
-      "mcp": "Integraciones (MCP)",
-      "plans": "Planes",
-      "support": "Soporte"
-    },
-    "descriptions": {
-      "emails": "Envía confirmaciones de cuenta, restablecimientos de contraseña, invitaciones y avisos de uso compartido. Cuando está desactivado, no se exige confirmar el correo y las invitaciones se envían por enlace.",
-      "ai-assistant": "Lee fotos y audios, responde preguntas sobre los datos de la empresa y prepara registros. Cada pregunta tiene costo.",
-      "mcp": "Permite el acceso a los datos de la empresa desde Claude, Gemini y otras aplicaciones. Cuando está desactivado, todas las integraciones se interrumpen de inmediato.",
-      "plans": "Muestra los planes, las barras de consumo y los créditos adicionales de la empresa.",
-      "support": "Los usuarios abren solicitudes de soporte y siguen su avance. Solo en los planes con soporte."
-    }
   },
   "forms": {
     "add": "Nuevo tipo de servicio",
@@ -555,113 +505,6 @@
     "noneText": "Los precios acordados se aplican automáticamente a los servicios.",
     "pricesText": "Se aplican automáticamente a los servicios. Deje en blanco los precios variables.",
     "prices": "Precios acordados"
-  },
-  "platform": {
-    "subtitle": "Empresas, funciones y uso de la IA.",
-    "companies": "Empresas",
-    "visitText": "Acceso solo de consulta. Cada acceso queda registrado.",
-    "search": "Buscar por nombre o identificación fiscal",
-    "noneFound": "Ninguna empresa encontrada.",
-    "look": "Consultar",
-    "limits": "Límites de {{name}}",
-    "peopleCount_one": "{{count}} usuario",
-    "peopleCount_other": "{{count}} usuarios",
-    "aiUse_one": "{{count}} uso de la IA, {{cost}}",
-    "aiUse_other": "{{count}} usos de la IA, {{cost}}",
-    "suspended": "suspendida",
-    "suspend": "Suspender",
-    "suspendHint": "Bloquea el acceso de todos los usuarios de la empresa.",
-    "aiLimit": "Límite diario de la IA",
-    "aiLimitHint": "En blanco, se aplica el límite predeterminado.",
-    "ai": "Calidad y costo de la IA",
-    "aiText": "Últimos {{days}} días.",
-    "noUse": "Ningún uso registrado.",
-    "untouched_one": "{{share}}% de {{count}} lectura guardada sin correcciones",
-    "untouched_other": "{{share}}% de {{count}} lecturas guardadas sin correcciones",
-    "corrected": "Campos más corregidos (corregidos / leídos)",
-    "totals": {
-      "companies": "Empresas",
-      "people": "Usuarios",
-      "active_people": "Activos en 30 días",
-      "services": "Servicios",
-      "services_by_ai": "Registrados con IA"
-    },
-    "tasks": {
-      "capture": "Lectura",
-      "assistant": "Asistente"
-    },
-    "metrics": {
-      "calls": "Solicitudes",
-      "cost": "Costo",
-      "costEach": "Costo por solicitud",
-      "half": "Tiempo, mediana",
-      "slow": "Tiempo, 95%",
-      "speed": "Tokens por segundo",
-      "failed": "Fallas",
-      "fallback": "Modelo de reserva"
-    },
-    "credits": "Créditos de IA",
-    "creditsText": "Créditos concedidos y costo de cada uso. Los cambios tienen efecto inmediato.",
-    "usedToday_zero": "Ningún crédito utilizado hoy.",
-    "usedToday_one": "{{count}} crédito utilizado hoy.",
-    "usedToday_other": "{{count}} créditos utilizados hoy.",
-    "starting": "Créditos iniciales",
-    "startingHint": "Se conceden una sola vez a cada persona que registra una empresa.",
-    "allowance": "Créditos gratuitos recurrentes",
-    "allowanceHint": "Se utilizan antes que los demás. Cero para ninguno.",
-    "period": "Renovación",
-    "periods": {
-      "day": "Diaria",
-      "week": "Semanal",
-      "month": "Mensual"
-    },
-    "ownerLimit": "Límite diario por empresa",
-    "allLimit": "Límite diario de la plataforma",
-    "allLimitHint": "Controla el costo total de la IA. En blanco para ilimitado.",
-    "prices": "Créditos por uso",
-    "wrongAmount": "Indique un número entero de hasta 1.000.000.",
-    "has": "{{credits}} créditos y {{free}} gratuitos. Utilizados hoy: {{today}}.",
-    "amount": "Créditos",
-    "give": "Agregar",
-    "take": "Quitar",
-    "ownAllowance": "Créditos gratuitos de esta empresa",
-    "ownLimit": "Límite diario de esta empresa",
-    "usualHint": "En blanco, se aplica la configuración general.",
-    "unlimited": "Ilimitado",
-    "unlimitedHint": "El uso solo se contabiliza.",
-    "saveCredits": "Guardar límites",
-    "uploads": "Límites de envío a la IA",
-    "uploadsText": "Se aplican a todas las empresas. El audio que supere la duración máxima se corta. Los cambios se aplican en hasta 15 segundos.",
-    "saveUploads": "Guardar límites de envío",
-    "uploadsSaved": "Límites de envío actualizados.",
-    "between": "Ingrese un valor de {{least}} a {{most}}.",
-    "shortIsLonger": "Debe ser menor o igual a la duración máxima.",
-    "upload": {
-      "short_audio": "Audio corto, hasta (segundos)",
-      "longest_audio": "Duración máxima del audio (segundos)",
-      "photo_mb": "Tamaño máximo de la foto (MB)",
-      "files": "Archivos por envío",
-      "mcp_daily": "Consultas de integraciones por día, por empresa"
-    },
-    "usedMoney": "Utilizado hoy: {{amount}}.",
-    "wrongMoney": "Ingrese un valor de hasta 10.000,00.",
-    "holds": "Valor reservado antes de cada uso (aproximado, visible para las empresas)",
-    "hasMoney": "Saldo de {{credits}}, más {{free}} gratuitos. Utilizado hoy: {{today}}.",
-    "amountMoney": "Valor",
-    "metered": "Cobro por consumo",
-    "meteredText": "Valor cobrado: mínimo + costo del modelo × cotización del dólar × multiplicador, redondeado hacia arriba. Solo los administradores de la plataforma ven estos números.",
-    "meter": {
-      "rate": "Cotización del dólar",
-      "times": "Multiplicador del costo",
-      "minimum": "Mínimo por uso",
-      "step": "Redondear a múltiplos de",
-      "most": "Máximo por uso"
-    },
-    "meterExample": "Un uso que cuesta {{cost}} se cobra {{price}}.",
-    "meterWrong": "Verifique los valores del cobro por consumo.",
-    "session": "Por persona en 5 horas",
-    "sessionHint": "El máximo de los créditos recurrentes que una persona utiliza en 5 horas. En blanco para no limitar.",
-    "ownerLimitHint": "Solo se aplica cuando no hay límite por sesión. En blanco para ilimitado."
   },
   "preferences": {
     "title": "Idioma y apariencia",
@@ -982,7 +825,8 @@
       "left": "Desvinculación",
       "logged_in": "Acceso",
       "shared": "Uso compartido",
-      "exported": "Exportación"
+      "exported": "Exportación",
+      "visited": "Acceso de soporte"
     },
     "did": {
       "services": {
@@ -1031,7 +875,8 @@
         "removed": "revocó una integración"
       },
       "logins": {
-        "logged_in": "accedió al sistema"
+        "logged_in": "accedió al sistema",
+        "visited": "abrió la aplicación"
       }
     },
     "fields": {
@@ -1098,7 +943,8 @@
       "left": "Usuario que salió de la empresa por cuenta propia.",
       "logged_in": "Usuario que ingresó al sistema.",
       "shared": "Cambio de quién puede ver un servicio.",
-      "exported": "Datos descargados en una hoja de cálculo."
+      "exported": "Datos descargados en una hoja de cálculo.",
+      "visited": "Soporte ARTA que abrió la aplicación como un usuario."
     },
     "periods": {
       "all": "Todo el período",
@@ -1108,6 +954,9 @@
       "custom": "Personalizado"
     },
     "customHint": "Indique las fechas de inicio y de fin.",
+    "bySupport": "Soporte ARTA, en nombre de {{name}}",
+    "onlyLooked": "Solo visualización",
+    "couldChange": "Con permiso para modificar",
     "kinds": {
       "personal": "Personal",
       "company": "Empresa"
@@ -1603,5 +1452,22 @@
   "confirm": {
     "title": "Confirmación",
     "subtitle": "Solicitud preparada por una integración. Nada cambia sin su confirmación."
+  },
+  "visit": {
+    "title": "Abrir como usuario",
+    "opening": "Abriendo…",
+    "again": "Cierre esta pestaña y ábrala nuevamente desde el backoffice.",
+    "over": "Acceso finalizado",
+    "close": "Esta pestaña puede cerrarse.",
+    "end": "Finalizar",
+    "left": "Tiempo restante: {{time}}",
+    "long": {
+      "see": "Está viendo como este usuario. Solo visualización.",
+      "change": "Está viendo como este usuario. Cambios permitidos."
+    },
+    "short": {
+      "see": "solo ver",
+      "change": "ver y modificar"
+    }
   }
 }

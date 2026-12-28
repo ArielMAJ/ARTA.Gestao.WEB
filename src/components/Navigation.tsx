@@ -24,11 +24,10 @@ import { Avatar, Button, Icon, type IconName, Sheet, Text } from "./ui";
 export function CompanyButton({ onSide }: { onSide?: boolean }) {
   const { t } = useTranslation();
   const theme = useTheme();
-  const { company, open, visit } = useCompanies();
+  const { company, open } = useCompanies();
   const mine = useMe().data?.companies ?? [];
   const [choosing, setChoosing] = useState(false);
   if (!company) return null;
-  const isVisit = company.role === "platform";
   const choose = (next: Company) => {
     setChoosing(false);
     open(next.id);
@@ -63,7 +62,7 @@ export function CompanyButton({ onSide }: { onSide?: boolean }) {
           >
             {company.name}
           </Text>
-          {(isVisit || company.role !== "admin") && (
+          {company.role !== "admin" && (
             <Text
               kind="small"
               style={{ color: onSide ? theme.onSideQuiet : theme.muted }}
@@ -92,17 +91,6 @@ export function CompanyButton({ onSide }: { onSide?: boolean }) {
           />
         }
       >
-        {isVisit && (
-          <Button
-            icon="log-out"
-            label={t("company.stopVisit", { name: company.name })}
-            onPress={() => {
-              visit(null);
-              setChoosing(false);
-              router.navigate("/platform");
-            }}
-          />
-        )}
         {mine.map((one) => (
           <Pressable
             key={one.id}
@@ -142,7 +130,6 @@ function SideMenu() {
   const insets = useSafeAreaInsets();
   const { logout } = useSession();
   const user = useMe().data;
-  const { canWrite } = useRights();
   const hasAssistant = useHasAssistant();
   // Its button is over the others
   const sections = useSections().filter((one) => one !== "assistant");
@@ -169,7 +156,7 @@ function SideMenu() {
       {hasAssistant && (
         <AiButton wide label={t("nav.assistant")} onPress={openAssistant} />
       )}
-      {canWrite && !hasAssistant && (
+      {!hasAssistant && (
         <Button
           kind="main"
           icon="plus"
@@ -196,8 +183,6 @@ function SideMenu() {
                   minHeight: 44,
                   paddingHorizontal: 12,
                 },
-                // Not of the company, but of all of them
-                section === "platform" && { marginTop: 12 },
                 cell(isCurrent || pressed),
               ]}
             >
@@ -339,7 +324,6 @@ function BottomBar() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const path = usePathname();
-  const { canWrite } = useRights();
   const hasAssistant = useHasAssistant();
   const hasNews = useHasNews();
   const { openMenu, openAssistant, talk } = useAdd();
@@ -404,7 +388,7 @@ function BottomBar() {
         onHold={talk}
       />
     );
-  } else if (canWrite) {
+  } else {
     tabs.splice(
       2,
       0,

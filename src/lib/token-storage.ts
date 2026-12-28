@@ -5,6 +5,9 @@ const ENDED = "gestao.ended";
 
 /** Phones: the system's protected storage. The web has its own file. */
 export const tokenStorage = {
+  /** Support only opens the app as a user in a browser */
+  isVisit: () => false,
+  saveVisit: async (_token: string) => undefined,
   read: () => SecureStore.getItemAsync(KEY),
   save: async (token: string) => {
     await SecureStore.setItemAsync(KEY, token);

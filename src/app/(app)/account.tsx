@@ -15,12 +15,11 @@ export default function Account() {
   const { t } = useTranslation();
   const user = useMe().data!;
   const { request, logout } = useSession();
-  const { company, visit } = useCompanies();
+  const { company } = useCompanies();
   const queries = useQueryClient();
   const hasConnections = useHasConnections();
   const hasEmails = useFeature("emails");
   const [isLeaving, setIsLeaving] = useState(false);
-  const isMember = company && company.role !== "platform";
   // Who has none adds it with the other ways to log in, and doesn't change it
   const hasPassword = useConnected().data?.has_password !== false;
   const change = useAskPassword(user.email);
@@ -29,10 +28,7 @@ export default function Account() {
       request(`/companies/${company!.id}/team/${user.id}`, {
         method: "DELETE",
       }),
-    onSuccess: () => {
-      visit(null);
-      return queries.invalidateQueries({ queryKey: ["me"] });
-    },
+    onSuccess: () => queries.invalidateQueries({ queryKey: ["me"] }),
     onSettled: () => setIsLeaving(false),
   });
   return (
@@ -66,7 +62,7 @@ export default function Account() {
         <Text kind="heading">{t("preferences.title")}</Text>
         <Preferences />
       </Panel>
-      {isMember && (
+      {company && (
         <Panel>
           <Text kind="heading">{company.name}</Text>
           <Text tone="muted">
