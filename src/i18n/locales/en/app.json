@@ -272,7 +272,7 @@
     },
     "taxId": "Tax ID (optional)",
     "taxIdTitle": "Tax ID",
-    "taxIdHint": "Used for identification and to control the free trial. Tax IDs of any country are accepted, and only administrators can view them.",
+    "taxIdHint": "Identifies your company. Documents from any country are accepted.",
     "name": "Company name",
     "name_personal": "Space name",
     "nameHint": "Name displayed in the system.",
@@ -290,7 +290,8 @@
     "currency": "Currency",
     "searchCurrency": "Search currency",
     "noCurrency": "No currency found.",
-    "deleted": "Deleted companies and spaces"
+    "deleted": "Deleted companies and spaces",
+    "taxIdHint_personal": "Identifies your space. Documents from any country are accepted."
   },
   "templates": {
     "towing": "Towing and taxi",
@@ -1134,7 +1135,7 @@
     "people": "By person, this week",
     "someone": "Removed person",
     "nobody": "No usage this week.",
-    "onlySeen": "Visible only to administrators.",
+    "onlySeen": "How much of the weekly limit each person used.",
     "more": "What uses the most",
     "moreText": "Long conversations and large files use more. Start a new conversation for each subject.",
     "over": {

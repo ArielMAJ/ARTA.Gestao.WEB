@@ -272,7 +272,7 @@
     },
     "taxId": "Identificación fiscal (opcional)",
     "taxIdTitle": "Identificación fiscal",
-    "taxIdHint": "Se usa para la identificación y el control de la prueba gratuita. Se aceptan documentos de cualquier país, visibles solo para administradores.",
+    "taxIdHint": "Identifica su empresa. Se aceptan documentos de cualquier país.",
     "name": "Nombre de la empresa",
     "name_personal": "Nombre del espacio",
     "nameHint": "Nombre que se muestra en el sistema.",
@@ -290,7 +290,8 @@
     "currency": "Moneda",
     "searchCurrency": "Buscar moneda",
     "noCurrency": "No se encontró ninguna moneda.",
-    "deleted": "Empresas y espacios eliminados"
+    "deleted": "Empresas y espacios eliminados",
+    "taxIdHint_personal": "Identifica su espacio. Se aceptan documentos de cualquier país."
   },
   "templates": {
     "towing": "Grúa y taxi",
@@ -1136,7 +1137,7 @@
     "people": "Por persona, esta semana",
     "someone": "Persona eliminada",
     "nobody": "Sin uso esta semana.",
-    "onlySeen": "Visible solo para administradores.",
+    "onlySeen": "Cuánto utilizó cada persona del límite de la semana.",
     "more": "Qué consume más",
     "moreText": "Las conversaciones largas y los archivos grandes utilizan más. Inicie una conversación nueva para cada tema.",
     "over": {
