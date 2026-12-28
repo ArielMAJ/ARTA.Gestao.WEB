@@ -20,12 +20,13 @@ import {
   nextForAi,
   nextMonth,
 } from "@/lib/plans";
+import { Actions } from "./Actions";
 import { SkeletonList } from "./Marks";
 import { Leaving } from "./motion";
 import { useSpending } from "./PlanLimits";
 import { LimitTable } from "./PlanParts";
 import { Failed } from "./Toasts";
-import { Button, Sheet, Text } from "./ui";
+import { Sheet, Text } from "./ui";
 
 /** Opens over any page, when the plan doesn't allow more of what was being done. */
 export function LimitSheet() {
@@ -49,6 +50,12 @@ const leaveTo = (path: "/plans" | "/credits") => {
   router.navigate(path as "/");
 };
 
+const useLater = () => ({
+  label: useTranslation().t("plans.reached.notNow"),
+  tone: "muted" as const,
+  onPress: planLimit.close,
+});
+
 /** The AI waits for the next session or week, unless there is a larger plan or credits. */
 function AiStopped({ now: { stopped, resets_at } }: { now: Stopped }) {
   const { t } = useTranslation();
@@ -67,54 +74,39 @@ function AiStopped({ now: { stopped, resets_at } }: { now: Stopped }) {
   const when = resets_at
     ? t("limits.overText", { when: untilThen(resets_at) })
     : t("limits.overPlain");
+  const later = useLater();
+  const goOn = hasCredits
+    ? {
+        label: t("limits.goOn"),
+        busy: spend.isPending,
+        onPress: () =>
+          spend.mutate(
+            {
+              enabled: true,
+              monthly_limit: credits.spending?.monthly_limit ?? null,
+            },
+            { onSuccess: planLimit.close }
+          ),
+      }
+    : canBuy &&
+      isPaid && {
+        label: t("limits.buy"),
+        onPress: () => leaveTo("/credits"),
+      };
   return (
     <Sheet
       open
       title={t(`limits.over.${stopped}`)}
       onClose={planLimit.close}
       footer={
-        <>
-          {canMove && (
-            <Button
-              kind="main"
-              roomy
-              label={t("plans.see")}
-              onPress={() => leaveTo("/plans")}
-            />
-          )}
-          {hasCredits ? (
-            <Button
-              kind={canMove ? undefined : "main"}
-              roomy
-              label={t("limits.goOn")}
-              busy={spend.isPending}
-              onPress={() =>
-                spend.mutate(
-                  {
-                    enabled: true,
-                    monthly_limit: credits.spending?.monthly_limit ?? null,
-                  },
-                  { onSuccess: planLimit.close }
-                )
-              }
-            />
-          ) : (
-            canBuy &&
-            isPaid && (
-              <Button
-                kind={canMove ? undefined : "main"}
-                roomy
-                label={t("limits.buy")}
-                onPress={() => leaveTo("/credits")}
-              />
-            )
-          )}
-          <Button
-            roomy
-            label={t("plans.reached.notNow")}
-            onPress={planLimit.close}
-          />
-        </>
+        <Actions
+          main={
+            canMove
+              ? { label: t("plans.see"), onPress: () => leaveTo("/plans") }
+              : goOn
+          }
+          others={[later, canMove && goOn]}
+        />
       }
     >
       {mine && all ? (
@@ -154,6 +146,7 @@ function Shown({ reached: { limit, allowed } }: { reached: Reached }) {
   const all = usePlans().data?.plans;
   const next = mine && all && nextFor(limit, mine.plan.id, all);
   const plan = mine ? planName(mine.plan) : "";
+  const later = useLater();
   const canMove = isAdmin && !!next && isOpen(mine);
   const includes =
     limit === "connections" && !allowed
@@ -176,21 +169,15 @@ function Shown({ reached: { limit, allowed } }: { reached: Reached }) {
       title={t(`plans.reached.${limit}`)}
       onClose={planLimit.close}
       footer={
-        <>
-          {canMove && (
-            <Button
-              kind="main"
-              roomy
-              label={t("plans.see")}
-              onPress={() => leaveTo("/plans")}
-            />
-          )}
-          <Button
-            roomy
-            label={t("plans.reached.notNow")}
-            onPress={planLimit.close}
-          />
-        </>
+        <Actions
+          main={
+            canMove && {
+              label: t("plans.see"),
+              onPress: () => leaveTo("/plans"),
+            }
+          }
+          others={[later]}
+        />
       }
     >
       {mine && all ? (

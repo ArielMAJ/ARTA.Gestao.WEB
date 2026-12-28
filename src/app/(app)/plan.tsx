@@ -2,6 +2,7 @@ import { Redirect, router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
+import { Actions } from "@/components/Actions";
 import { SkeletonList } from "@/components/Marks";
 import { Reveal } from "@/components/motion";
 import { Entry } from "@/components/Places";
@@ -9,7 +10,6 @@ import { Bar } from "@/components/PlanLimits";
 import { type Compared, useLimitText } from "@/components/PlanParts";
 import { Failed } from "@/components/Toasts";
 import {
-  Button,
   ConfirmSheet,
   Fetched,
   Notice,
@@ -145,6 +145,39 @@ function Now({ mine }: { mine: MyPlan }) {
         toast.show(t(`plans.${say[what]}`), "info");
       },
     });
+  const see = {
+    isLink: true,
+    label: t(isPaid && isOpen(mine) ? "plans.change" : "plans.see"),
+    onPress: () => router.navigate("/plans" as "/"),
+  };
+  const pay = isPaid && {
+    label: t("plans.payment"),
+    busy: portal.isPending || portal.isSuccess,
+    onPress: () =>
+      portal.mutate(undefined, {
+        onSuccess: ({ url }: { url: string }) => leaveToPay(url),
+      }),
+  };
+  /** The first one is what is expected now */
+  const ways = [
+    mine.ends_at_period
+      ? {
+          label: t("plans.resume"),
+          busy: act.isPending,
+          onPress: () => go("resume"),
+        }
+      : isTrial && {
+          label: t("plans.startNow"),
+          onPress: () => setAsking("start"),
+        },
+    ...(status === "late" ? [pay, see] : [see, pay]),
+    isPaid &&
+      !mine.ends_at_period && {
+        label: t("plans.cancel"),
+        tone: "muted" as const,
+        onPress: () => setAsking("cancel"),
+      },
+  ].filter((one) => !!one);
   return (
     <Panel style={{ gap: 14 }}>
       <Row wrap style={{ justifyContent: "space-between" }}>
@@ -170,49 +203,7 @@ function Now({ mine }: { mine: MyPlan }) {
         <Text tone="muted">{t("plans.onlyAdmins")}</Text>
       )}
       <Failed error={act.error ?? portal.error} />
-      {isAdmin && (
-        <Row wrap>
-          {mine.ends_at_period ? (
-            <Button
-              kind="main"
-              label={t("plans.resume")}
-              busy={act.isPending}
-              onPress={() => go("resume")}
-            />
-          ) : isTrial ? (
-            <Button
-              kind="main"
-              label={t("plans.startNow")}
-              onPress={() => setAsking("start")}
-            />
-          ) : null}
-          <Button
-            isLink
-            kind={status === "free" || status === "active" ? "main" : "quiet"}
-            label={t(isPaid && isOpen(mine) ? "plans.change" : "plans.see")}
-            onPress={() => router.navigate("/plans" as "/")}
-          />
-          {isPaid && (
-            <Button
-              kind={status === "late" ? "main" : "quiet"}
-              icon="credit-card"
-              label={t("plans.payment")}
-              busy={portal.isPending || portal.isSuccess}
-              onPress={() =>
-                portal.mutate(undefined, {
-                  onSuccess: ({ url }) => leaveToPay(url),
-                })
-              }
-            />
-          )}
-          {isPaid && !mine.ends_at_period && (
-            <Button
-              label={t("plans.cancel")}
-              onPress={() => setAsking("cancel")}
-            />
-          )}
-        </Row>
-      )}
+      {isAdmin && <Actions start main={ways[0]} others={ways.slice(1)} />}
       <ConfirmSheet
         open={asking === "cancel"}
         title={t("plans.cancelTitle")}

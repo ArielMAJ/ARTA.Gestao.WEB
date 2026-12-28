@@ -2,19 +2,13 @@ import { Redirect, useLocalSearchParams } from "expo-router";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
+import { Actions } from "@/components/Actions";
+import { Bubble, Said } from "@/components/Bubble";
 import { SkeletonList } from "@/components/Marks";
 import { useMediaInput } from "@/components/MediaButtons";
 import { MessageBox } from "@/components/MessageBox";
 import { Failed } from "@/components/Toasts";
-import {
-  Button,
-  Fetched,
-  Icon,
-  Panel,
-  Row,
-  Screen,
-  Text,
-} from "@/components/ui";
+import { Fetched, Icon, Panel, Row, Screen, Text } from "@/components/ui";
 import { sameDay } from "@/lib/dates";
 import { useLimits } from "@/lib/me";
 import type { Media } from "@/lib/media";
@@ -27,7 +21,7 @@ import {
   useReply,
   useTicket,
 } from "@/lib/support";
-import { RADIUS, useTheme } from "@/lib/theme";
+import { useTheme } from "@/lib/theme";
 import { toast } from "@/lib/toasts";
 import type { TicketMessage, WholeTicket } from "@/lib/types";
 
@@ -54,7 +48,7 @@ export default function TicketPage() {
             <Steps ticket={whole} />
             {isToConfirm(whole) && <Confirm ticket={whole.id} />}
             {whole.messages.map((message) => (
-              <Said key={message.id} message={message} />
+              <Message key={message.id} message={message} />
             ))}
           </>
         )}
@@ -144,18 +138,20 @@ function Confirm({ ticket }: { ticket: string }) {
   const reopen = useReopen();
   return (
     <>
-      <Row wrap>
-        <Button
-          kind="main"
-          label={t("support.solved.yes")}
-          onPress={() => close(ticket)}
-        />
-        <Button
-          label={t("support.solved.no")}
-          busy={reopen.isPending}
-          onPress={() => reopen.mutate(ticket)}
-        />
-      </Row>
+      <Actions
+        start
+        main={{
+          label: t("support.solved.yes"),
+          onPress: () => close(ticket),
+        }}
+        others={[
+          {
+            label: t("support.solved.no"),
+            busy: reopen.isPending,
+            onPress: () => reopen.mutate(ticket),
+          },
+        ]}
+      />
       <Failed error={reopen.error} />
     </>
   );
@@ -164,11 +160,27 @@ function Confirm({ ticket }: { ticket: string }) {
 /** In the middle of a sentence */
 const inside = (day: string) => day[0].toLowerCase() + day.slice(1);
 
-function Said({ message }: { message: TicketMessage }) {
+/** As in the assistant: only what the person said has a box */
+function Message({
+  message: { author, text, files, created_at },
+}: {
+  message: TicketMessage;
+}) {
   const { t } = useTranslation();
   const theme = useTheme();
-  const { author, text, files, created_at } = message;
   const isMine = author === "person";
+  const sent = files.map((kind, index) => (
+    <Row key={index} gap={6}>
+      <Icon
+        name={kind === "audio" ? "mic" : "image"}
+        size={14}
+        color={theme.muted}
+      />
+      <Text kind="small" tone="muted">
+        {t(`support.with.${kind}`)}
+      </Text>
+    </Row>
+  ));
   return (
     <View
       style={{
@@ -184,34 +196,14 @@ function Said({ message }: { message: TicketMessage }) {
       >
         {t(`support.from.${author}`, { when: inside(sameDay(created_at)) })}
       </Text>
-      <View
-        style={{
-          padding: 12,
-          gap: 6,
-          borderRadius: RADIUS.panel,
-          borderWidth: 1,
-          borderColor: isMine ? "transparent" : theme.edge,
-          backgroundColor: isMine ? theme.accentSoft : theme.surface,
-        }}
-      >
-        {!!text && (
-          <Text selectable style={{ fontSize: 16, lineHeight: 23 }}>
-            {text}
-          </Text>
-        )}
-        {files.map((kind, index) => (
-          <Row key={index} gap={6}>
-            <Icon
-              name={kind === "audio" ? "mic" : "image"}
-              size={14}
-              color={theme.muted}
-            />
-            <Text kind="small" tone="muted">
-              {t(`support.with.${kind}`)}
-            </Text>
-          </Row>
-        ))}
-      </View>
+      {isMine ? (
+        <Bubble text={text}>{sent}</Bubble>
+      ) : (
+        <>
+          {!!text && <Said>{text}</Said>}
+          {sent}
+        </>
+      )}
     </View>
   );
 }

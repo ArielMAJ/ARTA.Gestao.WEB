@@ -12,6 +12,7 @@ import {
   type Module,
   type TeamPerson,
 } from "@/lib/types";
+import { Actions } from "./Actions";
 import { DateField } from "./DateField";
 import { Button, Icon, Panel, Row, Select, Sheet, Text } from "./ui";
 
@@ -170,23 +171,21 @@ export function HistoryFilters(props: Props) {
         title={t("history.filters")}
         onClose={() => setIsOpen(false)}
         footer={
-          <Row>
-            <Button
-              roomy
-              label={t("history.clear")}
-              disabled={!inUse.length}
-              onPress={() => onChange(NOTHING)}
-            />
-            <View style={{ flex: 1 }}>
-              <Button
-                roomy
-                kind="main"
-                label={t("history.show", { count: count ?? 0 })}
-                busy={count === undefined}
-                onPress={() => setIsOpen(false)}
-              />
-            </View>
-          </Row>
+          <Actions
+            main={{
+              label: t("history.show", { count: count ?? 0 }),
+              busy: count === undefined,
+              onPress: () => setIsOpen(false),
+            }}
+            others={[
+              {
+                label: t("history.clear"),
+                tone: "muted",
+                disabled: !inUse.length,
+                onPress: () => onChange(NOTHING),
+              },
+            ]}
+          />
         }
       >
         <Fields {...props} />

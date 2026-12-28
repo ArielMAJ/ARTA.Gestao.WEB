@@ -11,6 +11,7 @@ import { dateAndTime, untilThen } from "@/lib/dates";
 import { useFeature } from "@/lib/me";
 import { useTheme } from "@/lib/theme";
 import type { CreditAction, CreditLine, Credits } from "@/lib/types";
+import { Actions } from "./Actions";
 import { More } from "./LongList";
 import { SkeletonList, aligned } from "./Marks";
 import { LimitBars, LimitReached } from "./PlanLimits";
@@ -114,20 +115,21 @@ export function GetMore({ credits }: { credits: Credits }) {
       <Text tone="muted">
         {t(credits.currency ? "credits.money.getMore" : "credits.getMore")}
       </Text>
-      <Row wrap>
-        <Button
-          icon="github"
-          label={t("credits.support")}
-          onPress={() => Linking.openURL(link || AUTHOR.code)}
-        />
-        {!!email && (
-          <Button
-            icon="mail"
-            label={t(credits.currency ? "credits.money.ask" : "credits.ask")}
-            onPress={write}
-          />
-        )}
-      </Row>
+      <Actions
+        start
+        others={[
+          {
+            icon: "github",
+            label: t("credits.support"),
+            onPress: () => Linking.openURL(link || AUTHOR.code),
+          },
+          !!email && {
+            icon: "mail",
+            label: t(credits.currency ? "credits.money.ask" : "credits.ask"),
+            onPress: write,
+          },
+        ]}
+      />
     </View>
   );
 }

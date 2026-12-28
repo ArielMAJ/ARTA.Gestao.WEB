@@ -11,7 +11,7 @@ import { Button, Field, Icon, type IconName, Row, Sheet, Text } from "./ui";
 
 const SIZE = 44;
 
-/** Over a conversation, which has the whole page on a phone. */
+/** The top of a conversation, which has the whole page on a phone. */
 export function Floating({
   title,
   onList,
@@ -25,6 +25,7 @@ export function Floating({
   onNew: () => void;
 }) {
   const { t } = useTranslation();
+  const theme = useTheme();
   const insets = useSafeAreaInsets();
   // They stay there while a phone moves the page to show the keyboard
   const isTyping = useIsTyping();
@@ -36,13 +37,16 @@ export function Floating({
     <View
       ref={whole}
       {...{ dataSet: { floats: "" } }}
-      pointerEvents="box-none"
       style={{
         position: "absolute",
         zIndex: 1,
-        top: 10 + insets.top,
-        left: 12,
-        right: 12,
+        top: 0,
+        left: 0,
+        right: 0,
+        paddingTop: 6 + insets.top,
+        paddingBottom: 4,
+        paddingHorizontal: 6,
+        backgroundColor: theme.ground,
         flexDirection: "row",
         justifyContent: "space-between",
         gap: 10,
@@ -96,8 +100,7 @@ function Pill({
           borderRadius: SIZE / 2,
           alignItems: "center",
           justifyContent: "center",
-          backgroundColor: pressed ? theme.sunken : theme.surface,
-          boxShadow: "0 2px 10px rgba(12, 18, 24, 0.18)",
+          backgroundColor: pressed ? theme.sunken : "transparent",
         },
         softPress,
       ]}

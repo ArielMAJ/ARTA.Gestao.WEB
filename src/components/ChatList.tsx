@@ -9,6 +9,7 @@ import { shortDay, timeOf } from "@/lib/dates";
 import { RADIUS, useTheme } from "@/lib/theme";
 import { toast } from "@/lib/toasts";
 import type { ChatSummary } from "@/lib/types";
+import { Actions } from "./Actions";
 import { More } from "./LongList";
 import { SkeletonList } from "./Marks";
 import { Pulse } from "./MediaButtons";
@@ -222,24 +223,21 @@ function Options({
       {isSure ? (
         <>
           <Text>{t("chats.sure")}</Text>
-          <Row style={{ justifyContent: "flex-end" }}>
-            <Button
-              label={t("common.keepIt")}
-              onPress={() => setIsSure(false)}
-            />
-            <Button
-              kind="danger"
-              icon="trash-2"
-              label={t("common.delete")}
-              busy={remove.isPending}
-              onPress={() =>
+          <Actions
+            main={{
+              kind: "danger",
+              label: t("common.delete"),
+              busy: remove.isPending,
+              onPress: () =>
                 remove.mutate(chat.id, {
                   onSuccess: onDeleted,
                   onError: ({ message }) => toast.show(message),
-                })
-              }
-            />
-          </Row>
+                }),
+            }}
+            others={[
+              { label: t("common.keepIt"), onPress: () => setIsSure(false) },
+            ]}
+          />
         </>
       ) : (
         <>
@@ -251,22 +249,21 @@ function Options({
             onSubmitEditing={save}
             returnKeyType="done"
           />
-          <Row style={{ justifyContent: "space-between" }}>
-            <Button
-              kind="danger"
-              icon="trash-2"
-              label={t("common.delete")}
-              onPress={() => setIsSure(true)}
-            />
-            <Button
-              kind="main"
-              icon="check"
-              label={t("common.save")}
-              disabled={!title.trim() || title.trim() === chat.title}
-              busy={rename.isPending}
-              onPress={save}
-            />
-          </Row>
+          <Actions
+            main={{
+              label: t("common.save"),
+              disabled: !title.trim() || title.trim() === chat.title,
+              busy: rename.isPending,
+              onPress: save,
+            }}
+            others={[
+              {
+                label: t("common.delete"),
+                tone: "muted",
+                onPress: () => setIsSure(true),
+              },
+            ]}
+          />
         </>
       )}
     </View>
