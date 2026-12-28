@@ -59,7 +59,7 @@ export default function Services() {
   return (
     <Screen
       title={t("nav.services")}
-      actions={canWrite && <AskAi isShort about="services" />}
+      actions={canWrite && <AskAi about="services" />}
       main={
         canWrite
           ? {

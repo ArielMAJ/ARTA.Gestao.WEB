@@ -6,6 +6,7 @@ import {
   hasBars,
   isShort,
   meteredPrice,
+  nearest,
   percentUsed,
   readAmount,
   spendable,
@@ -24,7 +25,7 @@ const has = (more: Partial<Credits>): Credits => ({
   used_today: 0,
   day_resets_at: "2026-12-26T03:00:00Z",
   unlimited: false,
-  prices: { photo: 3, audio: 2, audio_long: 3, text: 1, question: 2, mcp: 1 },
+  prices: { photo: 3, audio: 2, audio_long: 3, question: 2, mcp: 1 },
   support: { name: "", email: "", link: "" },
   ...more,
 });
@@ -38,10 +39,10 @@ it("counts the free ones, and stops at the limit of the day", () => {
 });
 
 it("is short when not even the cheapest thing can be done", () => {
-  expect(isShort(has({ credits: 1 }), "capture")).toBe(false);
-  expect(isShort(has({ credits: 1 }), "assistant")).toBe(true);
-  expect(isShort(has({}), "capture")).toBe(true);
-  expect(isShort(has({ unlimited: true }), "capture")).toBe(false);
+  expect(isShort(has({ credits: 2 }))).toBe(false);
+  expect(isShort(has({ credits: 1 }))).toBe(true);
+  expect(isShort(has({}))).toBe(true);
+  expect(isShort(has({ unlimited: true }))).toBe(false);
 });
 
 it("reads what is written in the settings", () => {
@@ -123,22 +124,34 @@ it("uses the credits only as the company chose", () => {
 });
 
 it("says what ended, and until when", () => {
-  expect(stopOf(week({}), "capture")).toBeNull();
-  expect(stopOf(week({ session: session(5) }), "capture")).toBeNull();
-  expect(stopOf(week({ session: session(0) }), "capture")).toEqual({
+  expect(stopOf(week({}))).toBeNull();
+  expect(stopOf(week({ session: session(5) }))).toBeNull();
+  expect(stopOf(week({ session: session(0) }))).toEqual({
     limit: "session",
     resets_at: "2026-12-26T19:40:00Z",
     hasCredits: false,
   });
   const ended = { allowance_left: 0, session: session(20) };
-  expect(stopOf(week(ended), "assistant")).toMatchObject({
+  expect(stopOf(week(ended))).toMatchObject({
     limit: "week",
     resets_at: "2026-12-26T03:00:00Z",
   });
   const off = { enabled: false, monthly_limit: null, used_this_month: 0 };
   const waiting = week({ ...ended, credits: 90, spending: off });
-  expect(stopOf(waiting, "assistant")?.hasCredits).toBe(true);
-  expect(stopOf(week({ ...ended, credits: 90 }), "assistant")).toBeNull();
+  expect(stopOf(waiting)?.hasCredits).toBe(true);
+  expect(stopOf(week({ ...ended, credits: 90 }))).toBeNull();
+});
+
+it("says which limit is closer to its end", () => {
+  expect(nearest(week({ allowance_left: 10, session: null }))).toMatchObject({
+    limit: "week",
+    resets_at: "2026-12-26T03:00:00Z",
+  });
+  const almost = { allowance_left: 1000, session: session(1) };
+  expect(nearest(week(almost))).toMatchObject({
+    limit: "session",
+    resets_at: "2026-12-26T19:40:00Z",
+  });
 });
 
 it("puts together the credits of the same kind", () => {

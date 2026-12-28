@@ -72,7 +72,7 @@ export default function Team() {
     <Screen
       title={t("settings.areas.team")}
       tip={{ title: t("settings.areas.team"), text: t("team.subtitle") }}
-      actions={changesAll && <AskAi isShort about="team" />}
+      actions={changesAll && <AskAi about="team" />}
       main={
         changesAll
           ? {

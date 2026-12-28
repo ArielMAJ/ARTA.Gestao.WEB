@@ -28,7 +28,6 @@ import { ChatsProvider } from "@/lib/chats";
 import { useCompanies } from "@/lib/company";
 import { useKeyboardArea } from "@/lib/in-sight";
 import { useMe } from "@/lib/me";
-import { ReadingsProvider } from "@/lib/readings";
 import { returnTo } from "@/lib/return-to";
 import { useSession } from "@/lib/session";
 import { useIsWide } from "@/lib/theme";
@@ -94,65 +93,63 @@ function Pages() {
     wasCovered.current = !!covered;
   }, [covered]);
   return (
-    <ReadingsProvider>
-      <ChatsProvider>
-        <PlacesProvider>
-          <AddProvider>
-            <View style={{ flex: 1, overflow: "hidden" }}>
-              <View
-                ref={page}
-                {...{ dataSet: { page: "" } }}
-                style={[
-                  { flexDirection: wide ? "row" : "column-reverse" },
-                  isTalking && Platform.OS === "web"
-                    ? [
-                        {
-                          position: "absolute",
-                          left: 0,
-                          right: 0,
-                          top: 0,
-                          bottom: covered - (isMenuAway ? menu : 0),
-                        },
-                        !isStill() && !takesPlace && softBottom(isTyping),
-                      ]
-                    : area
-                      ? { position: "absolute", left: 0, right: 0, ...area }
-                      : { flex: 1 },
-                ]}
-              >
-                {(wide || isTalking || !area) && (
-                  <View
-                    {...{ dataSet: { menu: "" } }}
-                    aria-hidden={isMenuAway}
-                    pointerEvents={isMenuAway || !isMenuReady ? "none" : "auto"}
-                    onLayout={({ nativeEvent }) =>
-                      setMenu(nativeEvent.layout.height)
-                    }
-                    style={[
+    <ChatsProvider>
+      <PlacesProvider>
+        <AddProvider>
+          <View style={{ flex: 1, overflow: "hidden" }}>
+            <View
+              ref={page}
+              {...{ dataSet: { page: "" } }}
+              style={[
+                { flexDirection: wide ? "row" : "column-reverse" },
+                isTalking && Platform.OS === "web"
+                  ? [
                       {
-                        // Over the page, as its button is taller than it
-                        zIndex: 1,
-                        flexDirection: wide ? "row" : "column",
-                        opacity: isMenuAway ? 0 : 1,
+                        position: "absolute",
+                        left: 0,
+                        right: 0,
+                        top: 0,
+                        bottom: covered - (isMenuAway ? menu : 0),
                       },
-                      softOpacity,
-                    ]}
-                  >
-                    <Navigation />
-                  </View>
-                )}
-                <Track>
-                  <Slot />
-                </Track>
-                {wide && <PlaceChatBeside />}
-                <LimitSheet />
-                <SolvedNotice />
-              </View>
+                      !isStill() && !takesPlace && softBottom(isTyping),
+                    ]
+                  : area
+                    ? { position: "absolute", left: 0, right: 0, ...area }
+                    : { flex: 1 },
+              ]}
+            >
+              {(wide || isTalking || !area) && (
+                <View
+                  {...{ dataSet: { menu: "" } }}
+                  aria-hidden={isMenuAway}
+                  pointerEvents={isMenuAway || !isMenuReady ? "none" : "auto"}
+                  onLayout={({ nativeEvent }) =>
+                    setMenu(nativeEvent.layout.height)
+                  }
+                  style={[
+                    {
+                      // Over the page, as its button is taller than it
+                      zIndex: 1,
+                      flexDirection: wide ? "row" : "column",
+                      opacity: isMenuAway ? 0 : 1,
+                    },
+                    softOpacity,
+                  ]}
+                >
+                  <Navigation />
+                </View>
+              )}
+              <Track>
+                <Slot />
+              </Track>
+              {wide && <PlaceChatBeside />}
+              <LimitSheet />
+              <SolvedNotice />
             </View>
-          </AddProvider>
-        </PlacesProvider>
-      </ChatsProvider>
-    </ReadingsProvider>
+          </View>
+        </AddProvider>
+      </PlacesProvider>
+    </ChatsProvider>
   );
 }
 

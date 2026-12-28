@@ -34,7 +34,6 @@ const ICONS: Record<CreditAction, IconName> = {
   photo: "camera",
   audio: "mic",
   audio_long: "mic",
-  text: "type",
   question: "message-circle",
   mcp: "link",
 };

@@ -5,16 +5,13 @@ export const CREDIT_ACTIONS: CreditAction[] = [
   "photo",
   "audio",
   "audio_long",
-  "text",
   "question",
   "mcp",
 ];
 
-/** What each page can spend */
-export const actionsFor = (page: "capture" | "assistant"): CreditAction[] =>
-  page === "capture"
-    ? ["photo", "audio", "audio_long", "text"]
-    : ["question", "photo"];
+/** The least that something said to the assistant costs */
+const cheapestOf = ({ prices }: Credits) =>
+  Math.min(prices.question, prices.photo);
 
 /** The free ones too, which are used first, and never more than what is left of the day */
 export function availableOf(credits: Credits): number {
@@ -23,14 +20,9 @@ export function availableOf(credits: Credits): number {
   return Math.min(has, Math.max(0, credits.daily_limit - credits.used_today));
 }
 
-/** When not even the cheapest thing of the page can be done */
-export const isShort = (
-  credits: Credits,
-  page: "capture" | "assistant"
-): boolean =>
-  !credits.unlimited &&
-  availableOf(credits) <
-    Math.min(...actionsFor(page).map((action) => credits.prices[action]));
+/** When not even the cheapest thing can be done */
+export const isShort = (credits: Credits): boolean =>
+  !credits.unlimited && availableOf(credits) < cheapestOf(credits);
 
 /** Credits, or money when each one is a cent. */
 export const worth = (amount: number, currency?: string | null): string =>
@@ -106,15 +98,24 @@ export interface Stop {
   hasCredits: boolean;
 }
 
-/** What ended, when nothing of this page can be done now */
-export function stopOf(
-  credits: Credits,
-  page: "capture" | "assistant"
-): Stop | null {
+/** The limit that ends first, and how much of it was used */
+export function nearest({
+  session,
+  allowance,
+  allowance_left,
+  allowance_resets_at,
+}: Credits): Pick<Stop, "limit" | "resets_at"> & { share: number } {
+  const week = percentUsed(allowance_left, allowance);
+  const own = session ? percentUsed(session.left, session.allowance) : 0;
+  return session && own > week
+    ? { limit: "session", share: own, resets_at: session.resets_at }
+    : { limit: "week", share: week, resets_at: allowance_resets_at };
+}
+
+/** What ended, when nothing can be asked now */
+export function stopOf(credits: Credits): Stop | null {
   const { session } = credits;
-  const cheapest = Math.min(
-    ...actionsFor(page).map((action) => credits.prices[action])
-  );
+  const cheapest = cheapestOf(credits);
   const free = Math.min(
     credits.allowance_left,
     session?.left ?? credits.allowance_left

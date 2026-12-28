@@ -3,7 +3,7 @@
     "name": "ARTA Gestão de Empresas",
     "slug": "arta-gestao",
     "scheme": "artagestao",
-    "version": "0.36.0",
+    "version": "0.37.0",
     "orientation": "default",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",

@@ -83,7 +83,7 @@ export function Began({
           </Row>
         )}
       </Pressable>
-      {hasUnsaved && <Notice tone="late">{t("adjust.unsaved")}</Notice>}
+      {hasUnsaved && <Notice tone="late">{t("assistant.unsaved")}</Notice>}
     </View>
   );
 }

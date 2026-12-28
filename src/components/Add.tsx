@@ -3,30 +3,22 @@ import {
   type ReactNode,
   createContext,
   useContext,
-  useEffect,
   useMemo,
   useRef,
   useState,
 } from "react";
 import { useTranslation } from "react-i18next";
-import { Platform, Pressable, View } from "react-native";
-import { useFeature, useLimits } from "@/lib/me";
-import type { Media } from "@/lib/media";
+import { Pressable, View } from "react-native";
 import { type Place, usePlaces } from "@/lib/place";
-import { useReadings } from "@/lib/readings";
-import { RADIUS, useIsWide, useTheme } from "@/lib/theme";
-import { toast } from "@/lib/toasts";
+import { RADIUS, useTheme } from "@/lib/theme";
 import type { Expense } from "@/lib/types";
 import { AiButton } from "./AiButton";
 import { ExpenseSheet } from "./ExpenseForm";
-import { Pulse, useMediaInput } from "./MediaButtons";
-import { Appear, Going, Leaving } from "./motion";
+import { Leaving } from "./motion";
 import { PlaceChatOver } from "./PlaceChat";
 import { useHasAssistant } from "./Places";
 import { ByHand } from "./Welcome";
-import { Label, Button, Icon, type IconName, Sheet, Text } from "./ui";
-
-const SENDING_MS = 1000;
+import { Icon, type IconName, Sheet, Text } from "./ui";
 
 interface Add {
   /** Everything that can be written down */
@@ -119,7 +111,7 @@ function AddMenu({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation();
   return (
     <Sheet open title={t("add.title")} onClose={onClose}>
-      <QuickAdd onDone={onClose} full />
+      <ServiceOrExpense onDone={onClose} />
     </Sheet>
   );
 }
@@ -128,7 +120,7 @@ function AddMenu({ onClose }: { onClose: () => void }) {
 export function BeginHere() {
   const { t } = useTranslation();
   const { openAssistant } = useAdd();
-  if (!useHasAssistant()) return <QuickAdd />;
+  if (!useHasAssistant()) return <ServiceOrExpense />;
   return (
     <View style={{ gap: 6 }}>
       <AiButton wide label={t("assistant.open")} onPress={openAssistant} />
@@ -137,193 +129,38 @@ export function BeginHere() {
   );
 }
 
-/**
- * The shortest ways in. With the AI, someone only speaks or takes a picture, and it finds
- * out by itself if it is a service, an expense or something to register.
- */
-export function QuickAdd({
-  onDone,
-  full,
-}: {
-  onDone?: () => void;
-  /** With everything, and not only the shortest one */
-  full?: boolean;
-}) {
+function ServiceOrExpense({ onDone }: { onDone?: () => void }) {
   const { t } = useTranslation();
-  const wide = useIsWide();
-  const theme = useTheme();
-  const canRead = useFeature("ai-capture");
   const { openExpense } = useAdd();
-  const { start } = useReadings();
-  const { files } = useLimits();
-  const [sending, setSending] = useState<Media["kind"] | "images" | null>(null);
-  const read = (media: Media[]) => {
-    if (!media.length) return;
-    start(media, "");
-    setSending(media.length > 1 ? "images" : media[0].kind);
-  };
-  // Long enough to be read. It is sent meanwhile, also when this is closed
-  const leave = useRef(() => {});
-  leave.current = () => {
-    onDone?.();
-    router.navigate("/capture");
-  };
-  useEffect(() => {
-    if (!sending) return;
-    const timer = setTimeout(() => leave.current(), SENDING_MS);
-    return () => clearTimeout(timer);
-  }, [sending]);
-  const { pick, record, stop, cancel, isRecording, preparing, time } =
-    useMediaInput({
-      room: files,
-      onAdd: read,
-      onProblem: toast.show,
-    });
-  const kind = sending ?? preparing;
-  if (kind) {
-    return (
-      <Appear>
-        <View
-          accessibilityLiveRegion="polite"
-          style={{ alignItems: "center", gap: 14, paddingVertical: 16 }}
-        >
-          <View
-            style={{
-              width: 60,
-              height: 60,
-              borderRadius: 30,
-              alignItems: "center",
-              justifyContent: "center",
-              backgroundColor: theme.accentSoft,
-            }}
-          >
-            <Icon
-              name={kind === "audio" ? "mic" : "image"}
-              size={26}
-              color={theme.accent}
-            />
-          </View>
-          <Text kind="heading">{t(`add.sending.${kind}`)}</Text>
-          <View style={{ width: 200, maxWidth: "100%" }}>
-            <Going color={theme.accent} track={theme.edge} />
-          </View>
-        </View>
-      </Appear>
-    );
-  }
-  if (isRecording) {
-    return (
-      <View style={{ gap: 14, alignItems: "center", paddingVertical: 8 }}>
-        <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-          <Pulse />
-          <Text kind="figure" style={{ fontSize: 26, lineHeight: 32 }}>
-            {time}
-          </Text>
-        </View>
-        <Text tone="muted" style={{ textAlign: "center" }}>
-          {t("add.speak")}
-        </Text>
-        <View style={{ flexDirection: "row", gap: 10, alignSelf: "stretch" }}>
-          <Button roomy label={t("common.cancel")} onPress={cancel} />
-          <View style={{ flex: 1 }}>
-            <Button
-              kind="main"
-              roomy
-              icon="check"
-              label={t("add.ready")}
-              onPress={stop}
-            />
-          </View>
-        </View>
-      </View>
-    );
-  }
-  // On a computer, the camera would only open the files
-  const camera = Platform.OS === "web" && wide ? "library" : "camera";
   return (
-    <View style={{ gap: 10 }}>
-      {(full || !canRead) && (
-        <Tiles>
-          <Tile
-            main={!canRead}
-            icon="edit-3"
-            label={t("services.add")}
-            onPress={() => {
-              onDone?.();
-              router.navigate("/services/new");
-            }}
-          />
-          <Tile
-            main={!canRead}
-            icon="shopping-bag"
-            label={t("expense.add")}
-            onPress={() => openExpense(null)}
-          />
-        </Tiles>
-      )}
-      {canRead && (
-        <>
-          <Label
-            kind="strong"
-            tip={{ title: t("add.ai"), text: t("add.aiText") }}
-          >
-            {t("add.ai")}
-          </Label>
-          <Tiles>
-            <Tile
-              main
-              icon="camera"
-              label={t("add.photo")}
-              onPress={() => pick(camera)}
-            />
-            <Tile main icon="mic" label={t("add.talk")} onPress={record} />
-          </Tiles>
-          {full && (
-            <View style={{ flexDirection: "row", gap: 10 }}>
-              {camera === "camera" && (
-                <View style={{ flex: 1 }}>
-                  <Button
-                    icon="image"
-                    label={t("add.gallery")}
-                    onPress={() => pick("library")}
-                  />
-                </View>
-              )}
-              <View style={{ flex: 1 }}>
-                <Button
-                  icon="type"
-                  label={t("add.paste")}
-                  onPress={() => {
-                    onDone?.();
-                    router.navigate("/capture?write=yes" as "/");
-                  }}
-                />
-              </View>
-            </View>
-          )}
-        </>
-      )}
+    <View style={{ flexDirection: "row", gap: 10 }}>
+      <Tile
+        icon="edit-3"
+        label={t("services.add")}
+        onPress={() => {
+          onDone?.();
+          router.navigate("/services/new");
+        }}
+      />
+      <Tile
+        icon="shopping-bag"
+        label={t("expense.add")}
+        onPress={() => openExpense(null)}
+      />
     </View>
   );
 }
 
-const Tiles = ({ children }: { children: ReactNode }) => (
-  <View style={{ flexDirection: "row", gap: 10 }}>{children}</View>
-);
-
 function Tile({
   icon,
   label,
-  main,
   onPress,
 }: {
   icon: IconName;
   label: string;
-  main?: boolean;
   onPress: () => void;
 }) {
   const theme = useTheme();
-  const color = main ? theme.onFill : theme.ink;
   return (
     <Pressable
       accessibilityRole="button"
@@ -337,14 +174,12 @@ function Tile({
         alignItems: "center",
         justifyContent: "center",
         borderRadius: RADIUS.panel,
-        borderWidth: main ? 0 : 1,
-        borderColor: theme.line,
-        backgroundColor: main ? theme.fill : theme.surface,
+        backgroundColor: theme.fill,
         opacity: pressed ? 0.8 : 1,
       })}
     >
-      <Icon name={icon} size={24} color={color} />
-      <Text kind="strong" style={{ color, textAlign: "center" }}>
+      <Icon name={icon} size={24} color={theme.onFill} />
+      <Text kind="strong" style={{ color: theme.onFill, textAlign: "center" }}>
         {label}
       </Text>
     </Pressable>

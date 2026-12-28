@@ -31,7 +31,7 @@ export default function Categories() {
     <Screen
       narrow="form"
       title={t("settings.areas.categories")}
-      actions={isAdmin && <AskAi isShort about="categories" />}
+      actions={isAdmin && <AskAi about="categories" />}
     >
       <Fetched
         query={settings}

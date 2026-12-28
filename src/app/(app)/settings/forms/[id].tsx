@@ -53,7 +53,6 @@ export default function FormPage() {
               aside={(hasUnsaved, current) =>
                 form ? (
                   <AdjustWithAi
-                    isShort
                     about={`forms/${form.id}`}
                     name={form.name}
                     hasUnsaved={hasUnsaved}
@@ -64,7 +63,6 @@ export default function FormPage() {
                   />
                 ) : (
                   <FillWithAi
-                    isShort
                     kind="form"
                     current={() => ({ form: current() })}
                     onFill={({ draft }) => begin(draft.fields.form)}
@@ -76,7 +74,8 @@ export default function FormPage() {
                 save.mutate(body, {
                   onSuccess: (saved) => {
                     forget();
-                    if (savedProposed(page, body)) return goBackTo("/capture");
+                    if (savedProposed(page, body))
+                      return goBackTo("/settings/forms");
                     if (then !== "back") return leaveTo("/settings/forms");
                     pick("form", saved.id);
                     goBackTo("/services/new");

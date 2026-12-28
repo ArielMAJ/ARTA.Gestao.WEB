@@ -345,9 +345,7 @@ function BottomBar() {
   const main = useSections().slice(0, IN_BAR);
   const current = sectionOf(path);
   const isMore =
-    !main.some((section) => section === current) &&
-    current !== "assistant" &&
-    !path.startsWith("/capture");
+    !main.some((section) => section === current) && current !== "assistant";
   const tab = (
     href: string,
     icon: IconName,

@@ -54,7 +54,6 @@ export default function CompanyPage() {
       actions={
         isAdmin && (
           <AskAi
-            isShort
             about="company"
             hasUnsaved={isChanged}
             onSaved={() => settle()}
