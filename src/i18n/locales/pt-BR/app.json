@@ -596,7 +596,6 @@
       "month": "Mensal"
     },
     "ownerLimit": "Limite diário por empresa",
-    "noLimitHint": "Em branco para ilimitado.",
     "allLimit": "Limite diário da plataforma",
     "allLimitHint": "Controla o custo total da IA. Em branco para ilimitado.",
     "prices": "Créditos por uso",
@@ -641,7 +640,8 @@
     "meterExample": "Um uso que custa {{cost}} é cobrado por {{price}}.",
     "meterWrong": "Verifique os valores da cobrança pelo consumo.",
     "session": "Por pessoa em 5 horas",
-    "sessionHint": "O máximo dos créditos recorrentes que uma pessoa utiliza em 5 horas. Em branco para não limitar."
+    "sessionHint": "O máximo dos créditos recorrentes que uma pessoa utiliza em 5 horas. Em branco para não limitar.",
+    "ownerLimitHint": "Aplica-se somente quando não há limite por sessão. Em branco para ilimitado."
   },
   "preferences": {
     "title": "Idioma e aparência",
@@ -1272,7 +1272,8 @@
     "near": {
       "session": "Uso da IA: {{share}}% do limite da sessão",
       "week": "Uso da IA: {{share}}% do limite da semana"
-    }
+    },
+    "options": "Ver opções"
   },
   "plans": {
     "title": "Planos",
