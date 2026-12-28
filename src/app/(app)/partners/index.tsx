@@ -40,7 +40,7 @@ export default function Partners() {
         title: t("settings.areas.partners"),
         text: t("partners.subtitle"),
       }}
-      actions={changesAll && <AskAi isShort about="partners" />}
+      actions={changesAll && <AskAi about="partners" />}
       main={
         changesAll
           ? {

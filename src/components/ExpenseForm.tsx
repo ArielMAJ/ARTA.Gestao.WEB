@@ -237,7 +237,6 @@ export function ExpenseSheet({
           action={
             expense ? (
               <AdjustWithAi
-                isShort
                 isOver
                 name={[
                   categories.find(({ key }) => key === expense.category)
@@ -258,7 +257,6 @@ export function ExpenseSheet({
               />
             ) : (
               <FillWithAi
-                isShort
                 isOver
                 kind="expense"
                 current={current}

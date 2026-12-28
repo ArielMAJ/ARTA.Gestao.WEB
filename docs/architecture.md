@@ -50,10 +50,10 @@ anyone and only opens for who can see it.
 Everything that the AI prepares is a card to confirm (`components/Drafts`), also changes in what exists, with what it was
 and what it will be. The ones with many fields are corrected in their own page (`lib/proposed`).
 
-In a conversation these cards are part of its history (`keeps`, in `Drafts`): what was found can't be closed, and what
-was saved, deleted or discarded stays without buttons, says which one it was (`components/EndedMark`) and shows what was
-really saved (`lib/ended`). In the page to register and in the sheets of the AI, they are a list of what is left to
-review, and leave it.
+These cards are part of the history of the conversation: what was found can't be closed, and what was saved, deleted or
+discarded stays without buttons, says which one it was (`components/EndedMark`) and shows what was really saved
+(`lib/ended`). What an integration prepares about who has access is confirmed in `app/(app)/confirm`, whose link it gives
+to the person.
 
 Only what the AI does has the colors of `components/AiButton`.
 
@@ -64,10 +64,10 @@ without a yes. A conversation stays about the thing where it began, in the serve
 message. In what is being filled in, what is prepared goes to the form, which is where it is reviewed and saved. Every
 place, with its suggestions, is in `lib/ai-places` and in the texts under `place`.
 
-Without the assistant, the same component shows a button that asks for one thing at a time, with `captures`.
+An answer goes on while the person uses other pages, or closes the app (`lib/chats`).
 
-What the AI reads goes on in `lib/readings` while the person uses other pages, or closes the app. A toast and the first
-page say when it is ready, and it is there until it is reviewed.
+How much of the AI was used is in `app/(app)/usage`. Beside a conversation it is only said from 80% of a limit
+(`CreditsEnd`, in `components/Credits`), and how to go on once it ends.
 
 What is deleted goes at once and can be undone in the toast, or for 30 days in its own page (`app/(app)/deleted`). The status of a service changes on the screen before the answer, and one change goes after the other, so it
 never comes back by itself.
@@ -94,7 +94,7 @@ sequenceDiagram
     participant S as API
     P->>A: Photo, audio or text
     A->>A: Makes the photo smaller
-    A->>S: POST /captures
+    A->>S: POST /chats/{id}/messages
     S-->>A: Drafts, and what to look at in each one
     P->>A: Corrects, leaves out or saves
     A->>S: POST /services, with the draft that it came from

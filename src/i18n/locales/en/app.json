@@ -130,7 +130,9 @@
       }
     },
     "open": "Open the assistant",
-    "filled": "Form filled in. Review it before saving."
+    "filled": "Form filled in. Review it before saving.",
+    "short": "AI",
+    "unsaved": "Unsaved changes will be discarded when the adjustment is saved."
   },
   "auth": {
     "pitch": "Simplify how you run your company",
@@ -195,33 +197,20 @@
     "total": "Total"
   },
   "capture": {
-    "title": "Automatic entry",
-    "subtitle": "Send a photo, an audio or a text to record services and expenses, register or change data, find something or ask a question. Nothing is saved without your confirmation.",
     "takePhoto": "Take photo",
     "choosePhotos": "Select photos",
     "record": "Record audio",
     "stop": "Finish",
     "recording": "Recording",
     "photoNumber": "Photo {{number}}",
-    "note": "Text or message (optional)",
-    "read": "Process",
-    "reading": {
-      "image": "Processing photo",
-      "audio": "Processing audio",
-      "text": "Processing text"
-    },
     "found_one": "{{count}} entry to review",
     "found_other": "{{count}} entries to review",
-    "saved_one": "{{count}} entry saved",
-    "saved_other": "{{count}} entries saved",
     "saveSure_one": "Save {{count}} verified",
     "saveSure_other": "Save {{count}} verified",
     "leaveOut": "Discard",
     "lookAgain": "Verify this field",
     "unsureOf": "Verify: {{what}}",
     "newPartner": "{{name}} is not registered as a payer.",
-    "orByHand": "Manual entry",
-    "byHand": "Manual entry",
     "noCamera": "Camera access is not allowed. Enable it in the device settings.",
     "noMicrophone": "Microphone access is not allowed. Enable it in the device settings.",
     "badPhoto": "The photo could not be opened. Select another one.",
@@ -244,25 +233,8 @@
       "BAD_PLATE": "Invalid plate. The content was moved to the notes.",
       "PART_LEFT_OUT": "Part of the content was moved to the notes."
     },
-    "failed": {
-      "image": "Photo not processed",
-      "audio": "Audio not processed",
-      "text": "Text not processed"
-    },
-    "readingText": "This may take up to a minute. The records will be shown here for review, and you may continue using the system.",
-    "heard": "Audio transcript",
-    "inProgress_one": "{{count}} item being processed",
-    "inProgress_other": "{{count}} items being processed",
-    "notRead_one": "{{count}} not processed",
-    "notRead_other": "{{count}} not processed",
     "results_one": "{{count}} result",
-    "results_other": "{{count}} results",
-    "more": "New request",
-    "readingMany_one": "Processing {{count}} file",
-    "readingMany_other": "Processing {{count}} files together",
-    "failedMany_one": "{{count}} file not processed",
-    "failedMany_other": "{{count}} files not processed",
-    "together": "Everything in this request is analyzed together: an audio recording can explain a photo."
+    "results_other": "{{count}} results"
   },
   "colors": {
     "blue": "Blue",
@@ -421,7 +393,6 @@
     "except_other": "{{who}}, except {{count}}",
     "names": {
       "emails": "Emails",
-      "ai-capture": "Photo and audio reading",
       "ai-assistant": "Assistant",
       "mcp": "Integrations (MCP)",
       "plans": "Plans",
@@ -429,8 +400,7 @@
     },
     "descriptions": {
       "emails": "Sends account confirmations, password resets, invitations and sharing notices. When disabled, email confirmation is not required and invitations are sent by link.",
-      "ai-capture": "Fills in entries from photos, audio recordings and texts. Each reading has a cost.",
-      "ai-assistant": "Answers questions about the company's data and prepares drafts. Each question has a cost.",
+      "ai-assistant": "Reads photos and audio recordings, answers questions about the company's data and prepares drafts. Each question has a cost.",
       "mcp": "Allows access to the company's data through Claude, Gemini and other applications. When disabled, all integrations are interrupted immediately.",
       "plans": "Shows the plans, the usage bars and the extra credits of the company.",
       "support": "Users open support tickets and follow them. Only in the plans with support."
@@ -796,31 +766,9 @@
     "since": "Member since {{joined}}. Last access: {{seen}}"
   },
   "credits": {
-    "title": "AI credits",
     "left_one": "{{count}} credit left",
     "left_other": "{{count}} credits left",
     "unlimited": "Unlimited",
-    "costs": {
-      "photo_one": "photo: {{count}} credit",
-      "photo_other": "photo: {{count}} credits",
-      "audio_one": "audio up to {{seconds}} s: {{count}} credit",
-      "audio_other": "audio up to {{seconds}} s: {{count}} credits",
-      "audio_long_one": "audio up to {{seconds}} s: {{count}} credit",
-      "audio_long_other": "audio up to {{seconds}} s: {{count}} credits",
-      "text_one": "text: {{count}} credit",
-      "text_other": "text: {{count}} credits",
-      "question_one": "question: {{count}} credit",
-      "question_other": "question: {{count}} credits",
-      "mcp_one": "integrations: {{count}} credit every 10 calls",
-      "mcp_other": "integrations: {{count}} credits every 10 calls"
-    },
-    "what": "Each AI reading or question uses credits, refunded in case of failure. Manual entries are free.",
-    "own": "Credits",
-    "free": "Free {{period}}",
-    "day": "today",
-    "month": "this month",
-    "today": "Used today",
-    "comesBack": "The free credits renew on {{when}}.",
     "over": "Insufficient credits. Manual entry remains available.",
     "getMore": "To obtain more credits, contact support or sponsor the project on GitHub.",
     "support": "Support on GitHub",
@@ -832,7 +780,6 @@
       "photo": "Photo",
       "audio": "Audio",
       "audio_long": "Long audio",
-      "text": "Text",
       "question": "Question",
       "mcp": "Integrations (every 10 calls)"
     },
@@ -843,19 +790,13 @@
       "refund": "Refund",
       "grant": "Credits with an expiration date"
     },
-    "near": "{{what}}: about {{price}}",
     "money": {
-      "title": "AI balance",
-      "own": "Balance",
-      "what": "Each reading or question is charged according to the content analyzed: the prices shown are approximate, and the exact one is in the history. Nothing is charged when it fails, and entries made by hand are free.",
-      "today": "Used today",
       "over": "Insufficient balance. You can still add entries by hand.",
       "getMore": "To add to your balance, contact support or sponsor the project on GitHub.",
       "ask": "Request balance",
       "welcome": "Initial balance",
       "subject": "Balance request: {{name}}"
-    },
-    "week": "this week"
+    }
   },
   "arta": {
     "or": "or",
@@ -900,19 +841,6 @@
   },
   "add": {
     "title": "New entry",
-    "photo": "Photo",
-    "talk": "Audio",
-    "aiText": "Services, expenses and registrations are identified by AI from a photo or an audio recording, for your review before saving.",
-    "speak": "Describe the service, the expense or the registration.",
-    "ready": "Finish",
-    "paste": "Text",
-    "gallery": "Photos",
-    "ai": "Automatic entry",
-    "sending": {
-      "image": "Sending photo…",
-      "audio": "Sending audio…",
-      "images": "Sending photos…"
-    },
     "byHand": "Fill in manually:",
     "service": "Service"
   },
@@ -1161,47 +1089,6 @@
     "forPrice": "Required to calculate the price.",
     "oneField": "Add at least one field."
   },
-  "adjust": {
-    "short": "AI",
-    "unsaved": "Unsaved changes will be discarded when the adjustment is saved.",
-    "working": "Adjusting with AI…",
-    "adjust": {
-      "title": "Adjust with AI",
-      "text": "Describe the change by text or audio. The result is shown for your confirmation.",
-      "what": "Requested change",
-      "send": "Prepare change"
-    },
-    "fill": {
-      "title": "Fill in with AI",
-      "text": "Describe the record with text, audio or a photo. The form will be filled in for your review before saving.",
-      "what": "Record description",
-      "send": "Fill in"
-    },
-    "ask": {
-      "title": "Ask the AI",
-      "text": "Ask a question or request a change by text or audio. Nothing will be saved without your confirmation.",
-      "what": "Request",
-      "send": "Send"
-    },
-    "examples": {
-      "service": "E.g.: it was 80 km, and it is already paid",
-      "expense": "E.g.: the correct amount is 850",
-      "partner": "E.g.: each km now costs 3.60",
-      "form": "E.g.: add a Policy number field",
-      "newService": "E.g.: towing today, from Feira to Serrinha, 60 km, exit fee 200",
-      "newExpense": "E.g.: 850 of diesel today at São João station",
-      "newPartner": "E.g.: South Insurance, exit fee 200 and 3.50 per km",
-      "newForm": "E.g.: car wash, with a price for each vehicle",
-      "services": "E.g.: find the towing of the silver Gol in November",
-      "expenses": "E.g.: how much did we spend on fuel this month?",
-      "partners": "E.g.: raise the exit fee of South Insurance by 5%",
-      "categories": "E.g.: add the category Uniforms",
-      "vocabulary": "E.g.: ME means the authorization number",
-      "company": "E.g.: the phone changed to 75 99999-0000",
-      "team": "E.g.: invite ana@example.com as a manager",
-      "history": "E.g.: restore the expense deleted yesterday"
-    }
-  },
   "usage": {
     "see": "See usage",
     "text": "How much the company used on AI readings and questions each month. Uses that failed are not charged and don't show here.",
@@ -1350,7 +1237,6 @@
     "in": "in {{time}}",
     "begins": "Begins with the next use and lasts 5 hours",
     "tip": "Each person has a 5-hour session, within the company's weekly limit.",
-    "chip": "AI: {{share}}% used",
     "extra": "Extra credits",
     "extraHint": "Continue when a limit is reached",
     "kinds": {
@@ -1384,7 +1270,11 @@
     "moveOn": "{{plan}} has {{times}}x the AI usage, available as soon as the plan starts.",
     "askAdmin": "To continue sooner, ask an administrator for a larger plan or extra credits.",
     "buy": "Buy credits",
-    "goOn": "Continue with extra credits"
+    "goOn": "Continue with extra credits",
+    "near": {
+      "session": "AI usage: {{share}}% of the session limit",
+      "week": "AI usage: {{share}}% of the weekly limit"
+    }
   },
   "plans": {
     "title": "Plans",
@@ -1675,5 +1565,9 @@
     "askFirst": "The assistant answers your questions right away. If something does not work as expected, open a ticket with our team.",
     "about": "See your tickets or ask our team for help.",
     "see": "Go to support"
+  },
+  "confirm": {
+    "title": "Confirmation",
+    "subtitle": "Request prepared by an integration. Nothing changes without your confirmation."
   }
 }

@@ -1,11 +1,4 @@
-import {
-  type ReactNode,
-  createContext,
-  useContext,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { sayError } from "@/lib/api";
@@ -124,13 +117,6 @@ export function useConversation({
   };
 }
 type Conversation = ReturnType<typeof useConversation>;
-
-const InsideContext = createContext(false);
-/** What the AI prepared is corrected by answering it, and not in a window of its own */
-export const InConversation = ({ children }: { children: ReactNode }) => (
-  <InsideContext value={true}>{children}</InsideContext>
-);
-export const useIsInConversation = () => useContext(InsideContext);
 
 /** Everything that was said, and what is being answered. */
 export function Messages({
@@ -323,7 +309,6 @@ function Answer({
       </View>
       {capture_id && !isFilled && (
         <Drafts
-          keeps
           onReview={place?.onReview}
           onAllDone={(kind, how) => how === "saved" && place?.onSaved?.(kind)}
           readings={(message.drafts ?? []).map((draft, position) => ({

@@ -11,12 +11,7 @@ import {
 } from "../src/lib/places";
 import type { FeatureKey, Role } from "../src/lib/types";
 
-const EVERYTHING: FeatureKey[] = [
-  "emails",
-  "ai-capture",
-  "ai-assistant",
-  "mcp",
-];
+const EVERYTHING: FeatureKey[] = ["emails", "ai-assistant", "mcp"];
 const who = (role: Role, features = EVERYTHING, isPlatformAdmin = false) =>
   ({ role, features, isPlatformAdmin }) satisfies Visitor;
 const areasOf = (visitor: Visitor) =>
@@ -69,7 +64,6 @@ describe("What is in the company", () => {
     const has = (...features: FeatureKey[]) =>
       areasOf(who("manager", features)).includes("usage");
     expect(has("emails", "mcp")).toBe(false);
-    expect(has("ai-capture")).toBe(true);
     expect(has("ai-assistant")).toBe(true);
   });
 
@@ -113,7 +107,7 @@ describe("What is marked in the menu", () => {
     ["/platform", "platform"],
     ["/account", "account"],
     ["/connections", "account"],
-    ["/capture", null],
+    ["/confirm/1", "company"],
     ["/new-company", null],
     ["/more", null],
   ])("%s is in %s", (path, section) => {
@@ -128,6 +122,7 @@ describe("The way back", () => {
     ["/more", null],
     ["/services/1", "/services"],
     ["/partners/new", "/partners"],
+    ["/confirm/1", "/team"],
     ["/settings/forms/1", "/settings/forms"],
     ["/connections", "/account"],
     ["/account", "/more"],

@@ -26,7 +26,6 @@ import { Reveal } from "./motion";
 import { ShareButton } from "./CopyLink";
 import { RoleSelect } from "./RoleSelect";
 import { Failed } from "./Toasts";
-import { AdjustDraft, type AskForChange } from "./AdjustWithAi";
 import { What } from "./What";
 import { Button, Field, Icon, type IconName, Panel, Row, Text } from "./ui";
 
@@ -46,15 +45,6 @@ const ICONS: Record<SetupKind, IconName> = {
   reply: "message-circle",
   found: "search",
 };
-/** Who has access, and what is deleted, isn't something to describe better */
-const WITH_AI: SetupKind[] = [
-  "partner",
-  "category",
-  "form",
-  "field",
-  "glossary",
-  "company",
-];
 const REMOVES: SetupKind[] = ["remove", "uninvite", "leave"];
 
 export const isSetup = (draft: Draft): draft is Draft & { kind: SetupKind } =>
@@ -67,36 +57,22 @@ export const isSetup = (draft: Draft): draft is Draft & { kind: SetupKind } =>
 export function SetupCard({
   draft,
   ended,
-  isKept = false,
-  onAsk,
   onDone,
   onReview,
 }: {
   draft: Draft & { kind: SetupKind };
   /** In a conversation, where it stays */
   ended?: How;
-  /** An answer that can't be closed */
-  isKept?: boolean;
-  onAsk: AskForChange;
   onDone: OnDone;
   /** Where the page to correct it is the one that is open */
   onReview?: (draft: Draft) => void;
 }) {
   const { kind } = draft;
-  if (kind === "found") {
-    return (
-      <FoundCard
-        fields={draft.fields}
-        onClose={isKept ? undefined : () => onDone("left")}
-      />
-    );
-  }
+  if (kind === "found") return <FoundCard fields={draft.fields} />;
   return (
     <ToConfirm
       draft={{ ...draft, kind }}
       ended={ended}
-      isKept={isKept}
-      onAsk={onAsk}
       onDone={onDone}
       onReview={onReview}
     />
@@ -109,15 +85,11 @@ type OnDone = (how: How, final?: Partial<Draft>) => void;
 function ToConfirm({
   draft,
   ended,
-  isKept,
-  onAsk,
   onDone,
   onReview,
 }: {
   draft: Draft & { kind: Changing };
   ended?: How;
-  isKept: boolean;
-  onAsk: AskForChange;
   onDone: OnDone;
   onReview?: (draft: Draft) => void;
 }) {
@@ -212,11 +184,6 @@ function ToConfirm({
             </Text>
           </View>
         </View>
-        {!isKept && (
-          <Row style={{ justifyContent: "flex-end" }}>
-            <Button label={t("common.close")} onPress={() => onDone("left")} />
-          </Row>
-        )}
       </Panel>
     );
   }
@@ -333,12 +300,6 @@ function ToConfirm({
               label={t("capture.leaveOut")}
               onPress={() => finish("left")}
             />
-            {WITH_AI.includes(kind) && (
-              <AdjustDraft
-                onAsk={onAsk}
-                current={() => ({ ...draft, fields })}
-              />
-            )}
             {(!!page || isShort) && !isOpen && (
               <Button icon="edit-2" label={t("common.review")} onPress={edit} />
             )}
@@ -366,14 +327,7 @@ const FOUND: Partial<Record<Setup["module"], IconName>> = {
 };
 
 /** What someone was looking for. Pressing it opens it. */
-function FoundCard({
-  fields,
-  onClose,
-}: {
-  fields: Draft["fields"];
-  /** Without it, it stays: it is part of the conversation */
-  onClose?: () => void;
-}) {
+function FoundCard({ fields }: { fields: Draft["fields"] }) {
   const { t } = useTranslation();
   const theme = useTheme();
   const { module = "services", id, name, date, total, status, paid } = fields;
@@ -412,9 +366,6 @@ function FoundCard({
           {status && <StatusMark status={status} />}
         </View>
       </Pressable>
-      {onClose && (
-        <Button iconOnly icon="x" label={t("common.close")} onPress={onClose} />
-      )}
     </Panel>
   );
 }

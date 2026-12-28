@@ -130,7 +130,9 @@
       }
     },
     "open": "Abrir el asistente",
-    "filled": "Formulario completado. Revíselo antes de guardar."
+    "filled": "Formulario completado. Revíselo antes de guardar.",
+    "short": "IA",
+    "unsaved": "Los cambios no guardados se descartarán cuando se guarde el ajuste."
   },
   "auth": {
     "pitch": "Simplifique la gestión de su empresa",
@@ -195,33 +197,20 @@
     "total": "Total"
   },
   "capture": {
-    "title": "Registro automático",
-    "subtitle": "Envíe una foto, un audio o un texto para registrar servicios y gastos, dar de alta o modificar datos, localizar algo o hacer una consulta. Nada se guarda sin su confirmación.",
     "takePhoto": "Tomar foto",
     "choosePhotos": "Seleccionar fotos",
     "record": "Grabar audio",
     "stop": "Finalizar",
     "recording": "Grabación",
     "photoNumber": "Foto {{number}}",
-    "note": "Texto o mensaje (opcional)",
-    "read": "Procesar",
-    "reading": {
-      "image": "Procesando foto",
-      "audio": "Procesando audio",
-      "text": "Procesando texto"
-    },
     "found_one": "{{count}} registro para revisar",
     "found_other": "{{count}} registros para revisar",
-    "saved_one": "{{count}} registro guardado",
-    "saved_other": "{{count}} registros guardados",
     "saveSure_one": "Guardar {{count}} verificado",
     "saveSure_other": "Guardar {{count}} verificados",
     "leaveOut": "Descartar",
     "lookAgain": "Verifique este campo",
     "unsureOf": "Verifique: {{what}}",
     "newPartner": "{{name}} no está registrado como pagador.",
-    "orByHand": "Registro manual",
-    "byHand": "Registro manual",
     "noCamera": "Acceso a la cámara no autorizado. Habilítelo en la configuración del dispositivo.",
     "noMicrophone": "Acceso al micrófono no autorizado. Habilítelo en la configuración del dispositivo.",
     "badPhoto": "No fue posible abrir la foto. Seleccione otra.",
@@ -244,25 +233,8 @@
       "BAD_PLATE": "Placa inválida. El contenido se incluyó en las observaciones.",
       "PART_LEFT_OUT": "Parte del contenido se incluyó en las observaciones."
     },
-    "failed": {
-      "image": "Foto no procesada",
-      "audio": "Audio no procesado",
-      "text": "Texto no procesado"
-    },
-    "readingText": "Puede tardar hasta un minuto. Los registros se mostrarán aquí para su revisión, y usted puede seguir usando el sistema.",
-    "heard": "Transcripción del audio",
-    "inProgress_one": "{{count}} ítem en proceso",
-    "inProgress_other": "{{count}} ítems en proceso",
-    "notRead_one": "{{count}} no procesado",
-    "notRead_other": "{{count}} no procesados",
     "results_one": "{{count}} resultado",
-    "results_other": "{{count}} resultados",
-    "more": "Nuevo envío",
-    "readingMany_one": "Procesando {{count}} archivo",
-    "readingMany_other": "Procesando {{count}} archivos en conjunto",
-    "failedMany_one": "{{count}} archivo no procesado",
-    "failedMany_other": "{{count}} archivos no procesados",
-    "together": "Todo en este envío se analiza en conjunto: un audio puede explicar una foto."
+    "results_other": "{{count}} resultados"
   },
   "colors": {
     "blue": "Azul",
@@ -421,7 +393,6 @@
     "except_other": "{{who}}, excepto {{count}}",
     "names": {
       "emails": "Correos",
-      "ai-capture": "Lectura de fotos y audios",
       "ai-assistant": "Asistente",
       "mcp": "Integraciones (MCP)",
       "plans": "Planes",
@@ -429,8 +400,7 @@
     },
     "descriptions": {
       "emails": "Envía confirmaciones de cuenta, restablecimientos de contraseña, invitaciones y avisos de uso compartido. Cuando está desactivado, no se exige confirmar el correo y las invitaciones se envían por enlace.",
-      "ai-capture": "Completa registros a partir de fotos, audios y textos. Cada lectura tiene costo.",
-      "ai-assistant": "Responde consultas sobre los datos de la empresa y prepara borradores. Cada pregunta tiene costo.",
+      "ai-assistant": "Lee fotos y audios, responde preguntas sobre los datos de la empresa y prepara registros. Cada pregunta tiene costo.",
       "mcp": "Permite el acceso a los datos de la empresa desde Claude, Gemini y otras aplicaciones. Cuando está desactivado, todas las integraciones se interrumpen de inmediato.",
       "plans": "Muestra los planes, las barras de consumo y los créditos adicionales de la empresa.",
       "support": "Los usuarios abren solicitudes de soporte y siguen su avance. Solo en los planes con soporte."
@@ -798,38 +768,10 @@
     "since": "Miembro desde {{joined}}. Último acceso: {{seen}}"
   },
   "credits": {
-    "title": "Créditos de IA",
     "left_zero": "Sin créditos",
     "left_one": "Queda {{count}} crédito",
     "left_other": "Quedan {{count}} créditos",
     "unlimited": "Ilimitado",
-    "costs": {
-      "photo_zero": "foto: gratuito",
-      "photo_one": "foto: {{count}} crédito",
-      "photo_other": "foto: {{count}} créditos",
-      "audio_zero": "audio hasta {{seconds}} s: gratuito",
-      "audio_one": "audio hasta {{seconds}} s: {{count}} crédito",
-      "audio_other": "audio hasta {{seconds}} s: {{count}} créditos",
-      "audio_long_zero": "audio hasta {{seconds}} s: gratuito",
-      "audio_long_one": "audio hasta {{seconds}} s: {{count}} crédito",
-      "audio_long_other": "audio hasta {{seconds}} s: {{count}} créditos",
-      "text_zero": "texto: gratuito",
-      "text_one": "texto: {{count}} crédito",
-      "text_other": "texto: {{count}} créditos",
-      "question_zero": "pregunta: gratuito",
-      "question_one": "pregunta: {{count}} crédito",
-      "question_other": "pregunta: {{count}} créditos",
-      "mcp_zero": "integraciones: gratuito",
-      "mcp_one": "integraciones: {{count}} crédito cada 10 consultas",
-      "mcp_other": "integraciones: {{count}} créditos cada 10 consultas"
-    },
-    "what": "Cada lectura o pregunta a la IA utiliza créditos, reembolsados en caso de falla. Los registros manuales son gratuitos.",
-    "own": "Créditos",
-    "free": "Gratuitos {{period}}",
-    "day": "hoy",
-    "month": "este mes",
-    "today": "Utilizados hoy",
-    "comesBack": "Los créditos gratuitos se renovarán el {{when}}.",
     "over": "Créditos insuficientes. El registro manual sigue disponible.",
     "getMore": "Para obtener más créditos, contacte al soporte o apoye el proyecto en GitHub.",
     "support": "Apoyar en GitHub",
@@ -841,7 +783,6 @@
       "photo": "Foto",
       "audio": "Audio",
       "audio_long": "Audio largo",
-      "text": "Texto",
       "question": "Pregunta",
       "mcp": "Integraciones (cada 10 consultas)"
     },
@@ -852,19 +793,13 @@
       "refund": "Reembolso",
       "grant": "Créditos con vencimiento"
     },
-    "near": "{{what}}: cerca de {{price}}",
     "money": {
-      "title": "Saldo de IA",
-      "own": "Saldo",
-      "what": "Cada lectura o pregunta se cobra según el contenido analizado: los valores mostrados son aproximados, y el valor exacto queda en el historial. No se cobra en caso de falla, y los registros manuales son gratuitos.",
-      "today": "Utilizado hoy",
       "over": "Saldo insuficiente. El registro manual sigue disponible.",
       "getMore": "Para agregar saldo, contacte al soporte o apoye el proyecto en GitHub.",
       "ask": "Solicitar saldo",
       "welcome": "Saldo inicial",
       "subject": "Solicitud de saldo: {{name}}"
-    },
-    "week": "esta semana"
+    }
   },
   "arta": {
     "or": "o",
@@ -909,19 +844,6 @@
   },
   "add": {
     "title": "Nuevo registro",
-    "photo": "Foto",
-    "talk": "Audio",
-    "aiText": "La IA identifica servicios, gastos y registros a partir de una foto o un audio, para su revisión antes de guardar.",
-    "speak": "Describa el servicio, el gasto o el registro.",
-    "ready": "Finalizar",
-    "paste": "Texto",
-    "gallery": "Galería",
-    "ai": "Registro automático",
-    "sending": {
-      "image": "Enviando foto…",
-      "audio": "Enviando audio…",
-      "images": "Enviando fotos…"
-    },
     "byHand": "Completar manualmente:",
     "service": "Servicio"
   },
@@ -1170,47 +1092,6 @@
     "forPrice": "Necesario para calcular el valor.",
     "oneField": "Agregue al menos un campo."
   },
-  "adjust": {
-    "short": "IA",
-    "unsaved": "Los cambios no guardados se descartarán cuando se guarde el ajuste.",
-    "working": "Ajustando con IA…",
-    "adjust": {
-      "title": "Ajustar con IA",
-      "text": "Describa la modificación por texto o audio. El resultado se mostrará para su confirmación.",
-      "what": "Modificación solicitada",
-      "send": "Preparar modificación"
-    },
-    "fill": {
-      "title": "Completar con IA",
-      "text": "Describa el registro con texto, audio o foto. El formulario se completará para su revisión antes de guardar.",
-      "what": "Descripción del registro",
-      "send": "Completar"
-    },
-    "ask": {
-      "title": "Pedir a la IA",
-      "text": "Haga una consulta o solicite un cambio por texto o audio. Nada se guardará sin su confirmación.",
-      "what": "Solicitud",
-      "send": "Enviar"
-    },
-    "examples": {
-      "service": "Ej.: fueron 80 km, y ya se pagó",
-      "expense": "Ej.: el valor correcto es 850",
-      "partner": "Ej.: el km ahora cuesta 3,60",
-      "form": "Ej.: agregue el campo Número de póliza",
-      "newService": "Ej.: grúa hoy, de Feira a Serrinha, 60 km, salida 200",
-      "newExpense": "Ej.: 850 de diésel hoy en la estación São João",
-      "newPartner": "Ej.: Aseguradora Sur, salida 200 y km 3,50",
-      "newForm": "Ej.: lavado de vehículos, con precio por vehículo",
-      "services": "Ej.: encuentre la grúa del Gol plateado de noviembre",
-      "expenses": "Ej.: ¿cuánto gastamos en combustible este mes?",
-      "partners": "Ej.: aumente un 5% la salida de Aseguradora Sur",
-      "categories": "Ej.: agregue la categoría Uniformes",
-      "vocabulary": "Ej.: ME significa el número de autorización",
-      "company": "Ej.: el teléfono cambió a 75 99999-0000",
-      "team": "Ej.: invite a ana@ejemplo.com como gerente",
-      "history": "Ej.: restaure el gasto eliminado ayer"
-    }
-  },
   "usage": {
     "see": "Ver consumo",
     "text": "Cuánto utilizó la empresa en lecturas y preguntas a la IA cada mes. Los usos que fallaron no se cobran y no aparecen aquí.",
@@ -1359,7 +1240,6 @@
     "in": "en {{time}}",
     "begins": "Comienza con el próximo uso y dura 5 horas",
     "tip": "Cada persona tiene una sesión de 5 horas, dentro del límite semanal de la empresa.",
-    "chip": "IA: {{share}}% utilizado",
     "extra": "Créditos adicionales",
     "extraHint": "Continuar cuando se alcance un límite",
     "kinds": {
@@ -1393,7 +1273,11 @@
     "moveOn": "{{plan}} tiene {{times}}x el uso de la IA, disponible en cuanto comience el plan.",
     "askAdmin": "Para continuar antes, solicite un plan mayor o créditos adicionales a un administrador.",
     "buy": "Comprar créditos",
-    "goOn": "Continuar con créditos adicionales"
+    "goOn": "Continuar con créditos adicionales",
+    "near": {
+      "session": "Uso de la IA: {{share}}% del límite de la sesión",
+      "week": "Uso de la IA: {{share}}% del límite de la semana"
+    }
   },
   "plans": {
     "title": "Planes",
@@ -1684,5 +1568,9 @@
     "askFirst": "El asistente responde a sus dudas al instante. Si algo no funciona como se espera, abra una solicitud para nuestro equipo.",
     "about": "Consulte sus solicitudes o pida ayuda a nuestro equipo.",
     "see": "Ir al soporte"
+  },
+  "confirm": {
+    "title": "Confirmación",
+    "subtitle": "Solicitud preparada por una integración. Nada cambia sin su confirmación."
   }
 }

@@ -49,7 +49,6 @@ function VocabularyPanel({ settings }: { settings: Settings }) {
         </Text>
         {isAdmin && (
           <AskAi
-            isShort
             about="vocabulary"
             onSaved={() => settle()}
             hasUnsaved={text.trim() !== settings.vocabulary}

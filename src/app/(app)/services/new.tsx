@@ -43,7 +43,6 @@ export default function NewService() {
               capture={filled?.capture}
               aside={(_, current) => (
                 <FillWithAi
-                  isShort
                   kind="service"
                   current={current}
                   onFill={setFilled}

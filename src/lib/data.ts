@@ -32,6 +32,7 @@ import type {
   Form,
   FormIn,
   HistoryEvent,
+  Kept,
   Module,
   Overview,
   Page,
@@ -160,6 +161,7 @@ export function useCreditHistory() {
 export const useService = (id: string) => useOf<Service>(`services/${id}`);
 
 export const useExpense = (id: string) => useOf<Expense>(`expenses/${id}`);
+export const useDraft = (id: string) => useOf<Kept>(`drafts/${id}`);
 
 /** Asked again while someone else is hearing its answer, such as another phone */
 const WRITING_MS = 1200;
