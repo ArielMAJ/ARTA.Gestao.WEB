@@ -1563,7 +1563,8 @@
     },
     "askFirst": "El asistente responde a sus dudas al instante. Si algo no funciona como se espera, abra una solicitud para nuestro equipo.",
     "about": "Consulte sus solicitudes o pida ayuda a nuestro equipo.",
-    "see": "Ir al soporte"
+    "see": "Ir al soporte",
+    "ended": "Solicitud cerrada. Si necesita ayuda nuevamente, abra una nueva."
   },
   "confirm": {
     "title": "Confirmación",
