@@ -37,7 +37,10 @@ export default function TicketPage() {
       title={ticket.data?.title ?? t("support.one")}
       narrow="panels"
       endsAt={ticket.data?.messages.length}
-      footer={ticket.data && <ReplyBox key={id} ticket={id} />}
+      footer={
+        ticket.data &&
+        !ticket.data.is_closed && <ReplyBox key={id} ticket={id} />
+      }
     >
       <Fetched
         query={ticket}
@@ -50,6 +53,15 @@ export default function TicketPage() {
             {whole.messages.map((message) => (
               <Message key={message.id} message={message} />
             ))}
+            {whole.is_closed && (
+              <Text
+                kind="small"
+                tone="muted"
+                style={{ textAlign: "center", paddingVertical: 8 }}
+              >
+                {t("support.ended")}
+              </Text>
+            )}
           </>
         )}
       </Fetched>
