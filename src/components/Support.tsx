@@ -12,7 +12,6 @@ import {
   isOver,
   isToConfirm,
   useClose,
-  useHasSupport,
   useOpenTicket,
   useReopen,
   useSupport,
@@ -21,65 +20,11 @@ import { useTheme } from "@/lib/theme";
 import { toast } from "@/lib/toasts";
 import type { Draft, Ticket } from "@/lib/types";
 import { EndedMark } from "./EndedMark";
+import { NewsDot } from "./SupportNews";
 import { MediaButtons } from "./MediaButtons";
 import { Leaving, Reveal, softPress } from "./motion";
 import { Failed } from "./Toasts";
 import { Button, Field, Icon, Panel, Row, Sheet, Text } from "./ui";
-
-/** There is something that the person didn't read yet */
-export function NewsDot({ onSide }: { onSide?: boolean }) {
-  const { t } = useTranslation();
-  const theme = useTheme();
-  return (
-    <View
-      role="img"
-      accessibilityLabel={t("support.news")}
-      style={{
-        width: 9,
-        height: 9,
-        borderRadius: 5,
-        backgroundColor: onSide ? theme.onSide : theme.accent,
-      }}
-    />
-  );
-}
-export const useHasNews = () =>
-  !!useSupport().data?.tickets.some(({ has_news }) => has_news);
-
-/** Small, at the end of the menu: it is there for who looks for it, and with a dot when
- * the team answered. Questions are for the assistant. */
-export function SupportLink({ onSide }: { onSide?: boolean }) {
-  const { t } = useTranslation();
-  const theme = useTheme();
-  const hasNews = useHasNews();
-  if (!useHasSupport()) return null;
-  return (
-    <Pressable
-      accessibilityRole="link"
-      accessibilityLabel={t("nav.support")}
-      hitSlop={{ top: 6, left: 20, right: 20 }}
-      onPress={() => router.navigate("/support" as "/")}
-      style={({ pressed }) => ({
-        alignSelf: "center",
-        flexDirection: "row",
-        alignItems: "center",
-        gap: 6,
-        minHeight: 32,
-        paddingHorizontal: 4,
-        opacity: pressed ? 0.6 : 1,
-      })}
-    >
-      <Text
-        kind="small"
-        tone="muted"
-        style={onSide && { color: theme.onSideQuiet }}
-      >
-        {t("nav.support")}
-      </Text>
-      {hasNews && <NewsDot onSide={onSide} />}
-    </Pressable>
-  );
-}
 
 export function StageMark({ status }: Pick<Ticket, "status">) {
   const { t } = useTranslation();

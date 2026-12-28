@@ -1,12 +1,24 @@
-import { useState } from "react";
+import { router } from "expo-router";
+import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Linking, Pressable, View } from "react-native";
 import { APP_NAME, AUTHOR, MAKER } from "@/lib/about";
+import { useHasSupport } from "@/lib/support";
 import { RADIUS, useTheme } from "@/lib/theme";
+import { SupportNews } from "./SupportNews";
 import { Button, Icon, type IconName, Row, Sheet, Text } from "./ui";
 
 /** Small, under the settings of language and mode, before and after logging in. */
-export function AboutLink({ color }: { color?: string }) {
+export function AboutLink({
+  color,
+  onSide,
+  hasCompany,
+}: {
+  color?: string;
+  onSide?: boolean;
+  /** Inside of a company, where the support can be */
+  hasCompany?: boolean;
+}) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   return (
@@ -16,7 +28,9 @@ export function AboutLink({ color }: { color?: string }) {
         onPress={() => setOpen(true)}
         style={({ pressed }) => ({
           alignSelf: "center",
-          justifyContent: "center",
+          flexDirection: "row",
+          alignItems: "center",
+          gap: 6,
           minHeight: 32,
           paddingHorizontal: 4,
           opacity: pressed ? 0.6 : 1,
@@ -25,9 +39,18 @@ export function AboutLink({ color }: { color?: string }) {
         <Text kind="small" tone="muted" style={color ? { color } : undefined}>
           {t("about.link", { maker: MAKER })}
         </Text>
+        {hasCompany && <SupportNews onSide={onSide} />}
       </Pressable>
       <Sheet open={open} title={APP_NAME} onClose={() => setOpen(false)}>
-        <About />
+        <About
+          contact={
+            hasCompany ? (
+              <SupportPart onLeave={() => setOpen(false)} other={<Contact />} />
+            ) : (
+              <Contact />
+            )
+          }
+        />
       </Sheet>
     </>
   );
@@ -40,13 +63,69 @@ const REASONS: [IconName, "ai" | "price" | "money" | "fit"][] = [
   ["sliders", "fit"],
 ];
 
-function About() {
+const Part = ({
+  title,
+  text,
+  children,
+}: {
+  title: string;
+  text: string;
+  children?: ReactNode;
+}) => (
+  <View
+    style={{
+      gap: 10,
+      padding: 14,
+      borderRadius: RADIUS.panel,
+      backgroundColor: useTheme().sunken,
+    }}
+  >
+    <Text kind="heading">{title}</Text>
+    <Text selectable>{text}</Text>
+    {children}
+  </View>
+);
+
+function Contact() {
+  const { t } = useTranslation();
+  return (
+    <Part
+      title={t("about.contact")}
+      text={t("about.contactText", { email: AUTHOR.email })}
+    />
+  );
+}
+
+/** The way to the support. Without it, there is the email */
+function SupportPart({
+  onLeave,
+  other,
+}: {
+  onLeave: () => void;
+  other: ReactNode;
+}) {
+  const { t } = useTranslation();
+  if (!useHasSupport()) return other;
+  return (
+    <Part title={t("nav.support")} text={t("support.about")}>
+      <Row>
+        <Button
+          icon="life-buoy"
+          label={t("support.see")}
+          onPress={() => {
+            onLeave();
+            router.navigate("/support" as "/");
+          }}
+        />
+        <SupportNews />
+      </Row>
+    </Part>
+  );
+}
+
+function About({ contact }: { contact: ReactNode }) {
   const { t } = useTranslation();
   const theme = useTheme();
-  const write = (subject: string) =>
-    Linking.openURL(
-      `mailto:${AUTHOR.email}?subject=${encodeURIComponent(subject)}`
-    );
   return (
     <View style={{ gap: 16 }}>
       <View style={{ gap: 6 }}>
@@ -73,32 +152,7 @@ function About() {
           </View>
         </View>
       ))}
-      <View
-        style={{
-          gap: 10,
-          padding: 14,
-          borderRadius: RADIUS.panel,
-          backgroundColor: theme.sunken,
-        }}
-      >
-        <Text kind="heading">{t("about.contact")}</Text>
-        <Text selectable>
-          {t("about.contactText", { email: AUTHOR.email })}
-        </Text>
-        <Row wrap>
-          <Button
-            kind="main"
-            icon="mail"
-            label={t("about.feature")}
-            onPress={() => write(t("about.featureSubject", { app: APP_NAME }))}
-          />
-          <Button
-            icon="alert-triangle"
-            label={t("about.bug")}
-            onPress={() => write(t("about.bugSubject", { app: APP_NAME }))}
-          />
-        </Row>
-      </View>
+      {contact}
       <View style={{ gap: 8 }}>
         <Text kind="small" tone="muted">
           {t("about.whoText", { maker: MAKER, author: AUTHOR.name })}

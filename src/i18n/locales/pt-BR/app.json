@@ -63,10 +63,6 @@
     "fit": "Você escolhe os tipos de serviço, os campos, os preços e o que cada pessoa da equipe pode fazer.",
     "contact": "Fale com quem desenvolve",
     "contactText": "Encontrou um problema ou precisa de um recurso novo? Escreva para {{email}}.",
-    "bug": "Relatar problema",
-    "feature": "Sugerir recurso",
-    "bugSubject": "{{app}}: relato de problema",
-    "featureSubject": "{{app}}: sugestão de recurso",
     "whoText": "Sistema da {{maker}}, desenvolvido por {{author}}.",
     "portfolio": "Portfólio",
     "code": "Código-fonte"
@@ -1685,6 +1681,8 @@
       "ask": "Para mudar de plano, fale com um administrador da empresa.",
       "assistant": "Perguntar ao assistente"
     },
-    "askFirst": "O assistente responde às suas dúvidas na hora. Se algo não funcionar como esperado, abra um chamado para a nossa equipe."
+    "askFirst": "O assistente responde às suas dúvidas na hora. Se algo não funcionar como esperado, abra um chamado para a nossa equipe.",
+    "about": "Consulte seus chamados ou peça ajuda à nossa equipe.",
+    "see": "Acessar suporte"
   }
 }
