@@ -196,10 +196,12 @@ function PlaceChat({
         isBeside
           ? { flex: 1 }
           : {
-              flexGrow: 0,
+              // A frame down to the box, also when the sheet is taller than what was
+              // said. The sheet has the color of the answers
+              flexGrow: 1,
               flexShrink: 1,
-              // To the sides of the sheet, whose color is the one of the answers
-              marginHorizontal: -20,
+              marginHorizontal: -4,
+              borderRadius: 16,
               backgroundColor: theme.ground,
             }
       }
