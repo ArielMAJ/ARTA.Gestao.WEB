@@ -19,7 +19,6 @@ import {
   Toggle,
 } from "@/components/ui";
 import { Leaving } from "@/components/motion";
-import { worth } from "@/lib/credits";
 import { useRights } from "@/lib/company";
 import {
   useChange,
@@ -84,12 +83,10 @@ export default function Connections() {
                   </Text>
                   <CopyButton text={address} label={t("common.copy")} />
                 </Row>
-                {price !== undefined && price > 0 && (
+                {price !== undefined && price > 0 && !credits?.currency && (
                   <Text kind="small" tone="muted">
                     {t("usage.mcp", {
-                      price: credits?.currency
-                        ? worth(price, credits.currency)
-                        : t("credits.left", { count: price }),
+                      price: t("credits.left", { count: price }),
                     })}
                   </Text>
                 )}
