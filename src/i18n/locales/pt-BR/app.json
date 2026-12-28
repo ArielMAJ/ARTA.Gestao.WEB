@@ -1684,6 +1684,7 @@
       "within": "Prazo de resposta definido no plano",
       "ask": "Para mudar de plano, fale com um administrador da empresa.",
       "assistant": "Perguntar ao assistente"
-    }
+    },
+    "askFirst": "O assistente responde às suas dúvidas na hora. Se algo não funcionar como esperado, abra um chamado para a nossa equipe."
   }
 }

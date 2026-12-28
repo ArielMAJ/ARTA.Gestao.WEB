@@ -16,7 +16,6 @@ const SECTIONS = {
   expenses: "/expenses",
   assistant: "/assistant",
   company: "/settings",
-  support: "/support",
   platform: "/platform",
 } as const;
 export type Section = keyof typeof SECTIONS;
@@ -80,8 +79,6 @@ export function sectionsFor(visitor: Visitor): Section[] {
       visitor.features.includes("ai-assistant") &&
       rightsOf(visitor.role).canWrite,
     company: areasFor(visitor).length > 0,
-    support:
-      visitor.features.includes("support") && visitor.role !== "platform",
     platform: visitor.isPlatformAdmin,
   };
   return (Object.keys(SECTIONS) as Section[]).filter((one) => can[one]);
@@ -106,7 +103,6 @@ const OWNERS: Record<string, Section | "account"> = {
   credits: "company",
   referrals: "company",
   deleted: "company",
-  support: "support",
   platform: "platform",
   account: "account",
   connections: "account",

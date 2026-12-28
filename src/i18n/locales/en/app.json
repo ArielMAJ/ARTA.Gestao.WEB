@@ -1675,6 +1675,7 @@
       "within": "Response time defined in the plan",
       "ask": "To change plans, talk to an administrator of the company.",
       "assistant": "Ask the assistant"
-    }
+    },
+    "askFirst": "The assistant answers your questions right away. If something does not work as expected, open a ticket with our team."
   }
 }
