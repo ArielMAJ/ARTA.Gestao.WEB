@@ -1,12 +1,13 @@
 import { router } from "expo-router";
-import { type ReactNode, useId } from "react";
+import { type ReactNode, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Pressable, View } from "react-native";
+import { Pressable, View, useWindowDimensions } from "react-native";
 import { whenOf } from "@/lib/area-facts";
 import { useRights } from "@/lib/company";
 import { availableOf, hasBars, worth } from "@/lib/credits";
 import { useFeature } from "@/lib/me";
 import {
+  LAST_ACTIONS,
   useCategories,
   useCreditUsage,
   useCredits,
@@ -30,18 +31,41 @@ import { AREA_ICONS, useAreas } from "./Places";
 import { Avatar, Button, Icon, type IconName, Panel, Row, Text } from "./ui";
 
 const GAP = 14;
+/** Under this height, what has only one line shares it with another one */
+const TALL = 950;
 
 /** On a computer: what the company has now, and what is done the most, in one look. */
 export function CompanyPanel() {
   const areas = useAreas().flatMap(({ areas }) => areas);
   const has = (area: Area) => areas.includes(area);
   const isRoomy = useRoom() >= 860;
-  const follow = [
-    has("plan") && <PlanPanel key="plan" />,
-    has("usage") && <UsagePanel key="usage" />,
-    has("history") && <LastPanel key="history" />,
-    has("deleted") && <DeletedPanel key="deleted" />,
-  ].filter(Boolean);
+  const { height } = useWindowDimensions();
+  const isShort = isRoomy && height < TALL;
+  const follow = (
+    isShort
+      ? [
+          <View key="lines" style={{ flexDirection: "row", gap: GAP }}>
+            {has("plan") && (
+              <View style={{ flex: 1 }}>
+                <PlanPanel isLine />
+              </View>
+            )}
+            {has("deleted") && (
+              <View style={{ flex: 1 }}>
+                <DeletedPanel isLine />
+              </View>
+            )}
+          </View>,
+          has("usage") && <UsagePanel key="usage" />,
+          has("history") && <LastPanel key="history" fits />,
+        ]
+      : [
+          has("plan") && <PlanPanel key="plan" />,
+          has("usage") && <UsagePanel key="usage" />,
+          has("history") && <LastPanel key="history" fits={isRoomy} />,
+          has("deleted") && <DeletedPanel key="deleted" />,
+        ]
+  ).filter(Boolean);
   return (
     <>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: GAP }}>
@@ -52,6 +76,8 @@ export function CompanyPanel() {
       </View>
       <View
         style={{
+          // What is left of the window, as in the first page
+          flexGrow: isRoomy ? 1 : undefined,
           flexDirection: isRoomy ? "row" : "column",
           alignItems: "stretch",
           gap: GAP,
@@ -260,8 +286,9 @@ function Part({
   grows,
 }: {
   area: Area;
-  action: string;
-  children: ReactNode;
+  /** None when there is only room for the arrow */
+  action?: string;
+  children?: ReactNode;
   grows?: boolean;
 }) {
   const { t } = useTranslation();
@@ -289,9 +316,11 @@ function Part({
       >
         <Text kind="heading">{t(`settings.areas.${area}`)}</Text>
         <Row gap={2}>
-          <Text kind="strong" tone="accent">
-            {action}
-          </Text>
+          {!!action && (
+            <Text kind="strong" tone="accent">
+              {action}
+            </Text>
+          )}
           <Icon name="chevron-right" size={17} color={theme.accent} />
         </Row>
       </Pressable>
@@ -362,10 +391,29 @@ function TeamPanel() {
   );
 }
 
+/** Beside the name of two parts in the same line */
+const WORDS_FIT = 1080;
+
 /** Which one it is. The money is only in its page */
-function PlanPanel() {
+function PlanPanel({ isLine }: { isLine?: boolean }) {
   const { t } = useTranslation();
   const plan = usePlan();
+  const hasRoom = useRoom() >= WORDS_FIT;
+  if (isLine) {
+    const isLate = plan.data?.status === "late";
+    return (
+      <Part
+        area="plan"
+        action={hasRoom && plan.data ? planName(plan.data.plan) : undefined}
+      >
+        {isLate && (
+          <Text kind="small" tone="late">
+            {t("plans.status.late")}
+          </Text>
+        )}
+      </Part>
+    );
+  }
   return (
     <Part area="plan" action={t("settings.facts.details")}>
       <Loaded query={plan} placeholder={<Lines rows={1} height={24} />}>
@@ -384,8 +432,17 @@ function PlanPanel() {
   );
 }
 
-function DeletedPanel() {
+function DeletedPanel({ isLine }: { isLine?: boolean }) {
   const { t } = useTranslation();
+  const hasRoom = useRoom() >= WORDS_FIT;
+  if (isLine) {
+    return (
+      <Part
+        area="deleted"
+        action={hasRoom ? t("settings.facts.all") : undefined}
+      />
+    );
+  }
   return (
     <Part area="deleted" action={t("settings.facts.all")}>
       <Text kind="small" tone="muted">
@@ -482,35 +539,66 @@ function UsagePanel() {
   );
 }
 
-function LastPanel() {
+const ACTION = 34;
+const FEW_ACTIONS = 3;
+
+/** The last things that someone did. With `fits` it shows the ones that there is room for,
+ * a little apart when there is almost room for another one. */
+function LastPanel({ fits }: { fits: boolean }) {
   const { t } = useTranslation();
   const last = useLastActions(true);
+  const [room, setRoom] = useState(0);
+  const rows = fits
+    ? Math.min(LAST_ACTIONS, Math.max(1, Math.floor(room / ACTION)))
+    : FEW_ACTIONS;
+  const list = (
+    <Loaded query={last} placeholder={<Lines rows={rows} height={ACTION} />}>
+      {({ items }) =>
+        items.length ? (
+          <View style={fits && { flex: 1 }}>
+            {items.slice(0, rows).map((one) => (
+              <Row
+                key={one.id}
+                gap={12}
+                style={[
+                  { minHeight: ACTION },
+                  fits && { flexGrow: 1, maxHeight: ACTION + 12 },
+                ]}
+              >
+                <Text numberOfLines={1} style={{ flex: 1 }}>
+                  <Text kind="strong">{one.person_name}</Text>{" "}
+                  {t(
+                    `history.did.${one.module}.${one.action}` as "history.did.services.created",
+                    { defaultValue: t(`history.actions.${one.action}`) }
+                  )}
+                </Text>
+                <Text kind="small" tone="muted" style={aligned}>
+                  {whenOf(one.created_at)}
+                </Text>
+              </Row>
+            ))}
+          </View>
+        ) : (
+          <Text tone="muted">{t("settings.facts.none")}</Text>
+        )
+      }
+    </Loaded>
+  );
   return (
     <Part area="history" action={t("settings.facts.all")} grows>
-      <Loaded query={last} placeholder={<Lines rows={3} height={36} />}>
-        {({ items }) =>
-          items.length ? (
-            <View>
-              {items.slice(0, 3).map((one) => (
-                <Row key={one.id} gap={12} style={{ minHeight: 36 }}>
-                  <Text numberOfLines={1} style={{ flex: 1 }}>
-                    <Text kind="strong">{one.person_name}</Text>{" "}
-                    {t(
-                      `history.did.${one.module}.${one.action}` as "history.did.services.created",
-                      { defaultValue: t(`history.actions.${one.action}`) }
-                    )}
-                  </Text>
-                  <Text kind="small" tone="muted" style={aligned}>
-                    {whenOf(one.created_at)}
-                  </Text>
-                </Row>
-              ))}
-            </View>
-          ) : (
-            <Text tone="muted">{t("settings.facts.none")}</Text>
-          )
-        }
-      </Loaded>
+      {fits ? (
+        <View
+          onLayout={({ nativeEvent }) => setRoom(nativeEvent.layout.height)}
+          style={{ flexGrow: 1, minHeight: ACTION }}
+        >
+          {/* It takes the room that there is, and never asks for more */}
+          <View style={{ position: "absolute", inset: 0 }}>
+            {room > 0 && list}
+          </View>
+        </View>
+      ) : (
+        list
+      )}
     </Part>
   );
 }

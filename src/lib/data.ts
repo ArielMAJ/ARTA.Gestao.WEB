@@ -334,8 +334,10 @@ export interface HistoryFilters {
   end?: string;
 }
 /** Only the last ones, for a look at them */
+/** As many as a tall window shows */
+export const LAST_ACTIONS = 12;
 export const useLastActions = (enabled: boolean) =>
-  useOf<Page<HistoryEvent>>("history", { limit: 3 }, { enabled });
+  useOf<Page<HistoryEvent>>("history", { limit: LAST_ACTIONS }, { enabled });
 export const useHistory = (filters: HistoryFilters) =>
   usePages<HistoryEvent>("history", { ...filters });
 export const useSaveExpense = () =>
