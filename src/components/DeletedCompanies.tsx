@@ -2,9 +2,9 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
-import { cleanCnpj, showCnpj } from "@/lib/cnpj";
 import { useCompanies } from "@/lib/company";
 import { useMe } from "@/lib/me";
+import { isSameName } from "@/lib/same-name";
 import { useSession } from "@/lib/session";
 import type { Company } from "@/lib/types";
 import { Failed } from "./Toasts";
@@ -71,11 +71,11 @@ function EraseSheet({
   const { t } = useTranslation();
   const { request } = useSession();
   const queries = useQueryClient();
-  const [cnpj, setCnpj] = useState("");
+  const [name, setName] = useState("");
   const erase = useMutation({
     mutationFn: () =>
       request(`/companies/${company.id}/erase`, {
-        body: { cnpj: cleanCnpj(cnpj) },
+        body: { name },
       }),
     onSuccess: async () => {
       await queries.invalidateQueries({ queryKey: ["me"] });
@@ -92,7 +92,7 @@ function EraseSheet({
           kind="danger"
           roomy
           label={t("settings.deleteForever")}
-          disabled={cleanCnpj(cnpj) !== company.cnpj}
+          disabled={!isSameName(name, company.name)}
           busy={erase.isPending}
           onPress={() => erase.mutate()}
         />
@@ -100,10 +100,11 @@ function EraseSheet({
     >
       <Text>{t("settings.eraseText", { name: company.name })}</Text>
       <Field
-        label={t("settings.writeCnpj", { cnpj: showCnpj(company.cnpj) })}
-        autoCapitalize="characters"
-        value={showCnpj(cnpj)}
-        onChangeText={setCnpj}
+        label={t("settings.writeName", { name: company.name })}
+        autoCorrect={false}
+        value={name}
+        maxLength={120}
+        onChangeText={setName}
       />
       <Failed error={erase.error} />
     </Sheet>

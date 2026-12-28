@@ -39,6 +39,7 @@
     "add": "Novo registro",
     "assistant": "Assistente",
     "company": "Minha empresa",
+    "company_personal": "Meu espaço",
     "connections": "Integrações",
     "expenses": "Despesas",
     "home": "Início",
@@ -255,22 +256,36 @@
     "graphite": "Grafite"
   },
   "company": {
-    "first": "Cadastro da empresa",
-    "firstText": "{{name}}, cadastre a empresa para começar. Para acessar uma já existente, solicite um convite ao administrador.",
-    "cnpj": "CNPJ",
+    "first": "Primeiro acesso",
+    "firstText": "{{name}}, preencha os dados para começar. Para acessar uma empresa já existente, solicite um convite ao administrador.",
+    "use": "Como você vai usar",
+    "kinds": {
+      "personal": "Para mim",
+      "personalText": "Uso pessoal ou trabalho por conta própria.",
+      "company": "Para minha empresa",
+      "companyText": "Com o nome da empresa e, se houver, a equipe."
+    },
+    "taxId": "CPF, CNPJ ou equivalente (opcional)",
+    "taxIdTitle": "Documento fiscal",
+    "taxIdHint": "Usado para identificação e para o controle do teste gratuito. São aceitos documentos de qualquer país, visíveis somente para administradores.",
     "name": "Nome da empresa",
+    "name_personal": "Nome do espaço",
     "nameHint": "Nome exibido no sistema.",
     "color": "Cor da empresa",
+    "color_personal": "Cor do espaço",
     "phone": "Telefone",
     "city": "Cidade",
     "create": "Cadastrar empresa",
+    "create_personal": "Criar espaço",
     "beginWith": "Configuração inicial",
     "beginHint": "Campos e cálculos sugeridos, que podem ser alterados a qualquer momento.",
-    "add": "Cadastrar outra empresa",
-    "mine": "Minhas empresas",
+    "add": "Nova empresa ou espaço pessoal",
+    "mine": "Minhas empresas e espaços",
     "change": "{{name}}. Trocar de empresa",
     "currency": "Moeda",
-    "deleted": "Empresas excluídas"
+    "searchCurrency": "Pesquisar moeda",
+    "noCurrency": "Nenhuma moeda encontrada.",
+    "deleted": "Empresas e espaços excluídos"
   },
   "templates": {
     "towing": "Guincho e táxi",
@@ -538,6 +553,7 @@
     },
     "areas": {
       "details": "Dados da empresa",
+      "details_personal": "Dados do espaço",
       "team": "Equipe",
       "partners": "Pagadores",
       "forms": "Tipos de serviço",
@@ -553,10 +569,13 @@
     "newCategory": "Nova categoria",
     "removeCategory": "Remover {{name}}",
     "delete": "Excluir empresa",
+    "delete_personal": "Excluir espaço",
     "deleteForever": "Excluir definitivamente",
     "deleteAbout": "Encerra o acesso de todos. A empresa poderá ser restaurada.",
+    "deleteAbout_personal": "Encerra o acesso de todos. O espaço poderá ser restaurado.",
     "deleteText": "Todos os usuários perderão o acesso a {{name}}. A empresa poderá ser restaurada posteriormente, na lista de empresas.",
-    "writeCnpj": "Digite {{cnpj}} para confirmar",
+    "deleteText_personal": "Todos os usuários perderão o acesso a {{name}}. O espaço poderá ser restaurado posteriormente, na lista de empresas e espaços.",
+    "writeName": "Digite {{name}} para confirmar",
     "eraseText": "Todos os dados de {{name}} serão excluídos definitivamente, inclusive serviços, despesas, preços e usuários. Esta ação não pode ser desfeita.",
     "facts": {
       "rates_one": "{{count}} com preços acordados",
@@ -879,6 +898,8 @@
       "city": "Cidade",
       "color": "Cor",
       "currency": "Moeda",
+      "kind": "Uso",
+      "tax_id": "Documento fiscal",
       "role": "Nível de acesso",
       "price": "Item do cálculo"
     },
@@ -931,7 +952,11 @@
     "customHint": "Informe as datas de início e de fim.",
     "bySupport": "Suporte ARTA, em nome de {{name}}",
     "onlyLooked": "Somente visualização",
-    "couldChange": "Com permissão para alterar"
+    "couldChange": "Com permissão para alterar",
+    "kinds": {
+      "personal": "Pessoal",
+      "company": "Empresa"
+    }
   },
   "form": {
     "pending_one": "Campo pendente: {{names}}.",
@@ -1144,7 +1169,9 @@
     "eachMonth": "por mês",
     "each6": "a cada 6 meses",
     "billed1": "Cobrado todo mês, por empresa.",
+    "billed1_personal": "Cobrado todo mês.",
     "billed6": "Cobrado a cada 6 meses, por empresa.",
+    "billed6_personal": "Cobrado a cada 6 meses.",
     "free_one": "{{count}} mês grátis.",
     "free_other": "{{count}} meses grátis.",
     "try": "Testar o {{plan}}",

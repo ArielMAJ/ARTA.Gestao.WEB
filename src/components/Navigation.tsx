@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Animated, Platform, Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useCompanies } from "@/lib/company";
+import { useCompanies, useRights, useWords } from "@/lib/company";
 import { useMe } from "@/lib/me";
 import { MORE, hrefOf, sectionOf } from "@/lib/places";
 import { useSession } from "@/lib/session";
@@ -125,6 +125,7 @@ export function Navigation() {
 
 function SideMenu() {
   const { t } = useTranslation();
+  const words = useWords();
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const { logout } = useSession();
@@ -171,7 +172,7 @@ function SideMenu() {
             <Pressable
               key={section}
               accessibilityRole="tab"
-              accessibilityLabel={t(`nav.${section}`)}
+              accessibilityLabel={t(`nav.${section}`, words)}
               aria-selected={isCurrent}
               onPress={() => router.navigate(hrefOf(section) as "/")}
               style={({ pressed }) => [
@@ -187,7 +188,7 @@ function SideMenu() {
             >
               <Icon name={SECTION_ICONS[section]} size={18} color={color} />
               <Text kind="strong" style={{ flex: 1, color }}>
-                {t(`nav.${section}`)}
+                {t(`nav.${section}`, words)}
               </Text>
             </Pressable>
           );
@@ -319,6 +320,7 @@ function AssistantTab({
 
 function BottomBar() {
   const { t } = useTranslation();
+  const words = useWords();
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const path = usePathname();
@@ -371,7 +373,7 @@ function BottomBar() {
     tab(
       hrefOf(section),
       SECTION_ICONS[section],
-      t(`nav.${section}`),
+      t(`nav.${section}`, words),
       section === current
     )
   );

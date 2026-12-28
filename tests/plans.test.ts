@@ -10,6 +10,7 @@ import {
   nextForAi,
   nextPayment,
   perksOf,
+  suggestedOf,
   timesOf,
 } from "../src/lib/plans";
 import type { MyPlan, Plan } from "../src/lib/types";
@@ -161,4 +162,10 @@ it("counts the days until something ends", () => {
   expect(daysLeft("2027-01-26T11:59:00Z", now)).toBe(30);
   expect(daysLeft("2026-12-27T13:00:00Z", now)).toBe(1);
   expect(daysLeft("2026-12-20T13:00:00Z", now)).toBe(0);
+});
+
+it("suggests the first paid plan to one person, and the highlighted to a company", () => {
+  expect(suggestedOf(PLANS, "personal")?.id).toBe("essential");
+  expect(suggestedOf(PLANS, "company")?.id).toBe("team");
+  expect(suggestedOf([FREE], "personal")).toBeUndefined();
 });

@@ -3,7 +3,12 @@ import { Redirect } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AskAi } from "@/components/AdjustWithAi";
-import { ColorPicker, CurrencySelect } from "@/components/CompanyForm";
+import {
+  ColorPicker,
+  CurrencySelect,
+  KindChoice,
+  TaxIdField,
+} from "@/components/CompanyForm";
 import { Reveal } from "@/components/motion";
 import { Failed } from "@/components/Toasts";
 import {
@@ -15,9 +20,9 @@ import {
   Sheet,
   Text,
 } from "@/components/ui";
-import { cleanCnpj, showCnpj } from "@/lib/cnpj";
-import { useCompany, useRights } from "@/lib/company";
+import { useCompany, useRights, useWords, wordsOf } from "@/lib/company";
 import { useFollow } from "@/lib/follow";
+import { isSameName } from "@/lib/same-name";
 import { useSession } from "@/lib/session";
 import type { Company } from "@/lib/types";
 
@@ -29,6 +34,8 @@ export default function CompanyPage() {
   const { request } = useSession();
   const queries = useQueryClient();
   const [page, setPage, settle] = useFollow({
+    kind: company.kind,
+    tax_id: company.tax_id,
     name: company.name,
     phone: company.phone,
     city: company.city,
@@ -44,13 +51,16 @@ export default function CompanyPage() {
     },
   });
   const isChanged = (
-    ["name", "phone", "city", "color", "currency"] as const
+    ["kind", "tax_id", "name", "phone", "city", "color", "currency"] as const
   ).some((key) => page[key] !== company[key]);
+  const saved = useWords();
+  // Of the one that is chosen now, also before saving
+  const words = wordsOf(page.kind);
   if (!seesSettings) return <Redirect href="/settings" />;
   return (
     <Screen
       narrow="panels"
-      title={t("settings.areas.details")}
+      title={t("settings.areas.details", saved)}
       actions={
         isAdmin && (
           <AskAi
@@ -62,15 +72,26 @@ export default function CompanyPage() {
       }
     >
       <Panel>
-        <Text tone="muted">{`CNPJ ${showCnpj(company.cnpj)}`}</Text>
+        {isAdmin && (
+          <KindChoice
+            value={page.kind}
+            onChange={(kind) => setPage({ ...page, kind })}
+          />
+        )}
         <Field
-          label={t("company.name")}
-          tip={{ title: t("company.name"), text: t("company.nameHint") }}
+          label={t("company.name", words)}
+          tip={{ title: t("company.name", words), text: t("company.nameHint") }}
           editable={isAdmin}
           value={page.name}
           maxLength={120}
           onChangeText={(name) => setPage({ ...page, name })}
         />
+        {isAdmin && (
+          <TaxIdField
+            value={page.tax_id}
+            onChange={(tax_id) => setPage({ ...page, tax_id })}
+          />
+        )}
         <Field
           label={t("company.phone")}
           editable={isAdmin}
@@ -88,6 +109,7 @@ export default function CompanyPage() {
         />
         {isAdmin && (
           <ColorPicker
+            kind={page.kind}
             value={page.color}
             onChange={(color) => setPage({ ...page, color })}
           />
@@ -121,11 +143,12 @@ function DeletePanel() {
   const { request } = useSession();
   const queries = useQueryClient();
   const [open, setOpen] = useState(false);
-  const [cnpj, setCnpj] = useState("");
+  const [name, setName] = useState("");
+  const words = useWords();
   const remove = useMutation({
     mutationFn: () =>
       request(`/companies/${company.id}/delete`, {
-        body: { cnpj: cleanCnpj(cnpj) },
+        body: { name },
       }),
     onSuccess: () => queries.invalidateQueries({ queryKey: ["me"] }),
   });
@@ -134,35 +157,38 @@ function DeletePanel() {
     <Panel>
       <Row wrap>
         <Text tone="muted" style={{ flex: 1, minWidth: 180 }}>
-          {t("settings.deleteAbout")}
+          {t("settings.deleteAbout", words)}
         </Text>
         <Button
           kind="danger"
           icon="trash-2"
-          label={t("settings.delete")}
+          label={t("settings.delete", words)}
           onPress={() => setOpen(true)}
         />
       </Row>
       <Sheet
         open={open}
-        title={t("settings.delete")}
+        title={t("settings.delete", words)}
         onClose={() => setOpen(false)}
         footer={
           <Button
             kind="danger"
-            label={t("settings.delete")}
-            disabled={cleanCnpj(cnpj) !== company.cnpj}
+            label={t("settings.delete", words)}
+            disabled={!isSameName(name, company.name)}
             busy={remove.isPending}
             onPress={() => remove.mutate()}
           />
         }
       >
-        <Text>{t("settings.deleteText", { name: company.name })}</Text>
+        <Text>
+          {t("settings.deleteText", { name: company.name, ...words })}
+        </Text>
         <Field
-          label={t("settings.writeCnpj", { cnpj: showCnpj(company.cnpj) })}
-          autoCapitalize="characters"
-          value={showCnpj(cnpj)}
-          onChangeText={setCnpj}
+          label={t("settings.writeName", { name: company.name })}
+          autoCorrect={false}
+          value={name}
+          maxLength={120}
+          onChangeText={setName}
         />
         <Failed error={remove.error} />
       </Sheet>

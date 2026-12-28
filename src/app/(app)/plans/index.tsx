@@ -20,7 +20,7 @@ import {
   Screen,
   Text,
 } from "@/components/ui";
-import { useCompany, useRights } from "@/lib/company";
+import { useCompany, useRights, useWords } from "@/lib/company";
 import { useCredits, usePlan, usePlans } from "@/lib/data";
 import { useFeature } from "@/lib/me";
 import { planAbout, planName, price } from "@/lib/plan-names";
@@ -32,6 +32,7 @@ import {
   moveTo,
   perksOf,
   priceOf,
+  suggestedOf,
 } from "@/lib/plans";
 import { useIsWide, useTheme } from "@/lib/theme";
 import type { MyPlan, Plan, Plans as AllPlans } from "@/lib/types";
@@ -90,15 +91,17 @@ function Cards({
   months: Months;
 }) {
   const { t } = useTranslation();
+  const words = useWords();
   const wide = useIsWide();
   const { isAdmin } = useRights();
-  const { name } = useCompany();
+  const { name, kind } = useCompany();
+  const suggested = suggestedOf(plans, kind)?.id;
   const [compares, setCompares] = useState(false);
   const support = useCredits().data?.support.email;
   const free = months === 6 ? monthsFree(plans) : 0;
   const most = Math.max(...plans.map(({ limits }) => limits.people ?? 0));
   const billed = [
-    t(months === 6 ? "plans.billed6" : "plans.billed1"),
+    t(months === 6 ? "plans.billed6" : "plans.billed1", words),
     free > 0 && t("plans.free", { count: free }),
   ]
     .filter(Boolean)
@@ -130,6 +133,7 @@ function Cards({
           <Card
             key={plan.id}
             plan={plan}
+            isSuggested={plan.id === suggested}
             plans={plans}
             mine={mine}
             months={months}
@@ -150,7 +154,7 @@ function Cards({
           <LimitTable
             plans={plans}
             shown={plans}
-            marked={plans.find((plan) => plan.is_highlighted)?.id}
+            marked={suggested}
             names={COMPARED}
           />
         </Panel>
@@ -186,6 +190,7 @@ const COMPARED: Compared[] = [
 
 function Card({
   plan,
+  isSuggested,
   plans,
   mine,
   months,
@@ -193,6 +198,7 @@ function Card({
   canChange,
 }: {
   plan: Plan;
+  isSuggested: boolean;
   plans: Plan[];
   mine: MyPlan;
   months: Months;
@@ -206,7 +212,7 @@ function Card({
   const move = moveTo(plan, months, mine, plans);
   const name = planName(plan);
   const before = plans[plans.indexOf(plan) - 1];
-  const isMain = plan.is_highlighted && move !== "current";
+  const isMain = isSuggested && move !== "current";
   const label =
     move === "current"
       ? t("plans.current")
@@ -234,7 +240,7 @@ function Card({
       style={[
         { gap: 12, padding: 18 },
         wide && { flexGrow: 1, flexBasis: CARD },
-        plan.is_highlighted && { borderColor: theme.accent, borderWidth: 2 },
+        isSuggested && { borderColor: theme.accent, borderWidth: 2 },
       ]}
     >
       <View>

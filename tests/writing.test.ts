@@ -1,5 +1,5 @@
 import i18n from "../src/i18n";
-import { cleanCnpj, isCnpj, showCnpj } from "../src/lib/cnpj";
+import { isSameName } from "../src/lib/same-name";
 import { detectCurrency } from "../src/lib/currencies";
 import {
   daysFrom,
@@ -25,28 +25,11 @@ import { toWav } from "../src/lib/wav";
 
 beforeEach(() => i18n.changeLanguage("pt-BR"));
 
-describe("A CNPJ", () => {
-  it("is right with or without its marks, and with letters", () => {
-    for (const one of ["11.222.333/0001-81", "11222333000181"]) {
-      expect(isCnpj(one)).toBe(true);
-    }
-    // The example that the Receita Federal gives for the ones with letters
-    expect(isCnpj("12.ABC.345/01DE-35")).toBe(true);
-    for (const one of [
-      "11222333000182",
-      "11111111111111",
-      "1122233300018",
-      "",
-    ]) {
-      expect(isCnpj(one)).toBe(false);
-    }
-  });
-
-  it("gets its marks while it is written", () => {
-    expect(showCnpj("11222")).toBe("11.222");
-    expect(showCnpj("1122233300")).toBe("11.222.333/00");
-    expect(showCnpj("11222333000181")).toBe("11.222.333/0001-81");
-    expect(cleanCnpj("12.abc.345/01de-35")).toBe("12ABC34501DE35");
+describe("The name that confirms a deletion", () => {
+  it("doesn't mind capitals or spaces", () => {
+    expect(isSameName("  guincho   BOA vista", "Guincho Boa Vista")).toBe(true);
+    expect(isSameName("Guincho Boa", "Guincho Boa Vista")).toBe(false);
+    expect(isSameName("", "Guincho")).toBe(false);
   });
 });
 
@@ -156,11 +139,15 @@ describe("Money while it is written", () => {
   });
 
   it("is of where the device is, and reais when it isn't sure", () => {
-    expect(detectCurrency("America/Bahia")).toBe("BRL");
-    expect(detectCurrency("America/Argentina/Cordoba")).toBe("ARS");
-    expect(detectCurrency("Europe/Lisbon")).toBe("EUR");
-    expect(detectCurrency("Asia/Tokyo")).toBe("BRL");
-    expect(detectCurrency("")).toBe("BRL");
+    expect(detectCurrency([], "America/Bahia")).toBe("BRL");
+    expect(detectCurrency([], "America/Argentina/Cordoba")).toBe("ARS");
+    expect(detectCurrency([], "Europe/Lisbon")).toBe("EUR");
+    expect(detectCurrency([], "Asia/Tokyo")).toBe("USD");
+    expect(detectCurrency(["JP"], "Asia/Tokyo")).toBe("JPY");
+    expect(detectCurrency([null, "SN"], "Africa/Dakar")).toBe("XOF");
+    // The place comes before the language: English in Brazil
+    expect(detectCurrency(["US"], "America/Bahia")).toBe("BRL");
+    expect(detectCurrency([], "")).toBe("USD");
   });
 });
 
