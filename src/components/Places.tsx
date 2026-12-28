@@ -20,7 +20,6 @@ export const SECTION_ICONS: Record<Section, IconName> = {
   expenses: "shopping-bag",
   assistant: "message-circle",
   company: "sliders",
-  platform: "globe",
 };
 
 export const AREA_ICONS: Record<Area, IconName> = {
@@ -42,7 +41,6 @@ function useVisitor(): Visitor {
   return {
     role,
     features: user?.features ?? [],
-    isPlatformAdmin: !!user?.is_admin,
   };
 }
 

@@ -6,8 +6,6 @@ import type { FeatureKey, Role } from "./types";
 export interface Visitor {
   role: Role;
   features: readonly FeatureKey[];
-  /** Takes care of the platform, whatever the company that is open */
-  isPlatformAdmin: boolean;
 }
 
 const SECTIONS = {
@@ -16,7 +14,6 @@ const SECTIONS = {
   expenses: "/expenses",
   assistant: "/assistant",
   company: "/settings",
-  platform: "/platform",
 } as const;
 export type Section = keyof typeof SECTIONS;
 
@@ -44,10 +41,10 @@ export const hrefOf = (name: Section | Area): string =>
   ({ ...SECTIONS, ...AREAS })[name];
 
 const canSee = ({ role, features }: Visitor): Record<Area, boolean> => {
-  const { seesAll, seesSettings, canWrite } = rightsOf(role);
+  const { seesAll, seesSettings } = rightsOf(role);
   return {
     plan: seesAll && features.includes("plans"),
-    deleted: canWrite,
+    deleted: true,
     details: seesSettings,
     team: seesAll,
     partners: true,
@@ -73,18 +70,15 @@ export function sectionsFor(visitor: Visitor): Section[] {
     home: true,
     services: true,
     expenses: true,
-    assistant:
-      visitor.features.includes("ai-assistant") &&
-      rightsOf(visitor.role).canWrite,
+    assistant: visitor.features.includes("ai-assistant"),
     company: areasFor(visitor).length > 0,
-    platform: visitor.isPlatformAdmin,
   };
   return (Object.keys(SECTIONS) as Section[]).filter((one) => can[one]);
 }
 
 /** Other apps that use the data. It is in the account, as each one is of a person. */
-export const hasConnections = ({ role, features }: Visitor): boolean =>
-  features.includes("mcp") && rightsOf(role).canWrite;
+export const hasConnections = ({ features }: Visitor): boolean =>
+  features.includes("mcp");
 
 const OWNERS: Record<string, Section | "account"> = {
   "": "home",
@@ -102,7 +96,6 @@ const OWNERS: Record<string, Section | "account"> = {
   credits: "company",
   referrals: "company",
   deleted: "company",
-  platform: "platform",
   account: "account",
   connections: "account",
 };
@@ -127,7 +120,7 @@ const PARENTS: [RegExp, string][] = [
   [/^\/plans\/./, "/plans"],
   [/^\/credits$/, "/usage"],
   [/^\/connections$/, "/account"],
-  [/^\/(settings|support|account|platform)$/, MORE],
+  [/^\/(settings|support|account)$/, MORE],
   // Opened from any page, by the button in the middle
   [/^\/assistant$/, "/"],
 ];

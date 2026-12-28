@@ -21,11 +21,7 @@ export const isOver = ({ status }: Pick<Ticket, "status">) =>
 export const isToConfirm = (ticket: Ticket) =>
   isOver(ticket) && !ticket.is_closed;
 
-/** Support isn't of the platform, which visits the companies of others */
-export function useHasSupport(): boolean {
-  const { role } = useCompany();
-  return useFeature("support") && role !== "platform";
-}
+export const useHasSupport = (): boolean => useFeature("support");
 
 /** The tickets of this person. Not under "company", so that saving something else doesn't
  * ask for them again. */

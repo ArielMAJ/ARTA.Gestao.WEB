@@ -43,6 +43,8 @@ interface Session {
   register: (name: string, email: string, password: string) => Promise<void>;
   /** With a login that came from somewhere else, and may be of a new account */
   enter: (token: string, emailSent?: boolean | null) => Promise<void>;
+  /** As a user, in this tab only. It is support, and not the user */
+  enterVisit: (token: string) => Promise<void>;
   logout: () => Promise<void>;
   /** Calls the API as the logged in user */
   request: <T>(path: string, request?: Request) => Promise<T>;
@@ -113,6 +115,16 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     },
     [change]
   );
+  const enterVisit = useCallback(
+    async (next: string) => {
+      await tokenStorage.saveVisit(next);
+      // It can be the same account that is open in this browser, with other rights
+      queryClient.clear();
+      setEnded(null);
+      change(next);
+    },
+    [change, queryClient]
+  );
   const ask = useCallback(
     async (path: string, body: Record<string, string>) => {
       const answer = await call<Login>(path, { body });
@@ -182,6 +194,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       login,
       register,
       enter,
+      enterVisit,
       logout,
       request,
       download,
@@ -194,6 +207,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       login,
       register,
       enter,
+      enterVisit,
       logout,
       request,
       download,

@@ -20,13 +20,7 @@ import {
   Sheet,
   Text,
 } from "@/components/ui";
-import {
-  useCompanies,
-  useCompany,
-  useRights,
-  useWords,
-  wordsOf,
-} from "@/lib/company";
+import { useCompany, useRights, useWords, wordsOf } from "@/lib/company";
 import { useFollow } from "@/lib/follow";
 import { isSameName } from "@/lib/same-name";
 import { useSession } from "@/lib/session";
@@ -146,7 +140,6 @@ function DeletePanel() {
   const { t } = useTranslation();
   const company = useCompany();
   const { isAdmin } = useRights();
-  const { visit } = useCompanies();
   const { request } = useSession();
   const queries = useQueryClient();
   const [open, setOpen] = useState(false);
@@ -157,10 +150,7 @@ function DeletePanel() {
       request(`/companies/${company.id}/delete`, {
         body: { name },
       }),
-    onSuccess: () => {
-      visit(null);
-      return queries.invalidateQueries({ queryKey: ["me"] });
-    },
+    onSuccess: () => queries.invalidateQueries({ queryKey: ["me"] }),
   });
   if (!isAdmin) return null;
   return (

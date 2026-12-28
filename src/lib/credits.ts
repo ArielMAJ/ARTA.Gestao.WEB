@@ -1,13 +1,5 @@
 import { cents, figure, number } from "./money";
-import type { CreditAction, Credits, Grant, Metered } from "./types";
-
-export const CREDIT_ACTIONS: CreditAction[] = [
-  "photo",
-  "audio",
-  "audio_long",
-  "question",
-  "mcp",
-];
+import type { Credits, Grant } from "./types";
 
 /** The least that something said to the assistant costs */
 const cheapestOf = ({ prices }: Credits) =>
@@ -58,14 +50,6 @@ export function readAmount(
   if (!/^\d{1,7}$/.test(written)) return undefined;
   const amount = Number(written);
   return amount <= MOST ? amount : undefined;
-}
-
-/** The same sum of ARTA.Credits, for the admin to see what it gives */
-export function meteredPrice(rules: Metered, costUsd: number): number {
-  const all = rules.minimum + costUsd * 100 * rules.rate * rules.times;
-  // Without the dust of the sums, which would go up to the next step
-  const steps = Math.ceil(Number((all / rules.step).toFixed(6)));
-  return Math.min(steps * rules.step, rules.most);
 }
 
 /** From 0 to 100. Only what really ended is 100, and only what wasn't touched is 0 */

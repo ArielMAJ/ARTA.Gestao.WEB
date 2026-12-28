@@ -1,4 +1,3 @@
-import { Redirect } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
@@ -13,7 +12,6 @@ import {
   Screen,
   Text,
 } from "@/components/ui";
-import { useRights } from "@/lib/company";
 import { useDeleted, useRestore } from "@/lib/data";
 import { fullDay } from "@/lib/dates";
 import { useFeature } from "@/lib/me";
@@ -28,10 +26,8 @@ const FEW_DAYS = 3;
 /** Services and expenses that can still come back, without looking for them in the history. */
 export default function DeletedItems() {
   const { t } = useTranslation();
-  const { canWrite } = useRights();
   const hasPlans = useFeature("plans");
   const deleted = useDeleted();
-  if (!canWrite) return <Redirect href="/settings" />;
   return (
     <Screen title={t("deleted.title")} narrow="form">
       <Text tone="muted">{t("deleted.text")}</Text>

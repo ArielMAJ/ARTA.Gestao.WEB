@@ -1,6 +1,6 @@
 /** What the API answers. Money and quantities come as text, to stay exact. */
 
-export type Role = "admin" | "manager" | "staff" | "platform";
+export type Role = "admin" | "manager" | "staff";
 export type Status = "scheduled" | "done" | "billed" | "paid" | "cancelled";
 export const STATUSES: Status[] = [
   "scheduled",
@@ -37,11 +37,19 @@ export interface Invitation {
 export type FeatureKey =
   "emails" | "ai-assistant" | "mcp" | "plans" | "support";
 
+export interface Visit {
+  by: string;
+  /** Otherwise it is only to look */
+  can_change: boolean;
+  ends_at: string;
+}
+
 export interface Me {
   id: number;
   name: string;
   email: string;
-  is_admin: boolean;
+  /** Support opened the app as this person. Missing with an older server */
+  visit?: Visit | null;
   must_confirm_email: boolean;
   features: FeatureKey[];
   companies: Company[];
@@ -302,6 +310,7 @@ export const ACTIONS = [
   "logged_in",
   "shared",
   "exported",
+  "visited",
 ] as const;
 /** What can happen in each part of the app, to not offer a filter that finds nothing */
 export const ACTIONS_OF: Record<
@@ -315,7 +324,7 @@ export const ACTIONS_OF: Record<
   forms: ["created", "changed", "deleted", "restored"],
   settings: ["created", "changed", "deleted", "restored"],
   connections: ["created", "removed"],
-  logins: ["logged_in"],
+  logins: ["logged_in", "visited"],
 };
 export type Module = (typeof MODULES)[number];
 export type Action = (typeof ACTIONS)[number];
@@ -348,7 +357,10 @@ export interface HistoryEvent {
     count?: number;
     start?: string;
     end?: string;
+    can_change?: boolean;
   };
+  /** It was support, in the name of the person. Missing with an older server */
+  by_support?: boolean;
   source: Service["source"];
   created_at: string;
   can_restore: boolean;
@@ -456,59 +468,6 @@ export interface Connection {
   can_write: boolean;
   created_at: string;
   used_at: string | null;
-}
-
-export interface FeatureRules {
-  enabled: boolean;
-  rollout: "everyone" | "percentage" | "users";
-  percentage: number;
-  users: string[];
-  excluded_users: string[];
-}
-
-export interface Feature extends FeatureRules {
-  key: FeatureKey;
-  needs: FeatureKey | null;
-  changed_by: string | null;
-  changed_at: string | null;
-}
-
-export interface AdminCompany {
-  id: string;
-  kind: Kind;
-  /** Of any country. Empty for who isn't an admin */
-  tax_id: string;
-  name: string;
-  currency: string;
-  people: number;
-  created_at: string;
-  suspended: boolean;
-  ai_daily_limit: number | null;
-  /** Null when this system has none, or when they can't be seen now */
-  credits?: number | null;
-  ai_calls: number;
-  ai_cost_usd: number;
-}
-
-export interface AiQuality {
-  days: number;
-  reviewed: number;
-  untouched: number;
-  fields: { name: string; read: number; corrected: number }[];
-  models: {
-    task: string;
-    model: string;
-    calls: number;
-    failed: number;
-    fallback: number;
-    cost_usd: number;
-    cost_per_call: number;
-    input_tokens: number;
-    output_tokens: number;
-    tokens_per_second: number | null;
-    p50_ms: number;
-    p95_ms: number;
-  }[];
 }
 
 /** What the AI does that costs credits */
@@ -645,38 +604,4 @@ export interface CreditLine {
   reason: "welcome" | "gift" | "grant" | "use" | "refund";
   action: string | null;
   created_at: string;
-}
-
-/** Null is the one of everyone */
-export interface OwnCreditRules {
-  allowance: number | null;
-  daily_limit: number | null;
-  unlimited: boolean;
-}
-
-export interface AdminCredits extends Credits {
-  own_rules: OwnCreditRules;
-  history: CreditLine[];
-}
-
-/** How a price comes from what the use cost. Only admins of the platform see it */
-export interface Metered {
-  currency: string;
-  /** How much one dollar is */
-  rate: number;
-  times: number;
-  minimum: number;
-  step: number;
-  most: number;
-}
-
-export interface CreditRules {
-  starting_credits: number;
-  allowance: number;
-  allowance_period: Period;
-  session_allowance?: number | null;
-  owner_daily_limit: number | null;
-  project_daily_limit: number | null;
-  prices: Record<CreditAction, number>;
-  metered?: Metered | null;
 }

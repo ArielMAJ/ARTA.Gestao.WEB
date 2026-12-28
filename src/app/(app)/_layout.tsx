@@ -31,6 +31,7 @@ import { useMe } from "@/lib/me";
 import { returnTo } from "@/lib/return-to";
 import { useSession } from "@/lib/session";
 import { useIsWide } from "@/lib/theme";
+import { tokenStorage } from "@/lib/token-storage";
 import { takePlace, useCovered, useIsTyping } from "@/lib/typing";
 import { useVisits } from "@/lib/way-back";
 import { useTranslation } from "react-i18next";
@@ -40,9 +41,10 @@ export default function AppLayout() {
   const { token } = useSession();
   const me = useMe();
   const { company, isReady } = useCompanies();
-  const path = usePathname();
   if (token === undefined) return <Opening />;
-  if (token === null) return <LogInFirst />;
+  if (token === null) {
+    return tokenStorage.isVisit() ? <Redirect href="/visit" /> : <LogInFirst />;
+  }
   if (me.error && !me.data) {
     return (
       <View style={{ flex: 1, justifyContent: "center", padding: 24, gap: 12 }}>
@@ -55,13 +57,7 @@ export default function AppLayout() {
     return <Opening />;
   }
   if (me.data.must_confirm_email) return <ConfirmEmail user={me.data} />;
-  if (!company) {
-    return me.data.is_admin && path === "/platform" ? (
-      <Slot />
-    ) : (
-      <FirstCompany />
-    );
-  }
+  if (!company) return <FirstCompany />;
   // Each company begins again, so nothing of one stays on the screen of another
   return <Pages key={`${company.id} ${company.currency}`} />;
 }

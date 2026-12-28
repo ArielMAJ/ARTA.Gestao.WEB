@@ -126,6 +126,9 @@ function Line({ event }: { event: HistoryEvent }) {
     `history.did.${module}.${action}` as "history.did.services.created";
   const page = PAGES[module];
   const opens = !!page && !!target_id && action !== "deleted";
+  const who = event.by_support
+    ? t("history.bySupport", { name: event.person_name })
+    : event.person_name;
   const more = [
     details.total && money(details.total),
     details.date && fullDay(details.date),
@@ -136,6 +139,8 @@ function Line({ event }: { event: HistoryEvent }) {
     details.start &&
       details.end &&
       `${fullDay(details.start)} – ${fullDay(details.end)}`,
+    details.can_change !== undefined &&
+      t(details.can_change ? "history.couldChange" : "history.onlyLooked"),
     source !== "manual" && t(`history.by.${source}`),
   ].filter(Boolean);
   return (
@@ -146,10 +151,10 @@ function Line({ event }: { event: HistoryEvent }) {
         paddingVertical: 12,
       }}
     >
-      <Avatar name={event.person_name} />
+      <Avatar name={event.by_support ? "ARTA" : event.person_name} />
       <View style={{ flex: 1, gap: 3 }}>
         <Text>
-          <Text kind="strong">{event.person_name}</Text>{" "}
+          <Text kind="strong">{who}</Text>{" "}
           {t(did, {
             defaultValue: t(`history.actions.${action}`),
           })}
