@@ -17,7 +17,7 @@ import { type ChatEvent, eventReader, without } from "./chat-events";
 import { useCompany } from "./company";
 import { today } from "./dates";
 import { type Media, fitTogether } from "./media";
-import { stoppedBy } from "./plan-limit";
+import { type Stopped, stoppedBy } from "./plan-limit";
 import { useSession } from "./session";
 import { toast } from "./toasts";
 import type { How } from "./ended";
@@ -31,6 +31,8 @@ export interface Live {
   tools: string[];
   /** Why there is no answer */
   problem?: string;
+  /** When it was a limit of the plan: the way to go on opens again with it */
+  stopped?: Stopped;
   from?: From;
 }
 
@@ -123,9 +125,10 @@ export function ChatsProvider({ children }: { children: ReactNode }) {
     [queries, company]
   );
   const fail = useCallback(
-    (chat: string, problem: string, isSaid = false) => {
-      update(chat, (now) => ({ ...now, text: "", problem }));
-      if (!isSaid) tell(chat, problem, "danger");
+    (chat: string, problem: string, stopped?: Stopped) => {
+      update(chat, (now) => ({ ...now, text: "", problem, stopped }));
+      // It already opened over the page
+      if (!stopped) tell(chat, problem, "danger");
       refresh();
     },
     [update, tell, refresh]
@@ -181,8 +184,13 @@ export function ChatsProvider({ children }: { children: ReactNode }) {
           }));
         } else if (event.type === "failed") {
           isOver = true;
-          const limit = limitOf(stoppedBy(event));
-          fail(chat, limit ?? sayError(event.code, event.seconds), !!limit);
+          const stopped = stoppedBy(event);
+          const limit = limitOf(stopped);
+          fail(
+            chat,
+            limit ?? sayError(event.code, event.seconds),
+            limit ? stopped : undefined
+          );
         } else if (event.type === "done") {
           isOver = true;
           const question: ChatMessage = {
@@ -253,7 +261,11 @@ export function ChatsProvider({ children }: { children: ReactNode }) {
       } catch (error) {
         if (error instanceof ApiError && error.code !== "OFFLINE") {
           const limit = limitOf(error.stopped);
-          return fail(chat, limit ?? error.message, !!limit);
+          return fail(
+            chat,
+            limit ?? error.message,
+            limit ? error.stopped : undefined
+          );
         }
       }
       if (!isOver) return wait(chat, began);

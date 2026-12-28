@@ -595,7 +595,6 @@
       "month": "Monthly"
     },
     "ownerLimit": "Daily limit per company",
-    "noLimitHint": "Blank for unlimited.",
     "allLimit": "Daily limit of the platform",
     "allLimitHint": "Controls the total cost of the AI. Blank for unlimited.",
     "prices": "Credits per use",
@@ -640,7 +639,8 @@
     "meterExample": "A use that costs {{cost}} is charged {{price}}.",
     "meterWrong": "Check the values of the charge by consumption.",
     "session": "Per person in 5 hours",
-    "sessionHint": "The most of the recurring credits that one person uses in 5 hours. Leave blank for no limit."
+    "sessionHint": "The most of the recurring credits that one person uses in 5 hours. Leave blank for no limit.",
+    "ownerLimitHint": "Only applies when there is no session limit. Blank for unlimited."
   },
   "preferences": {
     "title": "Language and appearance",
@@ -1269,7 +1269,8 @@
     "near": {
       "session": "AI usage: {{share}}% of the session limit",
       "week": "AI usage: {{share}}% of the weekly limit"
-    }
+    },
+    "options": "See options"
   },
   "plans": {
     "title": "Plans",
