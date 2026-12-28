@@ -1,4 +1,4 @@
-import type { MyPlan, Plan } from "./types";
+import type { Kind, MyPlan, Plan } from "./types";
 
 /** What the limits of a plan count, in the order that they are shown */
 export const COUNTED = [
@@ -18,6 +18,12 @@ export const priceOf = (plan: Plan, months: Months): number =>
 
 /** The first paid one, which the use of the AI of the others is compared to */
 const baseOf = (plans: Plan[]) => plans.find((plan) => !isFree(plan));
+
+/** The one that stands out: for one person, the first paid one. Any of them can be bought */
+export const suggestedOf = (plans: Plan[], kind: Kind): Plan | undefined =>
+  kind === "personal"
+    ? baseOf(plans)
+    : plans.find((plan) => plan.is_highlighted);
 
 /** "4" times the use of the first paid plan. Null in the free one, which has almost none */
 export function timesOf(plan: Plan, plans: Plan[]): number | null {

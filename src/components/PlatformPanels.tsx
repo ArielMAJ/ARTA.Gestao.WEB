@@ -2,7 +2,6 @@ import { router } from "expo-router";
 import { useDeferredValue, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
-import { showCnpj } from "@/lib/cnpj";
 import { useCompanies } from "@/lib/company";
 import {
   useAdminChange,
@@ -199,7 +198,8 @@ function OneCompany({ company }: { company: AdminCompany }) {
   const look = () => {
     visit({
       id: company.id,
-      cnpj: company.cnpj,
+      kind: company.kind,
+      tax_id: company.tax_id,
       name: company.name,
       phone: "",
       city: "",
@@ -224,7 +224,7 @@ function OneCompany({ company }: { company: AdminCompany }) {
           <Text kind="strong">{company.name}</Text>
           <Text kind="small" tone="muted">
             {[
-              showCnpj(company.cnpj),
+              company.tax_id,
               t("platform.peopleCount", { count: company.people }),
               t("platform.aiUse", {
                 count: company.ai_calls,
