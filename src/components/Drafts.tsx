@@ -17,6 +17,7 @@ import { priceOf } from "@/lib/price";
 import { useTheme } from "@/lib/theme";
 import { type Ended, type How, asSaved, isAnswer } from "@/lib/ended";
 import type { Draft, ExpenseIn, Form, Service, ServiceIn } from "@/lib/types";
+import { Actions } from "./Actions";
 import { ExpenseForm } from "./ExpenseForm";
 import { EndedMark } from "./EndedMark";
 import { Plate, StatusMark, aligned } from "./Marks";
@@ -135,12 +136,14 @@ export function Drafts({
   const sure = left.filter(isSure);
   // Its card already says what it is
   const hasOnlyTickets = left.every(({ draft }) => draft.kind === "ticket");
+  /** One alone already says what it is */
   const title = left.length
-    ? hasOnlyTickets
+    ? hasOnlyTickets || left.length < 2
       ? null
       : t("capture.found", { count: left.length })
     : // Each one already says how it ended
-      readings.every(({ draft }) => draft.kind === "found")
+      readings.length > 1 &&
+        readings.every(({ draft }) => draft.kind === "found")
       ? t("capture.results", { count: readings.length })
       : null;
   const finish = (item: Item, how: How, final: Partial<Draft> = {}) => {
@@ -196,16 +199,16 @@ export function Drafts({
     <View style={{ gap: 12 }}>
       <Reveal open={!!title} gap={12}>
         <Row wrap style={{ justifyContent: "space-between" }}>
-          <Text kind="heading" accessibilityLiveRegion="polite">
+          <Text kind="small" tone="muted" accessibilityLiveRegion="polite">
             {title}
           </Text>
           {sure.length > 1 && (
-            <Button
-              kind="main"
-              icon="check"
-              label={t("capture.saveSure", { count: sure.length })}
-              busy={isSavingAll}
-              onPress={saveAll}
+            <Actions
+              main={{
+                label: t("capture.saveSure", { count: sure.length }),
+                busy: isSavingAll,
+                onPress: saveAll,
+              }}
             />
           )}
         </Row>
@@ -416,9 +419,12 @@ function DraftCard({
               </Text>
             )}
         </View>
-        <Text kind="figure" style={[{ fontSize: 20 }, aligned]}>
-          {money(total)}
-        </Text>
+        <View style={{ alignItems: "flex-end" }}>
+          <Text kind="figure" style={[{ fontSize: 20 }, aligned]}>
+            {money(total)}
+          </Text>
+          <Reveal open={!!ended}>{ended && <EndedMark how={ended} />}</Reveal>
+        </View>
       </Pressable>
 
       {looks && (
@@ -464,7 +470,7 @@ function DraftCard({
               {t("capture.newPartner", { name: draft.partner_name })}
             </Text>
             <Button
-              icon="plus"
+              small
               label={t("common.register")}
               busy={addPartner.isPending}
               onPress={() =>
@@ -483,30 +489,27 @@ function DraftCard({
         )}
       {!!problem && <Notice>{problem}</Notice>}
 
-      <Reveal open={!!ended} gap={12}>
-        {ended && <EndedMark how={ended} />}
-      </Reveal>
       <Reveal open={!isOpen && !ended} gap={12}>
-        <Row wrap style={{ justifyContent: "flex-end" }}>
-          <Button
-            label={t("capture.leaveOut")}
-            onPress={() => onDone("left")}
-          />
-          <Button icon="edit-2" label={t("common.review")} onPress={onToggle} />
-          {!looks && (
-            <Button
-              kind="main"
-              icon="check"
-              label={t("common.save")}
-              busy={saveService.isPending || saveExpense.isPending}
-              onPress={() =>
+        <Actions
+          main={
+            !looks && {
+              label: t("common.save"),
+              busy: saveService.isPending || saveExpense.isPending,
+              onPress: () =>
                 isExpense
                   ? sendExpense(toExpense(reading))
-                  : sendService(service)
-              }
-            />
-          )}
-        </Row>
+                  : sendService(service),
+            }
+          }
+          others={[
+            {
+              label: t("capture.leaveOut"),
+              tone: "muted",
+              onPress: () => onDone("left"),
+            },
+            { label: t("common.review"), onPress: onToggle },
+          ]}
+        />
       </Reveal>
       <Failed
         error={isOpen ? null : (saveService.error ?? saveExpense.error)}

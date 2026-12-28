@@ -9,7 +9,6 @@ import { type Place, usePlaces } from "@/lib/place";
 import { useTheme } from "@/lib/theme";
 import { toast } from "@/lib/toasts";
 import { useAdd } from "./Add";
-import { Star } from "./AiButton";
 import { Began, Suggestions } from "./Began";
 import { ConversationBox, Messages, useConversation } from "./Conversation";
 import { CreditsEnd } from "./Credits";
@@ -233,7 +232,6 @@ function PlaceChat({
       style={{ flex: 1 }}
     >
       <Row gap={10} style={{ padding: 16, paddingTop: 16 + insets.top }}>
-        <Star size={36} />
         <Text kind="heading" style={{ flex: 1 }}>
           {t("nav.assistant")}
         </Text>

@@ -20,6 +20,7 @@ import { toast } from "@/lib/toasts";
 import { type How, withCorrections } from "@/lib/ended";
 import type { Draft, FormIn, PartnerIn, Setup, SetupKind } from "@/lib/types";
 import { keyFrom } from "@/lib/values";
+import { Actions } from "./Actions";
 import { EndedMark } from "./EndedMark";
 import { StatusMark } from "./Marks";
 import { Reveal } from "./motion";
@@ -27,7 +28,7 @@ import { ShareButton } from "./CopyLink";
 import { RoleSelect } from "./RoleSelect";
 import { Failed } from "./Toasts";
 import { What } from "./What";
-import { Button, Field, Icon, type IconName, Panel, Row, Text } from "./ui";
+import { Field, Icon, type IconName, Panel, Text } from "./ui";
 
 const ICONS: Record<SetupKind, IconName> = {
   partner: "briefcase",
@@ -222,6 +223,9 @@ function ToConfirm({
             </Reveal>
           )}
         </View>
+        <Reveal open={!!ended}>
+          {ended && <EndedMark how={ended} kind={kind} isNew={isNew} />}
+        </Reveal>
       </View>
       {showsEditor && (
         <View style={{ gap: 10 }}>
@@ -272,48 +276,48 @@ function ToConfirm({
         </View>
       )}
       <Failed error={save.error} />
-      <Reveal open={!!ended} gap={12}>
-        {ended && <EndedMark how={ended} kind={kind} isNew={isNew} />}
-      </Reveal>
       <Reveal open={!ended} gap={12}>
         {invitation ? (
           <View style={{ gap: 12 }}>
             <Text kind="small" tone="muted">
               {t("team.linkText", { email: fields.email })}
             </Text>
-            <Row wrap style={{ justifyContent: "flex-end" }}>
-              <ShareButton
-                kind="main"
-                link={invitation}
-                text={t("team.shareText", { company: company.name })}
-                label={t("team.share")}
-              />
-              <Button
-                label={t("setup.finish")}
-                onPress={() => finish("saved")}
-              />
-            </Row>
+            <Actions
+              main={
+                <ShareButton
+                  small
+                  kind="main"
+                  link={invitation}
+                  text={t("team.shareText", { company: company.name })}
+                  label={t("team.share")}
+                />
+              }
+              others={[
+                { label: t("setup.finish"), onPress: () => finish("saved") },
+              ]}
+            />
           </View>
         ) : (
-          <Row wrap style={{ justifyContent: "flex-end" }}>
-            <Button
-              label={t("capture.leaveOut")}
-              onPress={() => finish("left")}
-            />
-            {(!!page || isShort) && !isOpen && (
-              <Button icon="edit-2" label={t("common.review")} onPress={edit} />
-            )}
-            <Button
-              kind={REMOVES.includes(kind) ? "danger" : "main"}
-              icon="check"
-              label={t(
+          <Actions
+            main={{
+              kind: REMOVES.includes(kind) ? "danger" : "main",
+              label: t(
                 isNew && kind !== "invite" ? "common.save" : "setup.confirm"
-              )}
-              disabled={!save.isReady}
-              busy={save.isPending}
-              onPress={confirm}
-            />
-          </Row>
+              ),
+              disabled: !save.isReady,
+              busy: save.isPending,
+              onPress: confirm,
+            }}
+            others={[
+              {
+                label: t("capture.leaveOut"),
+                tone: "muted",
+                onPress: () => finish("left"),
+              },
+              (!!page || isShort) &&
+                !isOpen && { label: t("common.review"), onPress: edit },
+            ]}
+          />
         )}
       </Reveal>
     </Panel>

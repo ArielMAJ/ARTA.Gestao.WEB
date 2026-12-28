@@ -11,8 +11,9 @@ import { Animated, Image, Platform, Pressable, View } from "react-native";
 import { useLimits } from "@/lib/me";
 import { type Media, fromPhoto, fromRecording } from "@/lib/media";
 import { RADIUS, useIsWide, useTheme } from "@/lib/theme";
+import { Actions } from "./Actions";
 import { useSmooth } from "./motion";
-import { Button, Icon, Row, Text } from "./ui";
+import { Icon, Row, Text } from "./ui";
 
 export type MediaInput = ReturnType<typeof useMediaInput>;
 
@@ -119,24 +120,92 @@ export function useMediaInput({
   return { pick, record, stop, cancel, isRecording, preparing, time };
 }
 
+/** What was chosen or said, before it is sent. */
+export function MediaList({
+  media,
+  onChange,
+}: {
+  media: Media[];
+  onChange: (media: Media[]) => void;
+}) {
+  const { t } = useTranslation();
+  const theme = useTheme();
+  return (
+    <Row wrap gap={10}>
+      {media.map((one, index) => (
+        <View key={one.uri}>
+          {one.kind === "image" ? (
+            <Image
+              source={{ uri: one.uri }}
+              accessibilityLabel={t("capture.photoNumber", {
+                number: index + 1,
+              })}
+              style={{
+                width: 84,
+                height: 112,
+                borderRadius: RADIUS.control,
+                backgroundColor: theme.sunken,
+              }}
+            />
+          ) : (
+            <View
+              accessibilityLabel={t("capture.recording")}
+              style={{
+                width: 84,
+                height: 112,
+                borderRadius: RADIUS.control,
+                backgroundColor: theme.accentSoft,
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              <Icon name="mic" size={26} color={theme.accent} />
+            </View>
+          )}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t("common.remove")}
+            onPress={() => onChange(media.filter((it) => it !== one))}
+            style={{
+              position: "absolute",
+              top: -10,
+              right: -10,
+              width: 44,
+              height: 44,
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            <View
+              style={{
+                width: 26,
+                height: 26,
+                borderRadius: 13,
+                alignItems: "center",
+                justifyContent: "center",
+                backgroundColor: theme.action,
+              }}
+            >
+              <Icon name="x" size={15} color={theme.onAction} />
+            </View>
+          </Pressable>
+        </View>
+      ))}
+    </Row>
+  );
+}
+
 /** Photos and recordings, which only go when the person asks to read them. */
 export function MediaButtons({
   media,
   onChange,
   onProblem,
-  compact,
-  inBox,
 }: {
   media: Media[];
   onChange: (media: Media[]) => void;
   onProblem: (message: string) => void;
-  /** Beside a field, only with the icons */
-  compact?: boolean;
-  /** Inside the box of a message, which already has a border */
-  inBox?: boolean;
 }) {
   const { t } = useTranslation();
-  const theme = useTheme();
   const wide = useIsWide();
   const { files: most } = useLimits();
   const latest = useRef(media);
@@ -149,114 +218,42 @@ export function MediaButtons({
   });
   return (
     <View style={{ gap: 12 }}>
-      {media.length > 0 && (
-        <Row wrap gap={10}>
-          {media.map((one, index) => (
-            <View key={one.uri}>
-              {one.kind === "image" ? (
-                <Image
-                  source={{ uri: one.uri }}
-                  accessibilityLabel={t("capture.photoNumber", {
-                    number: index + 1,
-                  })}
-                  style={{
-                    width: 84,
-                    height: 112,
-                    borderRadius: RADIUS.control,
-                    backgroundColor: theme.sunken,
-                  }}
-                />
-              ) : (
-                <View
-                  accessibilityLabel={t("capture.recording")}
-                  style={{
-                    width: 84,
-                    height: 112,
-                    borderRadius: RADIUS.control,
-                    backgroundColor: theme.accentSoft,
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  <Icon name="mic" size={26} color={theme.accent} />
-                </View>
-              )}
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={t("common.remove")}
-                onPress={() => onChange(media.filter((it) => it !== one))}
-                style={{
-                  position: "absolute",
-                  top: -10,
-                  right: -10,
-                  width: 44,
-                  height: 44,
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                <View
-                  style={{
-                    width: 26,
-                    height: 26,
-                    borderRadius: 13,
-                    alignItems: "center",
-                    justifyContent: "center",
-                    backgroundColor: theme.action,
-                  }}
-                >
-                  <Icon name="x" size={15} color={theme.onAction} />
-                </View>
-              </Pressable>
-            </View>
-          ))}
-        </Row>
-      )}
+      {media.length > 0 && <MediaList media={media} onChange={onChange} />}
       {isRecording ? (
         <Row>
           <Pulse />
           <Text kind="figure" style={{ minWidth: 44 }}>
             {time}
           </Text>
-          <Button
-            kind="main"
-            icon="square"
-            label={t("capture.stop")}
-            onPress={stop}
+          <Actions
+            main={{ icon: "square", label: t("capture.stop"), onPress: stop }}
           />
         </Row>
       ) : (
-        <Row wrap gap={inBox ? 2 : undefined}>
-          {/* On a computer, the same button of the photos already asks for a file */}
-          {(Platform.OS !== "web" || !wide) && (
-            <Button
-              iconOnly={compact}
-              round={inBox}
-              icon="camera"
-              label={t("capture.takePhoto")}
-              disabled={isFull}
-              onPress={() => pick("camera")}
-            />
-          )}
-          <Button
-            iconOnly={compact}
-            round={inBox}
-            icon="image"
-            label={t("capture.choosePhotos")}
-            disabled={isFull}
-            onPress={() => pick("library")}
-          />
-          {/* The box has its own, as what is said there goes at once */}
-          {!inBox && (
-            <Button
-              iconOnly={compact}
-              icon="mic"
-              label={t("capture.record")}
-              disabled={isFull}
-              onPress={record}
-            />
-          )}
-        </Row>
+        <Actions
+          start
+          others={[
+            // On a computer, the same button of the photos already asks for a file
+            (Platform.OS !== "web" || !wide) && {
+              icon: "camera",
+              label: t("capture.takePhoto"),
+              disabled: isFull,
+              onPress: () => void pick("camera"),
+            },
+            {
+              icon: "image",
+              label: t("capture.choosePhotos"),
+              disabled: isFull,
+              onPress: () => void pick("library"),
+            },
+            {
+              icon: "mic",
+              label: t("capture.record"),
+              disabled: isFull,
+              onPress: () => void record(),
+            },
+          ]}
+        />
       )}
     </View>
   );

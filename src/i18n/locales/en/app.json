@@ -234,7 +234,8 @@
       "PART_LEFT_OUT": "Part of the content was moved to the notes."
     },
     "results_one": "{{count}} result",
-    "results_other": "{{count}} results"
+    "results_other": "{{count}} results",
+    "attach": "Attach"
   },
   "colors": {
     "blue": "Blue",
@@ -1137,12 +1138,6 @@
       "new": "New entry",
       "page": "Page",
       "setting": "Settings"
-    },
-    "reach": {
-      "one": "It only affects this record. Nothing is saved without your confirmation.",
-      "list": "I can look up, record, change or delete. Nothing is saved without your confirmation.",
-      "all": "Attention: it affects the whole company. Nothing is saved without your confirmation.",
-      "fill": "I fill in the form, and you review it before saving."
     },
     "of": {
       "service": {

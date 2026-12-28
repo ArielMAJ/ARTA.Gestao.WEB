@@ -24,27 +24,25 @@ interface About {
   icon: IconName;
   /** What is over its name */
   type: "service" | "expense" | "partner" | "form" | "new" | "page" | "setting";
-  /** What can change: only this one, what is in the list, everyone's, or the form */
-  reach: "one" | "list" | "all" | "fill";
 }
 
 export const PLACES: Record<PlaceKind, About> = {
-  service: { icon: "clipboard", type: "service", reach: "one" },
-  expense: { icon: "shopping-bag", type: "expense", reach: "one" },
-  partner: { icon: "briefcase", type: "partner", reach: "one" },
-  form: { icon: "list", type: "form", reach: "all" },
-  newService: { icon: "clipboard", type: "new", reach: "fill" },
-  newExpense: { icon: "shopping-bag", type: "new", reach: "fill" },
-  newPartner: { icon: "briefcase", type: "new", reach: "fill" },
-  newForm: { icon: "list", type: "new", reach: "fill" },
-  services: { icon: "clipboard", type: "page", reach: "list" },
-  expenses: { icon: "shopping-bag", type: "page", reach: "list" },
-  partners: { icon: "briefcase", type: "page", reach: "list" },
-  categories: { icon: "tag", type: "setting", reach: "all" },
-  vocabulary: { icon: "book-open", type: "setting", reach: "all" },
-  company: { icon: "info", type: "setting", reach: "all" },
-  team: { icon: "users", type: "page", reach: "list" },
-  history: { icon: "clock", type: "page", reach: "list" },
+  service: { icon: "clipboard", type: "service" },
+  expense: { icon: "shopping-bag", type: "expense" },
+  partner: { icon: "briefcase", type: "partner" },
+  form: { icon: "list", type: "form" },
+  newService: { icon: "clipboard", type: "new" },
+  newExpense: { icon: "shopping-bag", type: "new" },
+  newPartner: { icon: "briefcase", type: "new" },
+  newForm: { icon: "list", type: "new" },
+  services: { icon: "clipboard", type: "page" },
+  expenses: { icon: "shopping-bag", type: "page" },
+  partners: { icon: "briefcase", type: "page" },
+  categories: { icon: "tag", type: "setting" },
+  vocabulary: { icon: "book-open", type: "setting" },
+  company: { icon: "info", type: "setting" },
+  team: { icon: "users", type: "page" },
+  history: { icon: "clock", type: "page" },
 };
 
 const ONE: Record<string, PlaceKind> = {

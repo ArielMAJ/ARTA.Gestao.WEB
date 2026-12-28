@@ -2,6 +2,7 @@ import { Redirect, router } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
+import { Actions } from "@/components/Actions";
 import { useAdd } from "@/components/Add";
 import { SkeletonList } from "@/components/Marks";
 import { useHasAssistant } from "@/components/Places";
@@ -67,19 +68,15 @@ export default function SupportPage() {
             />
             <Group title={t("support.over")} tickets={tickets.filter(isOver)} />
             {canOpen && hasAssistant && (
-              <View style={{ gap: 8, paddingTop: 4 }}>
-                <Button
-                  kind="main"
-                  roomy
-                  label={t("support.paid.assistant")}
-                  onPress={openAssistant}
-                />
-                <Button
-                  roomy
-                  label={t("support.open")}
-                  onPress={() => setIsOpen(true)}
-                />
-              </View>
+              <Actions
+                main={{
+                  label: t("support.paid.assistant"),
+                  onPress: openAssistant,
+                }}
+                others={[
+                  { label: t("support.open"), onPress: () => setIsOpen(true) },
+                ]}
+              />
             )}
             {!!days && (
               <Text
