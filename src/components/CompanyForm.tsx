@@ -170,9 +170,11 @@ export function KindChoice({
 
 /** Of any country, as it is written there. */
 export function TaxIdField({
+  kind,
   value,
   onChange,
 }: {
+  kind?: Kind;
   value: string;
   onChange: (value: string) => void;
 }) {
@@ -180,7 +182,10 @@ export function TaxIdField({
   return (
     <Field
       label={t("company.taxId")}
-      tip={{ title: t("company.taxIdTitle"), text: t("company.taxIdHint") }}
+      tip={{
+        title: t("company.taxIdTitle"),
+        text: t("company.taxIdHint", wordsOf(kind)),
+      }}
       autoCapitalize="characters"
       autoCorrect={false}
       value={value}
@@ -271,7 +276,7 @@ export function CompanyForm() {
         }
         onChangeText={setName}
       />
-      <TaxIdField value={taxId} onChange={setTaxId} />
+      <TaxIdField kind={kind} value={taxId} onChange={setTaxId} />
       <ColorPicker kind={kind} value={color} onChange={setColor} />
       <CurrencySelect value={currency} onChange={setCurrency} />
       {isFew ? (

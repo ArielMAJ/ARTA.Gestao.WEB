@@ -88,6 +88,7 @@ export default function CompanyPage() {
         />
         {isAdmin && (
           <TaxIdField
+            kind={page.kind}
             value={page.tax_id}
             onChange={(tax_id) => setPage({ ...page, tax_id })}
           />
