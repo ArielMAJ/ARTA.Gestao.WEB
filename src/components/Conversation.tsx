@@ -8,6 +8,7 @@ import { useLimits } from "@/lib/me";
 import type { Media } from "@/lib/media";
 import { newId } from "@/lib/new-id";
 import type { Place } from "@/lib/place";
+import { type Stopped, planLimit } from "@/lib/plan-limit";
 import { useTheme } from "@/lib/theme";
 import { toast } from "@/lib/toasts";
 import type { ChatMessage, Draft } from "@/lib/types";
@@ -171,6 +172,7 @@ export function Messages({
               state: now.problem ? "failed" : "writing",
             }}
             problem={now.problem}
+            stopped={now.stopped}
             onAgain={(isSame) => {
               if (isSame) return say(chat, now.said, now.media, now.from);
               setText(now.said);
@@ -218,12 +220,15 @@ function Question({ text, files }: { text: string; files: number }) {
 function Answer({
   message,
   problem = sayError(message.problem ?? "UNEXPECTED"),
+  stopped,
   isFilled,
   place,
   onAgain,
 }: {
   message: Pick<ChatMessage, "text" | "used" | "state"> & Partial<ChatMessage>;
   problem?: string;
+  /** A limit of the plan. Trying again only helps after it renews */
+  stopped?: Stopped;
   /** What it prepared went to the form of the page */
   isFilled?: boolean;
   place?: Place | null;
@@ -249,12 +254,26 @@ function Answer({
     )
     .join(", ");
   if (state === "failed") {
+    const again = {
+      label: t("common.tryAgain"),
+      onPress: () => onAgain(true),
+    };
     return (
       <View style={{ gap: 10 }}>
         <Notice tone="late">{problem}</Notice>
         <Actions
-          main={{ label: t("common.tryAgain"), onPress: () => onAgain(true) }}
-          others={[{ label: t("common.edit"), onPress: () => onAgain(false) }]}
+          main={
+            stopped
+              ? {
+                  label: t("limits.options"),
+                  onPress: () => planLimit.show(stopped),
+                }
+              : again
+          }
+          others={[
+            { label: t("common.edit"), onPress: () => onAgain(false) },
+            stopped && again,
+          ]}
         />
       </View>
     );

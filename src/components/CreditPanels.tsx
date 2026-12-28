@@ -212,7 +212,7 @@ function RulesForm({ rules }: { rules: CreditRules }) {
           label={t("platform.ownerLimit")}
           tip={{
             title: t("platform.ownerLimit"),
-            text: t("platform.noLimitHint"),
+            text: t("platform.ownerLimitHint"),
           }}
           value={ownerLimit}
           onChange={setOwnerLimit}
