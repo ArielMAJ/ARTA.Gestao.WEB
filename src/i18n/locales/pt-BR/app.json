@@ -1274,6 +1274,8 @@
     "confirming": "Confirmando o pagamento. Isso pode levar alguns segundos.",
     "confirmed": "Plano {{plan}} ativo.",
     "slow": "O pagamento ainda não foi confirmado. O plano é atualizado automaticamente assim que isso ocorrer.",
+    "usedCard": "Este cartão já teve um teste gratuito. O teste foi cancelado e nada foi cobrado. Para usar o {{plan}}, assine sem o período de teste.",
+    "usedTrial": "O teste gratuito já foi utilizado. O novo foi cancelado e nada foi cobrado. Para usar o {{plan}}, assine sem o período de teste.",
     "payments": "Pagamentos",
     "noPayments": "Nenhum pagamento registrado.",
     "refunded": "Reembolsado",
@@ -1308,7 +1310,8 @@
       "trialText": "O teste continua até {{day}}, com os limites do novo plano.",
       "fewer": "Os itens acima dos novos limites continuam disponíveis. Somente novos cadastros são bloqueados.",
       "confirm": "Confirmar mudança",
-      "lessText": "A mudança é imediata. O valor já pago e não utilizado é descontado das próximas cobranças."
+      "lessText": "A mudança é imediata. O valor já pago e não utilizado é descontado das próximas cobranças.",
+      "oneTrial": "O teste é único por pessoa. Para isso, são guardados códigos do e-mail, do cartão e do aparelho, que não permitem identificá-los."
     },
     "coupon": {
       "label": "Cupom de desconto",
@@ -1344,6 +1347,7 @@
       "title": "Créditos extras",
       "buy": "Comprar",
       "pack": "Créditos de {{amount}}",
+      "many": "{{amount}} créditos",
       "plain": "Para terminar a semana",
       "extra": "{{percent}}% a mais de uso",
       "lasts_one": "Válidos por {{count}} dia",

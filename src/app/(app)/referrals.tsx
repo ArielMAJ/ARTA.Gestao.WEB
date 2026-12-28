@@ -68,7 +68,9 @@ function Shown({ offer, mine }: { offer: Plans; mine: MyPlan }) {
         )}
         <Text kind="small" tone="muted">
           {isPaid
-            ? t("referrals.next", { amount: price(nextPayment(mine)) })
+            ? t("referrals.next", {
+                amount: price(nextPayment(mine), mine.currency),
+              })
             : t("referrals.onlyPaid")}
         </Text>
       </Panel>

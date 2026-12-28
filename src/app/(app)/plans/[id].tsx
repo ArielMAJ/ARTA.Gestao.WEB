@@ -19,6 +19,7 @@ import { sayError } from "@/lib/api";
 import { useRights } from "@/lib/company";
 import { useChange, usePlan, usePlans } from "@/lib/data";
 import { plainDay } from "@/lib/dates";
+import { type FromBrowser, fromBrowser } from "@/lib/from-browser";
 import { leaveToPay } from "@/lib/leave-to-pay";
 import { useFeature } from "@/lib/me";
 import { planName, price } from "@/lib/plan-names";
@@ -83,7 +84,15 @@ export default function OnePlan() {
   );
 }
 
-function Title({ plan, months }: { plan: Plan; months: Months }) {
+function Title({
+  plan,
+  months,
+  currency,
+}: {
+  plan: Plan;
+  months: Months;
+  currency: string;
+}) {
   const { t } = useTranslation();
   const period = t(months === 6 ? "plans.each6" : "plans.eachMonth");
   return (
@@ -93,7 +102,7 @@ function Title({ plan, months }: { plan: Plan; months: Months }) {
           plan: planName(plan),
         })}
       </Text>
-      <Text kind="figure">{`${price(priceOf(plan, months))} ${period}`}</Text>
+      <Text kind="figure">{`${price(priceOf(plan, months), currency)} ${period}`}</Text>
     </Row>
   );
 }
@@ -121,10 +130,12 @@ function Begin({
 }) {
   const { t, i18n } = useTranslation();
   const [coupon, setCoupon] = useState<{ code: string; percent: number }>();
-  const pay = useChange<void, { url: string }>(() => [
+  const pay = useChange<FromBrowser, { url: string }>((from) => [
     "plan/checkout",
     {
       body: {
+        ...from,
+        trial: mine.trial_days > 0,
         plan: plan.id,
         months,
         coupon: coupon?.code,
@@ -135,7 +146,10 @@ function Begin({
   const days = mine.trial_days;
   const full = priceOf(plan, months);
   const percent = Math.max(coupon?.percent ?? 0, mine.discount?.percent ?? 0);
-  const first = price(Math.round((full * (100 - percent)) / 100));
+  const first = price(
+    Math.round((full * (100 - percent)) / 100),
+    mine.currency
+  );
   const today = t("plans.begins.today", {
     day: plainDay(new Date().toISOString()),
   });
@@ -161,19 +175,20 @@ function Begin({
         },
         {
           when: plainDay(inMonths(months)),
-          title: t("plans.begins.then", { amount: price(full) }),
+          title: t("plans.begins.then", { amount: price(full, mine.currency) }),
           text: t("plans.begins.cancelAnyTime"),
         },
       ];
   return (
     <>
       <Panel style={{ gap: 16 }}>
-        <Title plan={plan} months={months} />
+        <Title plan={plan} months={months} currency={mine.currency} />
         <Steps steps={steps} />
       </Panel>
       <CouponPanel
         plan={plan}
         months={months}
+        currency={mine.currency}
         applied={coupon}
         onApply={setCoupon}
       />
@@ -197,11 +212,15 @@ function Begin({
         // It stays busy while the other page opens
         busy={pay.isPending || pay.isSuccess}
         onPress={() =>
-          pay.mutate(undefined, { onSuccess: ({ url }) => leaveToPay(url) })
+          fromBrowser().then((from) =>
+            pay.mutate(from, { onSuccess: ({ url }) => leaveToPay(url) })
+          )
         }
       />
       <Text kind="small" tone="muted" style={{ textAlign: "center" }}>
-        {t("plans.begins.safe")}
+        {[t("plans.begins.safe"), days > 0 && t("plans.begins.oneTrial")]
+          .filter(Boolean)
+          .join(" ")}
       </Text>
     </>
   );
@@ -258,11 +277,13 @@ function Steps({
 function CouponPanel({
   plan,
   months,
+  currency,
   applied,
   onApply,
 }: {
   plan: Plan;
   months: Months;
+  currency: string;
   applied?: { code: string; percent: number };
   onApply: (coupon?: { code: string; percent: number }) => void;
 }) {
@@ -319,7 +340,8 @@ function CouponPanel({
                 amount: price(
                   Math.round(
                     (priceOf(plan, months) * (100 - applied.percent)) / 100
-                  )
+                  ),
+                  currency
                 ),
               })}
         </Text>
@@ -360,7 +382,7 @@ function Change({
   return (
     <>
       <Panel style={{ gap: 12 }}>
-        <Title plan={plan} months={months} />
+        <Title plan={plan} months={months} currency={mine.currency} />
         <Text>
           {isTrial
             ? t("plans.begins.trialText", { day })

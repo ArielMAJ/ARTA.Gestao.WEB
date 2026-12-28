@@ -94,5 +94,6 @@
   "SUPPORT_UNAVAILABLE": "El soporte no está disponible en este momento. Inténtelo de nuevo en unos minutos.",
   "SUPPORT_CLOSED": "Esta solicitud fue cerrada. Abra una nueva.",
   "VISIT_ONLY_LOOKS": "Este acceso es solo para visualización. No se modificó nada.",
-  "ONLY_THE_USER": "Solo el propio usuario puede hacer esto."
+  "ONLY_THE_USER": "Solo el propio usuario puede hacer esto.",
+  "TRIAL_USED": "La prueba gratuita ya se utilizó. Verifique el cobro de hoy antes de continuar."
 }

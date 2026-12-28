@@ -49,7 +49,8 @@ export default function Plan() {
   const isBack = paid === "yes";
   const mine = usePlan(has, isBack && !isLate);
   const status = mine.data?.status;
-  const isWaiting = isBack && status === "free";
+  const refused = mine.data?.refused_trial;
+  const isWaiting = isBack && status === "free" && !refused;
   const name = mine.data ? planName(mine.data.plan) : "";
   useEffect(() => {
     if (!isBack || !status) return;
@@ -76,6 +77,9 @@ export default function Plan() {
       >
         {(plan) => (
           <>
+            {plan.refused_trial && isAdmin && (
+              <Refused trial={plan.refused_trial} />
+            )}
             <Now mine={plan} />
             <Limits mine={plan} />
             <Panel style={{ gap: 4 }}>
@@ -102,6 +106,20 @@ export default function Plan() {
   );
 }
 
+/** Whoever comes back from the payment has to know why there is no trial. */
+function Refused({ trial }: { trial: NonNullable<MyPlan["refused_trial"]> }) {
+  const { t } = useTranslation();
+  const plans = usePlans().data?.plans ?? [];
+  const known = plans.find(({ id }) => id === trial.plan);
+  return (
+    <Notice tone="late">
+      {t(trial.reason === "card" ? "plans.usedCard" : "plans.usedTrial", {
+        plan: known ? planName(known) : trial.plan,
+      })}
+    </Notice>
+  );
+}
+
 function Now({ mine }: { mine: MyPlan }) {
   const { t } = useTranslation();
   const { isAdmin } = useRights();
@@ -121,7 +139,7 @@ function Now({ mine }: { mine: MyPlan }) {
     (isTrial ? mine.trial_ends_at : mine.period_ends_at) ??
       new Date().toISOString()
   );
-  const amount = price(nextPayment(mine));
+  const amount = price(nextPayment(mine), mine.currency);
   const about =
     status === "free"
       ? t("plans.status.free")
@@ -184,7 +202,7 @@ function Now({ mine }: { mine: MyPlan }) {
         <Text kind="heading">{planName(mine.plan)}</Text>
         {isAdmin && isPaid && (
           <Text kind="figure">
-            {`${price(mine.price ?? 0)} ${t(months === 6 ? "plans.each6" : "plans.eachMonth")}`}
+            {`${price(mine.price ?? 0, mine.currency)} ${t(months === 6 ? "plans.each6" : "plans.eachMonth")}`}
           </Text>
         )}
       </Row>
@@ -330,7 +348,7 @@ function Payments() {
                 .join(" · ")}
             </Text>
           </View>
-          <Text kind="figure">{price(one.amount)}</Text>
+          <Text kind="figure">{price(one.amount, one.currency)}</Text>
         </Row>
       ))}
     </Panel>
