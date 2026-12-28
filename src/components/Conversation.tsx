@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { sayError } from "@/lib/api";
 import { answered, useLiveChats } from "@/lib/chats";
 import { useChat } from "@/lib/data";
+import { isNewDay, saidAt } from "@/lib/dates";
 import { useLimits } from "@/lib/me";
 import type { Media } from "@/lib/media";
 import { newId } from "@/lib/new-id";
@@ -13,7 +14,7 @@ import { useTheme } from "@/lib/theme";
 import { toast } from "@/lib/toasts";
 import type { ChatMessage, Draft } from "@/lib/types";
 import { Actions } from "./Actions";
-import { Bubble } from "./Bubble";
+import { Bubble, DayChip, TAIL } from "./Bubble";
 import { Drafts } from "./Drafts";
 import { SkeletonList } from "./Marks";
 import { Pulse, useMediaInput } from "./MediaButtons";
@@ -139,30 +140,41 @@ export function Messages({
           {() => null}
         </Fetched>
       )}
-      {messages?.map((message, index) =>
-        message.role === "user" ? (
-          <Question key={index} text={message.text} files={message.files} />
-        ) : (
-          <Answer
-            key={index}
-            message={message}
-            isFilled={!!place && filled.has(message.id)}
-            place={place}
-            onAgain={(isSame) => {
-              const asked = messages[index - 1];
-              if (isSame && !asked.files) return send(asked.text, []);
-              setText(asked.text);
-              if (asked.files) toast.show(t("assistant.filesAgain"));
-            }}
-          />
-        )
-      )}
+      {messages?.map((message, index) => (
+        <Fragment key={index}>
+          {isNewDay(message.created_at, messages[index - 1]?.created_at) && (
+            <DayChip day={message.created_at} />
+          )}
+          {message.role === "user" ? (
+            <Question
+              text={message.text}
+              files={message.files}
+              when={message.created_at}
+            />
+          ) : (
+            <Answer
+              message={message}
+              isFilled={!!place && filled.has(message.id)}
+              place={place}
+              onAgain={(isSame) => {
+                const asked = messages[index - 1];
+                if (isSame && !asked.files) return send(asked.text, []);
+                setText(asked.text);
+                if (asked.files) toast.show(t("assistant.filesAgain"));
+              }}
+            />
+          )}
+        </Fragment>
+      ))}
       {now && (
         <>
           <Question
             key={messages?.length ?? 0}
             text={now.said}
             files={now.media.length}
+            // The server has it when it begins to answer
+            isSent={!!now.text || !!now.tools.length}
+            after={messages?.at(-1)?.created_at}
           />
           <Answer
             key={(messages?.length ?? 0) + 1}
@@ -202,18 +214,40 @@ export function ConversationBox({ of }: { of: Conversation }) {
   );
 }
 
-function Question({ text, files }: { text: string; files: number }) {
+function Question({
+  text,
+  files,
+  when,
+  isSent,
+  after,
+}: {
+  text: string;
+  files: number;
+  /** Nothing for what was said now */
+  when?: string;
+  isSent?: boolean;
+  /** When the message before it was, for what was said now */
+  after?: string;
+}) {
   const { t } = useTranslation();
+  const [now] = useState(() => new Date().toISOString());
+  const at = when ?? now;
   return (
-    <View style={{ alignSelf: "flex-end", maxWidth: "88%" }}>
-      <Bubble text={text}>
+    <>
+      {!when && isNewDay(at, after) && <DayChip day={at} />}
+      <Bubble
+        text={text}
+        when={at}
+        isSent={isSent}
+        label={t("assistant.from.person", { when: saidAt(at) })}
+      >
         {!!files && (
           <Text kind="small" tone="muted">
             {t("assistant.files", { count: files })}
           </Text>
         )}
       </Bubble>
-    </View>
+    </>
   );
 }
 
@@ -240,6 +274,7 @@ function Answer({
   const { settle } = useLiveChats();
   const { state, used, capture_id, settled = {} } = message;
   const isWriting = state === "writing";
+  const when = isWriting ? undefined : message.created_at;
   // Models like to write in bold, which here would only show the marks
   const whole = message.text.replace(/\*\*/g, "");
   const typed = useTyped(
@@ -280,32 +315,30 @@ function Answer({
   }
   return (
     <View style={{ gap: 10 }}>
-      <View style={{ maxWidth: "88%", gap: 6 }} aria-busy={isWriting}>
-        {!!typed && (
-          <Text
-            selectable
-            // Read once, and not at each word
-            accessibilityLiveRegion={isWriting ? "none" : "polite"}
-            style={{ fontSize: 16, lineHeight: 23 }}
-          >
-            {typed}
-          </Text>
-        )}
-        {isWriting && !typed && (
-          <Row gap={10}>
-            <Pulse color={theme.accent} />
-            <Text tone="muted" accessibilityLiveRegion="polite">
-              {sources
-                ? t("assistant.looking", { tools: sources })
-                : t("assistant.thinking")}
-            </Text>
-          </Row>
-        )}
-        {!isWriting && !!sources && (
-          <Text kind="small" tone="muted">
-            {t("assistant.used", { tools: sources })}
-          </Text>
-        )}
+      <View aria-busy={isWriting}>
+        <Bubble
+          isTheirs
+          text={typed}
+          when={when}
+          label={
+            when
+              ? t("assistant.from.assistant", { when: saidAt(when) })
+              : t("nav.assistant")
+          }
+          // Read once, and not at each word
+          isRead={!isWriting}
+        >
+          {isWriting && !typed && (
+            <Row gap={10}>
+              <Pulse color={theme.accent} />
+              <Text tone="muted" accessibilityLiveRegion="polite">
+                {sources
+                  ? t("assistant.looking", { tools: sources })
+                  : t("assistant.thinking")}
+              </Text>
+            </Row>
+          )}
+        </Bubble>
       </View>
       {capture_id && !isFilled && (
         <Drafts
@@ -321,6 +354,11 @@ function Answer({
             settle(captureId, position, how, draft)
           }
         />
+      )}
+      {!isWriting && !!sources && (
+        <Text kind="small" tone="muted" style={{ marginHorizontal: TAIL }}>
+          {t("assistant.used", { tools: sources })}
+        </Text>
       )}
     </View>
   );

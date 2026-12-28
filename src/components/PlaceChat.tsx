@@ -192,11 +192,21 @@ function PlaceChat({
         if (chat && isNearEnd.current)
           list.current?.scrollToEnd({ animated: false });
       }}
-      style={isBeside ? { flex: 1 } : { flexGrow: 0, flexShrink: 1 }}
+      style={
+        isBeside
+          ? { flex: 1 }
+          : {
+              flexGrow: 0,
+              flexShrink: 1,
+              // To the sides of the sheet, whose color is the one of the answers
+              marginHorizontal: -20,
+              backgroundColor: theme.ground,
+            }
+      }
       contentContainerStyle={{
         gap: 16,
-        padding: isBeside ? 16 : 2,
-        paddingTop: isBeside ? 4 : 2,
+        padding: isBeside ? 16 : 12,
+        paddingTop: isBeside ? 4 : 12,
       }}
     >
       <CreditsEnd />
