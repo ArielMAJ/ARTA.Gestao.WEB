@@ -2,6 +2,7 @@ import { Redirect, router } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Linking, View } from "react-native";
+import { ChoosePlan } from "@/components/ChoosePlan";
 import { SkeletonList } from "@/components/Marks";
 import { Reveal } from "@/components/motion";
 import {
@@ -39,8 +40,16 @@ import type { MyPlan, Plan, Plans as AllPlans } from "@/lib/types";
 
 const CARD = 230;
 
+export default function PlansPage() {
+  const { plan_state = "open" } = useCompany();
+  const { isAdmin } = useRights();
+  const has = useFeature("plans");
+  if (!has) return <Redirect href="/settings" />;
+  return plan_state === "open" || !isAdmin ? <Plans /> : <ChoosePlan />;
+}
+
 /** What each plan has, one card for each. */
-export default function Plans() {
+function Plans() {
   const { t } = useTranslation();
   const has = useFeature("plans");
   const wide = useIsWide();
@@ -48,7 +57,6 @@ export default function Plans() {
   const all = usePlans(has);
   const [chosen, setChosen] = useState<Months | null>(null);
   const months = chosen ?? mine.data?.months ?? 1;
-  if (!has) return <Redirect href="/settings" />;
   const choice = (
     <Choice<Months>
       name={t("plans.title")}
@@ -94,7 +102,7 @@ function Cards({
   const words = useWords();
   const wide = useIsWide();
   const { isAdmin } = useRights();
-  const { name, kind } = useCompany();
+  const { name, kind, needs_plan } = useCompany();
   const suggested = suggestedOf(plans, kind)?.id;
   const [compares, setCompares] = useState(false);
   const support = useCredits().data?.support.email;
@@ -107,9 +115,12 @@ function Cards({
     .filter(Boolean)
     .join(" ");
   // The free one is the last on a phone, where what is sold comes first
-  const shown = wide
-    ? plans
-    : [...plans.filter((plan) => !isFree(plan)), ...plans.filter(isFree)];
+  const paid = plans.filter((plan) => !isFree(plan));
+  const shown = needs_plan
+    ? paid
+    : wide
+      ? plans
+      : [...paid, ...plans.filter(isFree)];
   const canChange = isAdmin && isOpen(mine);
   return (
     <View style={{ gap: 14 }}>
@@ -153,7 +164,7 @@ function Cards({
         <Panel style={{ padding: wide ? 10 : 6 }}>
           <LimitTable
             plans={plans}
-            shown={plans}
+            shown={needs_plan ? paid : plans}
             marked={suggested}
             names={COMPARED}
           />

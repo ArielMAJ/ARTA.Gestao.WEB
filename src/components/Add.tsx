@@ -9,6 +9,8 @@ import {
 } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, View } from "react-native";
+import { useHasEnded } from "@/lib/company";
+import { planLimit } from "@/lib/plan-limit";
 import { type Place, usePlaces } from "@/lib/place";
 import { RADIUS, useTheme } from "@/lib/theme";
 import type { Expense } from "@/lib/types";
@@ -23,6 +25,8 @@ import { Icon, type IconName, Sheet, Text } from "./ui";
 interface Add {
   /** Everything that can be written down */
   openMenu: () => void;
+  /** The page of a new one */
+  openService: () => void;
   /** Null for a new one */
   openExpense: (expense: Expense | null) => void;
   /** Where the person is, if the page has something to say. If not, in its own page.
@@ -61,33 +65,42 @@ export function AddProvider({ children }: { children: ReactNode }) {
   const { top } = usePlaces();
   const isThere = useRef(false);
   isThere.current = usePathname() === "/assistant";
-  const add = useMemo(
-    () => ({
-      openMenu: () => setMenu(true),
+  const hasEnded = useHasEnded();
+  const add = useMemo(() => {
+    /** Said before someone writes what can't be saved */
+    const whileOpen =
+      <Args extends unknown[]>(act: (...args: Args) => void) =>
+      (...args: Args) =>
+        hasEnded ? planLimit.show({ ended: true }) : act(...args);
+    return {
+      openMenu: whileOpen(() => setMenu(true)),
+      openService: whileOpen(() => router.navigate("/services/new")),
       openExpense: (one: Expense | null) => {
+        if (!one && hasEnded) return planLimit.show({ ended: true });
         setMenu(false);
         setExpense(one ?? "new");
       },
-      openAssistant: () => {
+      openAssistant: whileOpen(() => {
         const place = top();
         if (isThere.current) setWish("new");
         else if (place) setPanel({ place, talks: false });
         else router.navigate("/assistant");
-      },
-      talk: () => {
+      }),
+      talk: whileOpen(() => {
         const place = top();
         if (place && !isThere.current) return setPanel({ place, talks: true });
         setWish("talk");
         if (!isThere.current) router.navigate("/assistant");
-      },
+      }),
       wish,
       takeWish: () => setWish(null),
       panel,
-      openPanel: (place: Place, talks = false) => setPanel({ place, talks }),
+      openPanel: whileOpen((place: Place, talks: boolean = false) =>
+        setPanel({ place, talks })
+      ),
       closePanel: () => setPanel(null),
-    }),
-    [wish, panel, top]
-  );
+    };
+  }, [wish, panel, top, hasEnded]);
   return (
     <AddContext.Provider value={add}>
       {children}
@@ -131,7 +144,7 @@ export function BeginHere() {
 
 function ServiceOrExpense({ onDone }: { onDone?: () => void }) {
   const { t } = useTranslation();
-  const { openExpense } = useAdd();
+  const { openExpense, openService } = useAdd();
   return (
     <View style={{ flexDirection: "row", gap: 10 }}>
       <Tile
@@ -139,7 +152,7 @@ function ServiceOrExpense({ onDone }: { onDone?: () => void }) {
         label={t("services.add")}
         onPress={() => {
           onDone?.();
-          router.navigate("/services/new");
+          openService();
         }}
       />
       <Tile

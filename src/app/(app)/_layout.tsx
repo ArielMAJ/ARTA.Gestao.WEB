@@ -41,6 +41,7 @@ export default function AppLayout() {
   const { token } = useSession();
   const me = useMe();
   const { company, isReady } = useCompanies();
+  const path = usePathname();
   if (token === undefined) return <Opening />;
   if (token === null) {
     return tokenStorage.isVisit() ? <Redirect href="/visit" /> : <LogInFirst />;
@@ -58,11 +59,20 @@ export default function AppLayout() {
   }
   if (me.data.must_confirm_email) return <ConfirmEmail user={me.data} />;
   if (!company) return <FirstCompany />;
+  // One that was never paid only has its plans, until it opens or is discarded
+  const isUnpaid = company.plan_state === "unpaid";
+  if (isUnpaid && !WHILE_UNPAID.test(path)) {
+    return <Redirect href={"/plans" as "/"} />;
+  }
   // Each company begins again, so nothing of one stays on the screen of another
-  return <Pages key={`${company.id} ${company.currency}`} />;
+  return (
+    <Pages key={`${company.id} ${company.currency}`} hasMenu={!isUnpaid} />
+  );
 }
 
-function Pages() {
+const WHILE_UNPAID = /^\/(plans?|new-company)(\/|$)/;
+
+function Pages({ hasMenu }: { hasMenu: boolean }) {
   const wide = useIsWide();
   useVisits();
   // The page ends where the keyboard begins, so that all of it can be reached
@@ -114,7 +124,7 @@ function Pages() {
                     : { flex: 1 },
               ]}
             >
-              {(wide || isTalking || !area) && (
+              {hasMenu && (wide || isTalking || !area) && (
                 <View
                   {...{ dataSet: { menu: "" } }}
                   aria-hidden={isMenuAway}
@@ -138,7 +148,7 @@ function Pages() {
               <Track>
                 <Slot />
               </Track>
-              {wide && <PlaceChatBeside />}
+              {wide && hasMenu && <PlaceChatBeside />}
               <LimitSheet />
               <SolvedNotice />
             </View>

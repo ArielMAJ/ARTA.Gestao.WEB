@@ -13,12 +13,13 @@ import { AboutLink } from "./About";
 import { useAdd } from "./Add";
 import { AiButton, Star } from "./AiButton";
 import { DeletedCompanies } from "./DeletedCompanies";
+import { DiscardCompany } from "./DiscardCompany";
 import { CompanyMark } from "./Marks";
 import { softPress, useSmooth } from "./motion";
 import { SECTION_ICONS, useHasAssistant, useSections } from "./Places";
 import { NewsDot, useHasNews } from "./SupportNews";
 import { PreferencesBar } from "./Preferences";
-import { Avatar, Button, Icon, type IconName, Sheet, Text } from "./ui";
+import { Avatar, Button, Icon, type IconName, Row, Sheet, Text } from "./ui";
 
 /** The company that is open. With more than one, pressing it changes to another. */
 export function CompanyButton({ onSide }: { onSide?: boolean }) {
@@ -91,31 +92,63 @@ export function CompanyButton({ onSide }: { onSide?: boolean }) {
           />
         }
       >
-        {mine.map((one) => (
-          <Pressable
-            key={one.id}
-            accessibilityRole="button"
-            onPress={() => choose(one)}
-            style={{
-              flexDirection: "row",
-              alignItems: "center",
-              gap: 12,
-              minHeight: 52,
-            }}
-          >
-            <CompanyMark name={one.name} />
-            <View style={{ flex: 1 }}>
-              <Text kind="strong">{one.name}</Text>
-              <Text kind="small" tone="muted">
-                {t(`roles.${one.role}`)}
-              </Text>
-            </View>
-            {one.id === company.id && <Icon name="check" />}
-          </Pressable>
-        ))}
+        {mine.map((one) =>
+          one.plan_state === "unpaid" ? (
+            <Unpaid key={one.id} company={one} onFinish={() => choose(one)} />
+          ) : (
+            <Pressable
+              key={one.id}
+              accessibilityRole="button"
+              onPress={() => choose(one)}
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                gap: 12,
+                minHeight: 52,
+              }}
+            >
+              <CompanyMark name={one.name} />
+              <View style={{ flex: 1 }}>
+                <Text kind="strong">{one.name}</Text>
+                <Text kind="small" tone="muted">
+                  {t(`roles.${one.role}`)}
+                </Text>
+              </View>
+              {one.id === company.id && <Icon name="check" />}
+            </Pressable>
+          )
+        )}
         <DeletedCompanies />
       </Sheet>
     </>
+  );
+}
+
+/** It only opens after the payment. */
+function Unpaid({
+  company,
+  onFinish,
+}: {
+  company: Company;
+  onFinish: () => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <View style={{ flexDirection: "row", gap: 12, paddingVertical: 4 }}>
+      <CompanyMark name={company.name} />
+      <View style={{ flex: 1, gap: 6 }}>
+        <View>
+          <Text kind="strong">{company.name}</Text>
+          <Text kind="small" tone="late">
+            {t("company.unpaid")}
+          </Text>
+        </View>
+        <Row wrap gap={8}>
+          <Button label={t("company.finish")} onPress={onFinish} />
+          <DiscardCompany company={company} />
+        </Row>
+      </View>
+    </View>
   );
 }
 

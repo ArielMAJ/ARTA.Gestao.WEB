@@ -12,6 +12,11 @@ export interface Stopped {
   resets_at: string | null;
 }
 
+/** The company isn't free, and is only to look until it has a plan again */
+export interface Ended {
+  ended: true;
+}
+
 /** The same in every answer of the server that has it */
 export const stoppedBy = (error?: {
   code?: string;
@@ -26,15 +31,16 @@ export const stoppedBy = (error?: {
     : undefined;
 
 /** What someone just tried to do, over what the plan allows. It opens over any page */
-let reached: Reached | Stopped | null = null;
+type Shown = Reached | Stopped | Ended;
+let reached: Shown | null = null;
 const listeners = new Set<() => void>();
-const change = (next: Reached | Stopped | null) => {
+const change = (next: Shown | null) => {
   reached = next;
   listeners.forEach((listener) => listener());
 };
 
 export const planLimit = {
-  show: (next: Reached | Stopped) => change(next),
+  show: (next: Shown) => change(next),
   close: () => change(null),
 };
 

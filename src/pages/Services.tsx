@@ -21,6 +21,7 @@ import {
   Text,
   Toggle,
 } from "@/components/ui";
+import { useAdd } from "@/components/Add";
 import { useRights } from "@/lib/company";
 import { itemsOf, useChange, useForms, useServices } from "@/lib/data";
 import { lastDay, longDay, thisMonth } from "@/lib/dates";
@@ -32,6 +33,7 @@ import { STATUSES, type Status } from "@/lib/types";
 export default function Services() {
   const { t } = useTranslation();
   const { changesAll } = useRights();
+  const { openService } = useAdd();
   const asked = usePageParams<{ status: string }>().status;
   const [chosen, choose, place] = useKeptList({
     status: (STATUSES.find((one) => one === asked) ?? "") as Status | "",
@@ -63,7 +65,7 @@ export default function Services() {
       main={{
         icon: "plus",
         label: t("services.add"),
-        onPress: () => router.navigate("/services/new"),
+        onPress: openService,
       }}
     >
       <Field

@@ -1,8 +1,10 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { Redirect, router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { Actions } from "@/components/Actions";
+import { EndedPlan } from "@/components/EndedPlan";
 import { SkeletonList } from "@/components/Marks";
 import { Reveal } from "@/components/motion";
 import { Entry } from "@/components/Places";
@@ -10,15 +12,17 @@ import { Bar } from "@/components/PlanLimits";
 import { type Compared, useLimitText } from "@/components/PlanParts";
 import { Failed } from "@/components/Toasts";
 import {
+  Button,
   ConfirmSheet,
   Fetched,
+  Icon,
   Notice,
   Panel,
   Row,
   Screen,
   Text,
 } from "@/components/ui";
-import { useRights } from "@/lib/company";
+import { useCompany, useHasEnded, useRights, useWords } from "@/lib/company";
 import { useChange, usePayments, usePlan, usePlans } from "@/lib/data";
 import { plainDay } from "@/lib/dates";
 import { leaveToPay } from "@/lib/leave-to-pay";
@@ -33,20 +37,105 @@ import {
   nextMonth,
   nextPayment,
 } from "@/lib/plans";
+import { useTheme } from "@/lib/theme";
 import { toast } from "@/lib/toasts";
 import type { MyPlan, Payment } from "@/lib/types";
 
 /** Longer than this, and it is said that it may take a while */
 const CONFIRMS_IN = 45_000;
 
+export default function PlanPage() {
+  const { paid } = useLocalSearchParams<{ paid?: string }>();
+  const { plan_state } = useCompany();
+  if (paid === "new") return <NewOne />;
+  if (plan_state === "unpaid") return <Redirect href={"/plans" as "/"} />;
+  return <Plan />;
+}
+
+/** After the first payment of a company that isn't free. */
+function NewOne() {
+  const { t } = useTranslation();
+  const theme = useTheme();
+  const words = useWords();
+  const { name } = useCompany();
+  const queries = useQueryClient();
+  const [isLate, setIsLate] = useState(false);
+  const [opens, setOpens] = useState(false);
+  const plan = usePlan(true, true).data;
+  const isPaid = !!plan && plan.status !== "free";
+  useEffect(() => {
+    if (isPaid) return;
+    const timer = setTimeout(() => setIsLate(true), CONFIRMS_IN);
+    return () => clearTimeout(timer);
+  }, [isPaid]);
+  if (!isPaid) {
+    return (
+      <Screen
+        title={t("company.planOf", { name })}
+        narrow="panels"
+        onBack={null}
+      >
+        <Notice tone="late">
+          {t(isLate ? "plans.slow" : "plans.confirming")}
+        </Notice>
+        <SkeletonList rows={2} height={90} />
+      </Screen>
+    );
+  }
+  return (
+    <View
+      style={{
+        flex: 1,
+        alignItems: "center",
+        justifyContent: "center",
+        padding: 24,
+        gap: 14,
+        backgroundColor: theme.ground,
+      }}
+    >
+      <Icon name="check-circle" size={56} color={theme.income} />
+      <Text
+        kind="title"
+        accessibilityRole="header"
+        style={{ textAlign: "center" }}
+      >
+        {t("company.ready", { name, ...words })}
+      </Text>
+      <Text tone="muted" style={{ textAlign: "center", maxWidth: 420 }}>
+        {t("company.readyText", {
+          plan: planName(plan.plan),
+          day: plainDay(plan.period_ends_at ?? new Date().toISOString()),
+          amount: price(nextPayment(plan), plan.currency),
+        })}
+      </Text>
+      <View style={{ width: "100%", maxWidth: 420, paddingTop: 8 }}>
+        <Button
+          kind="main"
+          roomy
+          label={t("company.openIt", words)}
+          busy={opens}
+          onPress={async () => {
+            setOpens(true);
+            // Until it is known as paid, only its plans open
+            await queries.invalidateQueries({ queryKey: ["me"] });
+            router.replace("/");
+          }}
+        />
+      </View>
+    </View>
+  );
+}
+
 /** What the company has, how much of it is used, and the payments. */
-export default function Plan() {
+function Plan() {
   const { t } = useTranslation();
   const has = useFeature("plans");
   const { seesAll, isAdmin } = useRights();
   const { paid } = useLocalSearchParams<{ paid?: string }>();
   const [isLate, setIsLate] = useState(false);
   const isBack = paid === "yes";
+  const hasEnded = useHasEnded();
+  const queries = useQueryClient();
   const mine = usePlan(has, isBack && !isLate);
   const status = mine.data?.status;
   const refused = mine.data?.refused_trial;
@@ -56,13 +145,15 @@ export default function Plan() {
     if (!isBack || !status) return;
     if (status !== "free") {
       toast.show(t("plans.confirmed", { plan: name }), "info");
+      // One that was only to look can be used again
+      void queries.invalidateQueries({ queryKey: ["me"] });
       // So that it isn't said again when the page is opened again
       router.setParams({ paid: undefined });
       return;
     }
     const timer = setTimeout(() => setIsLate(true), CONFIRMS_IN);
     return () => clearTimeout(timer);
-  }, [isBack, status, name, t]);
+  }, [isBack, status, name, t, queries]);
   if (!has || !seesAll) return <Redirect href="/settings" />;
   return (
     <Screen title={t("plans.mine")} narrow="panels">
@@ -80,8 +171,14 @@ export default function Plan() {
             {plan.refused_trial && isAdmin && (
               <Refused trial={plan.refused_trial} />
             )}
-            <Now mine={plan} />
-            <Limits mine={plan} />
+            {hasEnded ? (
+              <EndedPlan />
+            ) : (
+              <>
+                <Now mine={plan} />
+                <Limits mine={plan} />
+              </>
+            )}
             <Panel style={{ gap: 4 }}>
               <Entry
                 href="/usage"
@@ -123,6 +220,7 @@ function Refused({ trial }: { trial: NonNullable<MyPlan["refused_trial"]> }) {
 function Now({ mine }: { mine: MyPlan }) {
   const { t } = useTranslation();
   const { isAdmin } = useRights();
+  const { needs_plan } = useCompany();
   const [asking, setAsking] = useState<"cancel" | "start" | null>(null);
   const act = useChange<"cancel" | "resume" | "start", MyPlan>((what) => [
     `plan/${what}`,
@@ -225,7 +323,14 @@ function Now({ mine }: { mine: MyPlan }) {
       <ConfirmSheet
         open={asking === "cancel"}
         title={t("plans.cancelTitle")}
-        message={t(isTrial ? "plans.cancelTrial" : "plans.cancelText", { day })}
+        message={t(
+          isTrial
+            ? "plans.cancelTrial"
+            : needs_plan
+              ? "plans.cancelTextPlan"
+              : "plans.cancelText",
+          { day }
+        )}
         action={t("plans.cancel")}
         busy={act.isPending}
         onConfirm={() => go("cancel")}

@@ -2,6 +2,7 @@ import { router } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, View } from "react-native";
+import { EndedPlan } from "@/components/EndedPlan";
 import { HomeColumns, HomeList } from "@/components/HomeColumns";
 import { HomeSkeleton } from "@/components/HomeSkeleton";
 import { Marker, aligned } from "@/components/Marks";
@@ -16,7 +17,7 @@ import {
   Screen,
   Text,
 } from "@/components/ui";
-import { useRights } from "@/lib/company";
+import { useHasEnded, useRights } from "@/lib/company";
 import { useCategories, useOverview } from "@/lib/data";
 import { shortMonth, thisMonth } from "@/lib/dates";
 import { MOST_SLICES, isEmpty, monthBefore } from "@/lib/home-shape";
@@ -29,6 +30,7 @@ export default function Home() {
   const { t } = useTranslation();
   const wide = useIsWide();
   const { seesAll } = useRights();
+  const hasEnded = useHasEnded();
   const [month, setMonth] = useState(thisMonth());
   const overview = useOverview(month);
   const shape = useHomeShape(overview.data);
@@ -50,6 +52,7 @@ export default function Home() {
       top={!wide && <CompanyButton />}
       fills={wide}
     >
+      {hasEnded && <EndedPlan />}
       <Fetched query={overview} placeholder={<HomeSkeleton shape={shape} />}>
         {(data) => (
           <>
@@ -80,7 +83,7 @@ export default function Home() {
                 />
               </HomeColumns>
             ) : (
-              <FirstSteps />
+              !hasEnded && <FirstSteps />
             )}
           </>
         )}
