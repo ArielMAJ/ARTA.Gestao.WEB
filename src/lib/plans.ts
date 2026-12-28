@@ -144,9 +144,14 @@ export const isOpen = (mine: Pick<MyPlan, "mode" | "status">): boolean =>
 export const nextPayment = ({ price, discount }: MyPlan): number =>
   Math.round(((price ?? 0) * (100 - (discount?.percent ?? 0))) / 100);
 
-/** How much more use a pack gives than what is paid for it */
-export const extraOf = (pack: { price: number; credits: number }): number =>
-  Math.max(0, Math.round((pack.credits / pack.price - 1) * 100));
+type Sold = { price: number; credits: number };
+
+/** How much more use a pack gives for the same money than the one that gives the least */
+export function extraOf(pack: Sold, packs: Sold[]): number {
+  const gives = ({ price, credits }: Sold) => credits / price;
+  const least = Math.min(...packs.map(gives));
+  return Math.max(0, Math.round((gives(pack) / least - 1) * 100));
+}
 
 export const daysLeft = (iso: string, now = Date.now()): number =>
   Math.max(0, Math.ceil((new Date(iso).getTime() - now) / 86_400_000));

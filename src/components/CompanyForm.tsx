@@ -9,6 +9,7 @@ import { COLOR_NAMES, type Color, THEMES } from "@/lib/colors";
 import { useCompanies, wordsOf } from "@/lib/company";
 import { CURRENCIES, detectCurrency } from "@/lib/currencies";
 import { usePlans } from "@/lib/data";
+import { fromBrowser } from "@/lib/from-browser";
 import { showFirstProblem } from "@/lib/in-sight";
 import { inviteCode } from "@/lib/invite-code";
 import { useFeature, useMe } from "@/lib/me";
@@ -232,9 +233,10 @@ export function CompanyForm() {
     if (hasPlans) void inviteCode.read().then(setCode);
   }, [hasPlans]);
   const create = useMutation({
-    mutationFn: () =>
+    mutationFn: async () =>
       request<Company>("/companies", {
         body: {
+          ...(hasPlans && (await fromBrowser())),
           kind,
           tax_id: taxId.trim(),
           name: name.trim(),

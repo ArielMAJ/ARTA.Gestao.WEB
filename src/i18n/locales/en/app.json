@@ -1272,6 +1272,8 @@
     "confirming": "Confirming the payment. This may take a few seconds.",
     "confirmed": "{{plan}} plan active.",
     "slow": "The payment is not confirmed yet. The plan is updated automatically as soon as it is.",
+    "usedCard": "This card has already had a free trial. The trial was cancelled and nothing was charged. To use {{plan}}, subscribe without the trial period.",
+    "usedTrial": "The free trial has already been used. The new one was cancelled and nothing was charged. To use {{plan}}, subscribe without the trial period.",
     "payments": "Payments",
     "noPayments": "No payments registered.",
     "refunded": "Refunded",
@@ -1306,7 +1308,8 @@
       "trialText": "The trial continues until {{day}}, with the limits of the new plan.",
       "fewer": "Items above the new limits remain available. Only new ones are blocked.",
       "confirm": "Confirm change",
-      "lessText": "The change is immediate. What was paid and not used is taken off the next charges."
+      "lessText": "The change is immediate. What was paid and not used is taken off the next charges.",
+      "oneTrial": "One trial per person. To ensure this, codes of the email, card and device are stored, from which they cannot be identified."
     },
     "coupon": {
       "label": "Discount coupon",
@@ -1342,6 +1345,7 @@
       "title": "Extra credits",
       "buy": "Buy",
       "pack": "{{amount}} in credits",
+      "many": "{{amount}} credits",
       "plain": "To finish the week",
       "extra": "{{percent}}% more usage",
       "lasts_one": "Valid for {{count}} day",

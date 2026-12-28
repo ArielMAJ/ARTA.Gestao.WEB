@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { Pressable, View } from "react-native";
+import { usePlans } from "@/lib/data";
 import { planName, price } from "@/lib/plan-names";
 import {
   type LimitName,
@@ -66,6 +67,8 @@ export type Compared = LimitName | "ai" | "history" | "support" | "price";
 /** One limit of one plan, as short as it fits in a table. */
 export function useLimitText(plans: Plan[]) {
   const { t } = useTranslation();
+  // Who shows a price already asked for them
+  const currency = usePlans(false).data?.currency ?? "BRL";
   return (name: Compared, plan: Plan): string => {
     const amount = plan.limits[name] ?? 0;
     switch (name) {
@@ -82,7 +85,7 @@ export function useLimitText(plans: Plan[]) {
           : t("plans.limits.noDeadline");
       }
       case "price":
-        return price(isFree(plan) ? 0 : priceOf(plan, 1));
+        return price(isFree(plan) ? 0 : priceOf(plan, 1), currency);
       default:
         return amount ? number(amount) : "–";
     }

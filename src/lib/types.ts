@@ -554,11 +554,15 @@ export interface MyPlan {
   status: "free" | "trial" | "active" | "late";
   months: 1 | 6 | null;
   price: number | null;
+  /** Of the plan that it has, or of the one that it would begin from here */
+  currency: string;
   trial_ends_at: string | null;
   period_ends_at: string | null;
   ends_at_period: boolean;
   /** That it would have if it began now */
   trial_days: number;
+  /** It ended when it began, without any charge */
+  refused_trial: { plan: string; reason: string; at: string } | null;
   discount: { percent: number; source: "coupon" | "referrals" } | null;
   code: string;
   invited: { since: string; plan: string; percent: number }[];
@@ -570,6 +574,7 @@ export interface Payment {
   months: number;
   credits: number;
   amount: number;
+  currency: string;
   paid_at: string;
   refunded_at: string | null;
 }

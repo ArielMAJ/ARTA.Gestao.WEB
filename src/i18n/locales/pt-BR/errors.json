@@ -94,5 +94,6 @@
   "SUPPORT_UNAVAILABLE": "O suporte está indisponível no momento. Tente novamente em alguns minutos.",
   "SUPPORT_CLOSED": "Este chamado foi encerrado. Abra um novo chamado.",
   "VISIT_ONLY_LOOKS": "Este acesso é somente para visualização. Nada foi alterado.",
-  "ONLY_THE_USER": "Somente o próprio usuário pode fazer isto."
+  "ONLY_THE_USER": "Somente o próprio usuário pode fazer isto.",
+  "TRIAL_USED": "O teste gratuito já foi utilizado. Confira a cobrança de hoje antes de continuar."
 }
