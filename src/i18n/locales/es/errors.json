@@ -93,5 +93,6 @@
   "PAYMENT_REFUSED": "Pago rechazado. Actualice la forma de pago e inténtelo de nuevo.",
   "SUPPORT_NEEDS_PLAN": "El soporte está disponible en los planes de pago.",
   "SUPPORT_LIMIT": "Se alcanzó el límite diario de mensajes al soporte. Inténtelo de nuevo mañana.",
-  "SUPPORT_UNAVAILABLE": "El soporte no está disponible en este momento. Inténtelo de nuevo en unos minutos."
+  "SUPPORT_UNAVAILABLE": "El soporte no está disponible en este momento. Inténtelo de nuevo en unos minutos.",
+  "SUPPORT_CLOSED": "Esta solicitud fue cerrada. Abra una nueva."
 }
