@@ -8,7 +8,7 @@ import {
 } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import type { ApiError, Request } from "./api";
-import { useCompany } from "./company";
+import { useCompanies, useCompany } from "./company";
 import { useSession } from "./session";
 import { nextOf, onlyOnce } from "./parts";
 import { toast } from "./toasts";
@@ -92,9 +92,10 @@ export function useChange<Input, Output = void>(
       }
       void queries.invalidateQueries({ queryKey: ["company", id] });
     },
-    // Someone else of the company may have used the last ones
+    // Someone else of the company may have used the last ones, or the trial
     onError: () => {
       void queries.invalidateQueries({ queryKey: ["company", id, "credits"] });
+      void queries.invalidateQueries({ queryKey: ["company", id, "plan"] });
     },
   });
 }
@@ -113,18 +114,22 @@ export const useDeleted = () => useOf<Deleted[]>("deleted");
 export const usePlan = (enabled = true, isWaiting = false) =>
   useOf<MyPlan>("plan", undefined, {
     enabled,
-    again: (plan) => (isWaiting && plan?.status === "free" ? 2500 : false),
+    again: (plan) =>
+      isWaiting && plan?.status === "free" && !plan.refused_trial
+        ? 2500
+        : false,
   });
 export const usePayments = (enabled: boolean) =>
   useOf<Payment[]>("plan/payments", undefined, { enabled });
-/** The same for every company */
+/** In the currency of the plan of the company, or of where the person is. */
 export function usePlans(enabled = true) {
   const { request } = useSession();
+  const id = useCompanies().company?.id;
   return useQuery({
-    queryKey: ["plans"],
+    queryKey: ["plans", id ?? ""],
     enabled,
     staleTime: 5 * 60_000,
-    queryFn: () => request<Plans>("/plans"),
+    queryFn: () => request<Plans>(id ? `/companies/${id}/plans` : "/plans"),
   });
 }
 export const useConnections = () =>

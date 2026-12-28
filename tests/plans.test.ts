@@ -13,6 +13,8 @@ import {
   suggestedOf,
   timesOf,
 } from "../src/lib/plans";
+import { price } from "../src/lib/plan-names";
+import i18n from "../src/i18n";
 import type { MyPlan, Plan } from "../src/lib/types";
 
 const plan = (
@@ -62,10 +64,12 @@ const mine = (
   status: months ? "active" : "free",
   months,
   price: months && now.prices[months]!,
+  currency: "BRL",
   trial_ends_at: null,
   period_ends_at: null,
   ends_at_period: false,
   trial_days: 7,
+  refused_trial: null,
   discount: null,
   code: "",
   invited: [],
@@ -152,9 +156,13 @@ it("takes the discount from the next payment", () => {
 });
 
 it("says how much more a pack gives", () => {
-  expect(extraOf({ price: 2000, credits: 2000 })).toBe(0);
-  expect(extraOf({ price: 5000, credits: 5500 })).toBe(10);
-  expect(extraOf({ price: 10000, credits: 12000 })).toBe(20);
+  const packs = (...prices: number[]) =>
+    [2000, 5500, 12000].map((credits, at) => ({ credits, price: prices[at] }));
+  const reais = packs(2000, 5000, 10000);
+  expect(reais.map((one) => extraOf(one, reais))).toEqual([0, 10, 20]);
+  // Against the smallest one, and not against what a real is worth
+  const dollars = packs(700, 1500, 2900);
+  expect(dollars.map((one) => extraOf(one, dollars))).toEqual([0, 28, 45]);
 });
 
 it("counts the days until something ends", () => {
@@ -168,4 +176,16 @@ it("suggests the first paid plan to one person, and the highlighted to a company
   expect(suggestedOf(PLANS, "personal")?.id).toBe("essential");
   expect(suggestedOf(PLANS, "company")?.id).toBe("team");
   expect(suggestedOf([FREE], "personal")).toBeUndefined();
+});
+
+it.each([
+  ["pt-BR", "US$ 49", "US$ 49,50", "R$ 149"],
+  ["en", "US$49", "US$49.50", "R$149"],
+  ["es", "49 US$", "49,50 US$", "149 R$"],
+])("says which dollar it is in %s", async (language, whole, cents, reais) => {
+  await i18n.changeLanguage(language);
+  const plain = (text: string) => text.replace(/\s/g, " ");
+  expect(plain(price(4900, "USD"))).toBe(whole);
+  expect(plain(price(4950, "USD"))).toBe(cents);
+  expect(plain(price(14900, "BRL"))).toBe(reais);
 });

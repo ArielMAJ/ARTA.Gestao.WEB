@@ -105,13 +105,18 @@ function Packs({ offer, mine }: { offer: Plans; mine: MyPlan }) {
         style={{ gap: 10 }}
       >
         {packs.map((one) => {
-          const extra = extraOf(one);
+          const extra = extraOf(one, packs);
           return (
             <RadioCard
               key={one.id}
-              title={t("plans.credits.pack", {
-                amount: price(one.credits, currency),
-              })}
+              // Each credit is a cent of real, which says nothing to who pays in dollars
+              title={
+                currency === "BRL"
+                  ? t("plans.credits.pack", {
+                      amount: price(one.credits, currency),
+                    })
+                  : t("plans.credits.many", { amount: number(one.credits) })
+              }
               text={
                 extra
                   ? t("plans.credits.extra", { percent: extra })

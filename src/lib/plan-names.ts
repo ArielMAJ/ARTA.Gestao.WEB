@@ -13,8 +13,15 @@ export const planName = ({ id, name }: Pick<Plan, "id" | "name">): string =>
 export const planAbout = ({ id }: Pick<Plan, "id">): string =>
   isKnown(id) ? i18n.t(`plans.about.${id}`) : "";
 
-/** "R$ 149", and with cents only when there are some */
-export const price = (amount: number, currency = "BRL"): string =>
+/** Many countries write only "$" for their own money */
+const said = (text: string, currency: string) =>
+  currency === "USD" ? text.replace(/(US)?\$/, "US$$") : text;
+
+/** "R$ 149" or "US$ 49", and with cents only when there are some */
+export const price = (amount: number, currency: string): string =>
+  said(written(amount, currency), currency);
+
+const written = (amount: number, currency: string): string =>
   amount % 100
     ? cents(amount, currency)
     : new Intl.NumberFormat(i18n.language, {
