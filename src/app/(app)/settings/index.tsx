@@ -19,6 +19,7 @@ export default function MyCompany() {
   const cnpj = `CNPJ ${showCnpj(company.cnpj)}`;
   return (
     <Screen
+      fills={wide}
       mark={<CompanyMark name={company.name} size={wide ? 56 : 44} />}
       title={company.name}
       subtitle={
