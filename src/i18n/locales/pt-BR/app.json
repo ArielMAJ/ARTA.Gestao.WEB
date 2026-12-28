@@ -272,7 +272,7 @@
     },
     "taxId": "CPF, CNPJ ou equivalente (opcional)",
     "taxIdTitle": "Documento fiscal",
-    "taxIdHint": "Usado para identificação e para o controle do teste gratuito. São aceitos documentos de qualquer país, visíveis somente para administradores.",
+    "taxIdHint": "Identifica a sua empresa. São aceitos documentos de qualquer país.",
     "name": "Nome da empresa",
     "name_personal": "Nome do espaço",
     "nameHint": "Nome exibido no sistema.",
@@ -290,7 +290,8 @@
     "currency": "Moeda",
     "searchCurrency": "Pesquisar moeda",
     "noCurrency": "Nenhuma moeda encontrada.",
-    "deleted": "Empresas e espaços excluídos"
+    "deleted": "Empresas e espaços excluídos",
+    "taxIdHint_personal": "Identifica o seu espaço. São aceitos documentos de qualquer país."
   },
   "templates": {
     "towing": "Guincho e táxi",
@@ -1136,7 +1137,7 @@
     "people": "Por pessoa, nesta semana",
     "someone": "Pessoa removida",
     "nobody": "Nenhum uso nesta semana.",
-    "onlySeen": "Visível somente para administradores.",
+    "onlySeen": "Quanto cada pessoa utilizou do limite da semana.",
     "more": "O que mais consome",
     "moreText": "Conversas longas e arquivos grandes utilizam mais. Inicie uma conversa nova a cada assunto.",
     "over": {
