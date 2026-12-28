@@ -746,7 +746,6 @@
       "people_other": "{{count}} usuários",
       "more_one": "Mais {{count}} usuário",
       "more_other": "Mais {{count}} usuários",
-      "balance": "Saldo: {{amount}}",
       "today": "Hoje, {{time}}",
       "used": "utilizado no mês",
       "free": "{{used}} de {{all}} gratuitos utilizados",
@@ -1132,7 +1131,9 @@
     "count_other": "{{count}} usos",
     "none": "Nenhum uso neste mês",
     "noneText": "As leituras e as perguntas à IA aparecem aqui.",
-    "mcp": "{{price}} a cada 10 consultas feitas por aplicativos conectados."
+    "mcp": "{{price}} a cada 10 consultas feitas por aplicativos conectados.",
+    "inMonth_one": "uso no mês",
+    "inMonth_other": "usos no mês"
   },
   "chats": {
     "title": "Conversas",
