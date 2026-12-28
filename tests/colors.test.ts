@@ -15,7 +15,7 @@ const contrast = (one: string, other: string) => {
 /** Texts, and what is behind each one */
 const PAIRS: [keyof Theme, (keyof Theme)[]][] = [
   ["ink", ["ground", "surface", "sunken", "accentSoft"]],
-  ["muted", ["ground", "surface", "sunken"]],
+  ["muted", ["ground", "surface", "sunken", "accentSoft"]],
   ["accent", ["ground", "surface", "sunken", "accentSoft"]],
   ["income", ["surface", "ground"]],
   ["late", ["surface", "ground"]],

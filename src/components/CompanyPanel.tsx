@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Pressable, View, useWindowDimensions } from "react-native";
 import { whenOf } from "@/lib/area-facts";
 import { useRights, useWords } from "@/lib/company";
-import { availableOf, hasBars, worth } from "@/lib/credits";
+import { availableOf, hasBars, percentUsed } from "@/lib/credits";
 import { useFeature } from "@/lib/me";
 import {
   LAST_ACTIONS,
@@ -487,17 +487,26 @@ function UsagePanel() {
                   kind="figure"
                   style={[{ fontSize: 32, lineHeight: 38 }, aligned]}
                 >
-                  {worth(data.credits, currency)}
+                  {number(currency ? data.uses : data.credits)}
                 </Text>
-                <Text tone="muted">{t("settings.facts.used")}</Text>
+                <Text tone="muted">
+                  {currency
+                    ? t("usage.inMonth", { count: data.uses })
+                    : t("settings.facts.used")}
+                </Text>
               </Row>
-              {credits && (
+              {credits && (credits.unlimited || hasFree || !currency) && (
                 <Text>
                   {credits.unlimited
                     ? t("credits.unlimited")
-                    : t("settings.facts.balance", {
-                        amount: worth(availableOf(credits), currency),
-                      })}
+                    : currency
+                      ? t("limits.used", {
+                          share: percentUsed(
+                            credits.allowance_left,
+                            credits.allowance
+                          ),
+                        })
+                      : t("credits.left", { count: availableOf(credits) })}
                 </Text>
               )}
             </Row>
@@ -523,14 +532,17 @@ function UsagePanel() {
                 </View>
                 <Text kind="small" tone="muted">
                   {[
-                    t("settings.facts.free", {
-                      used: worth(free, currency),
-                      all: worth(credits.allowance, currency),
-                    }),
+                    !currency &&
+                      t("settings.facts.free", {
+                        used: number(free),
+                        all: number(credits.allowance),
+                      }),
                     t("settings.facts.renews", {
                       when: dateAndTime(credits.allowance_resets_at),
                     }),
-                  ].join(" · ")}
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
                 </Text>
               </>
             )}

@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { useRights } from "./company";
-import { availableOf, worth } from "./credits";
+import { availableOf, nearest, stopOf } from "./credits";
 import {
   useCategories,
   useCredits,
@@ -15,6 +15,7 @@ import { shortDay, timeOf, today } from "./dates";
 import { number } from "./money";
 import { planName } from "./plan-names";
 import type { Area } from "./places";
+import type { Credits } from "./types";
 
 export interface Fact {
   text: string;
@@ -47,6 +48,19 @@ export function useAreaFacts(areas: Area[]): Partial<Record<Area, Fact>> {
   const count = (all?: unknown[]): Fact | undefined =>
     all && { text: number(all.length) };
   const last = actions?.items[0]?.created_at;
+  /** How much was used, and never what it is worth */
+  const usageOf = (all: Credits): Fact | undefined => {
+    if (all.unlimited) return { text: t("credits.unlimited") };
+    if (all.allowance > 0) {
+      return {
+        text: t("limits.used", { share: nearest(all).share }),
+        isMissing: !!stopOf(all),
+      };
+    }
+    return all.currency
+      ? undefined
+      : { text: t("credits.left", { count: availableOf(all) }) };
+  };
   return {
     partners: count(partners?.filter((one) => !one.archived_at)),
     forms: count(forms?.filter((one) => !one.archived)),
@@ -65,13 +79,7 @@ export function useAreaFacts(areas: Area[]): Partial<Record<Area, Fact>> {
         : t("settings.facts.people", { count: team.people.length }),
       isMissing: team.invitations.length > 0,
     },
-    usage: credits && {
-      text: credits.unlimited
-        ? t("credits.unlimited")
-        : t("settings.facts.balance", {
-            amount: worth(availableOf(credits), credits.currency),
-          }),
-    },
+    usage: credits && usageOf(credits),
     plan: plan && {
       text: planName(plan.plan),
       isMissing: plan.status === "late",

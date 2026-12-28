@@ -6,6 +6,7 @@ import {
   hasBars,
   isShort,
   nearest,
+  shown,
   percentUsed,
   readAmount,
   spendable,
@@ -178,4 +179,10 @@ it("says when something comes back", async () => {
   expect(after(48 * 60)).toMatch(/^segunda-feira, \d\d:\d\d$/);
   expect(plainDay("2027-01-26T12:00:00Z", now)).toBe("26 de janeiro de 2027");
   expect(plainDay("2026-12-30T12:00:00Z", now)).toBe("30 de dezembro");
+});
+
+it("never says what the AI costs, only how much of it was used", () => {
+  expect(shown(25, 100, "BRL")).toBe("25%");
+  expect(shown(0, 100, "BRL")).toBe("0%");
+  expect(shown(25, 100)).toBe("25");
 });

@@ -59,6 +59,14 @@ export function percentUsed(left: number, all: number): number {
   return Math.min(99, Math.max(1, Math.round((1 - left / all) * 100)));
 }
 
+/** What the AI costs is ours to know: with money, people see parts of what was used, and
+ * with credits, how many. */
+export const shown = (
+  amount: number,
+  all: number,
+  currency?: string | null
+): string => (currency ? `${percentUsed(all - amount, all)}%` : number(amount));
+
 /** When what the company has is said in bars, and not in amounts */
 export const hasBars = (credits: Credits): boolean =>
   !credits.unlimited &&

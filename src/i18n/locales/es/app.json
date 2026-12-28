@@ -32,7 +32,8 @@
     "unarchive": "Reactivar",
     "whatIsThis": "Acerca de {{title}}",
     "yes": "Sí",
-    "no": "No"
+    "no": "No",
+    "sent": "Enviado"
   },
   "nav": {
     "account": "Mi cuenta",
@@ -132,7 +133,11 @@
     "open": "Abrir el asistente",
     "filled": "Formulario completado. Revíselo antes de guardar.",
     "short": "IA",
-    "unsaved": "Los cambios no guardados se descartarán cuando se guarde el ajuste."
+    "unsaved": "Los cambios no guardados se descartarán cuando se guarde el ajuste.",
+    "from": {
+      "person": "Usted, {{when}}",
+      "assistant": "Asistente, {{when}}"
+    }
   },
   "auth": {
     "pitch": "Simplifique la gestión de su empresa",
@@ -589,7 +594,6 @@
       "people_other": "{{count}} usuarios",
       "more_one": "{{count}} usuario más",
       "more_other": "{{count}} usuarios más",
-      "balance": "Saldo: {{amount}}",
       "today": "Hoy, {{time}}",
       "used": "utilizado en el mes",
       "free": "{{used}} de {{all}} gratuitos utilizados",
@@ -981,7 +985,9 @@
     "count_other": "{{count}} usos",
     "none": "Sin uso en este mes",
     "noneText": "Las lecturas y las preguntas a la IA aparecen aquí.",
-    "mcp": "{{price}} cada 10 consultas hechas por aplicaciones conectadas."
+    "mcp": "{{price}} cada 10 consultas hechas por aplicaciones conectadas.",
+    "inMonth_one": "uso en el mes",
+    "inMonth_other": "usos en el mes"
   },
   "chats": {
     "title": "Conversaciones",
@@ -1440,7 +1446,8 @@
     "askFirst": "El asistente responde a sus dudas al instante. Si algo no funciona como se espera, abra una solicitud para nuestro equipo.",
     "about": "Consulte sus solicitudes o pida ayuda a nuestro equipo.",
     "see": "Ir al soporte",
-    "ended": "Solicitud cerrada. Si necesita ayuda nuevamente, abra una nueva."
+    "ended": "Solicitud cerrada. Si necesita ayuda nuevamente, abra una nueva.",
+    "team": "Soporte ARTA"
   },
   "confirm": {
     "title": "Confirmación",
