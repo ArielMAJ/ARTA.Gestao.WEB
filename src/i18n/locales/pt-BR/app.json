@@ -32,7 +32,8 @@
     "unarchive": "Reativar",
     "whatIsThis": "Sobre {{title}}",
     "yes": "Sim",
-    "no": "Não"
+    "no": "Não",
+    "sent": "Enviada"
   },
   "nav": {
     "account": "Minha conta",
@@ -133,7 +134,11 @@
     "open": "Abrir o assistente",
     "filled": "Formulário preenchido. Revise antes de salvar.",
     "short": "IA",
-    "unsaved": "As alterações não salvas serão descartadas quando o ajuste for salvo."
+    "unsaved": "As alterações não salvas serão descartadas quando o ajuste for salvo.",
+    "from": {
+      "person": "Você, {{when}}",
+      "assistant": "Assistente, {{when}}"
+    }
   },
   "auth": {
     "pitch": "Simplifique a gestão da sua empresa",
@@ -1592,7 +1597,8 @@
     "askFirst": "O assistente responde às suas dúvidas na hora. Se algo não funcionar como esperado, abra um chamado para a nossa equipe.",
     "about": "Consulte seus chamados ou peça ajuda à nossa equipe.",
     "see": "Acessar suporte",
-    "ended": "Chamado encerrado. Se precisar de ajuda novamente, abra um novo chamado."
+    "ended": "Chamado encerrado. Se precisar de ajuda novamente, abra um novo chamado.",
+    "team": "Suporte ARTA"
   },
   "confirm": {
     "title": "Confirmação",

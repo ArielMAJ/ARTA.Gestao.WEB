@@ -3,13 +3,13 @@ import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { Actions } from "@/components/Actions";
-import { Bubble, Said } from "@/components/Bubble";
+import { Bubble, DayChip } from "@/components/Bubble";
 import { SkeletonList } from "@/components/Marks";
 import { useMediaInput } from "@/components/MediaButtons";
 import { MessageBox } from "@/components/MessageBox";
 import { Failed } from "@/components/Toasts";
 import { Fetched, Icon, Panel, Row, Screen, Text } from "@/components/ui";
-import { sameDay } from "@/lib/dates";
+import { isNewDay, saidAt, sameDay } from "@/lib/dates";
 import { useLimits } from "@/lib/me";
 import type { Media } from "@/lib/media";
 import { newId } from "@/lib/new-id";
@@ -50,8 +50,12 @@ export default function TicketPage() {
           <>
             <Steps ticket={whole} />
             {isToConfirm(whole) && <Confirm ticket={whole.id} />}
-            {whole.messages.map((message) => (
-              <Message key={message.id} message={message} />
+            {whole.messages.map((message, index) => (
+              <Message
+                key={message.id}
+                message={message}
+                before={whole.messages[index - 1]}
+              />
             ))}
             {whole.is_closed && (
               <Text
@@ -169,53 +173,47 @@ function Confirm({ ticket }: { ticket: string }) {
   );
 }
 
-/** In the middle of a sentence */
-const inside = (day: string) => day[0].toLowerCase() + day.slice(1);
-
-/** As in the assistant: only what the person said has a box */
 function Message({
   message: { author, text, files, created_at },
+  before,
 }: {
   message: TicketMessage;
+  before?: TicketMessage;
 }) {
   const { t } = useTranslation();
   const theme = useTheme();
-  const isMine = author === "person";
-  const sent = files.map((kind, index) => (
-    <Row key={index} gap={6}>
-      <Icon
-        name={kind === "audio" ? "mic" : "image"}
-        size={14}
-        color={theme.muted}
-      />
-      <Text kind="small" tone="muted">
-        {t(`support.with.${kind}`)}
-      </Text>
-    </Row>
-  ));
+  const isTheirs = author !== "person";
+  const isNew = isNewDay(created_at, before?.created_at);
+  const isFirst = isNew || before?.author !== author;
   return (
-    <View
-      style={{
-        alignSelf: isMine ? "flex-end" : "flex-start",
-        maxWidth: "88%",
-        gap: 4,
-      }}
-    >
-      <Text
-        kind="small"
-        tone="muted"
-        style={{ textAlign: isMine ? "right" : "left" }}
+    // The ones of the same person stay together
+    <View style={{ gap: 12, marginTop: isFirst ? 0 : -8 }}>
+      {isNew && <DayChip day={created_at} />}
+      <Bubble
+        text={text}
+        when={created_at}
+        isTheirs={isTheirs}
+        isFirst={isFirst}
+        label={t(`support.from.${author}`, { when: saidAt(created_at) })}
       >
-        {t(`support.from.${author}`, { when: inside(sameDay(created_at)) })}
-      </Text>
-      {isMine ? (
-        <Bubble text={text}>{sent}</Bubble>
-      ) : (
-        <>
-          {!!text && <Said>{text}</Said>}
-          {sent}
-        </>
-      )}
+        {isTheirs && isFirst && (
+          <Text kind="small" style={{ color: theme.accent, fontWeight: "600" }}>
+            {t("support.team")}
+          </Text>
+        )}
+        {files.map((kind, index) => (
+          <Row key={index} gap={6}>
+            <Icon
+              name={kind === "audio" ? "mic" : "image"}
+              size={14}
+              color={theme.muted}
+            />
+            <Text kind="small" tone="muted">
+              {t(`support.with.${kind}`)}
+            </Text>
+          </Row>
+        ))}
+      </Bubble>
     </View>
   );
 }

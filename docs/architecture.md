@@ -65,12 +65,12 @@ in the login. A button with only an icon has no box around it.
 
 **Every conversation is made of the same parts**, in the assistant, beside a page and in the support:
 
-| Part | What it is |
-|---|---|
-| `components/Bubble` | what the person said. What is answered has no box |
-| `components/MessageBox` | where it is written or said, and what was chosen, which waits there until it is sent |
-| `components/Attach` | the "+", with the camera and the photos. On a computer it opens the files at once |
-| `components/Drafts` | the cards to confirm, with `Actions`. How each one ended is in its first line |
+| Part                    | What it is                                                                                                                                                                                                                                                                               |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `components/Bubble`     | a message, with its time. The ones of the person are at the right, in the color of the company, and what is answered is at the left. Only the first one of each side has the tail, and `DayChip` says when the day changes. The check says that it arrived, and not that someone read it |
+| `components/MessageBox` | where it is written or said, and what was chosen, which waits there until it is sent                                                                                                                                                                                                     |
+| `components/Attach`     | the "+", with the camera and the photos. On a computer it opens the files at once                                                                                                                                                                                                        |
+| `components/Drafts`     | the cards to confirm, with `Actions`. How each one ended is in its first line                                                                                                                                                                                                            |
 
 **The assistant already knows the page where it is called** (`components/PlaceChat`). Each page says what is open
 (`usePlace`, through `components/AdjustWithAi`), and the star opens a conversation over it, or beside it on a big screen.
