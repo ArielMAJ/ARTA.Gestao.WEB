@@ -94,6 +94,11 @@ and it asks until the server knows. When the server refuses something with `PLAN
 tells `lib/plan-limit`, and `components/LimitSheet` opens over the page with what to do. Nothing that was written is lost.
 The code of a link of recommendation (`/i/CODE`) is kept in the device until a company is registered.
 
+**One free company for each person.** The server says in `/me` what can still be created for free (`free_kinds`) and, of
+each company, its `plan_state`. One that is `unpaid` only has its plans (`components/ChoosePlan`), without a menu, until
+the payment comes back to `plan?paid=new` or it is discarded. One that `ended` is only to look: `components/EndedPlan` says
+so at the beginning, and `components/Add` says it before anything new is written.
+
 **Long lists have no end to wait for** (`components/LongList`). They come in pages, and the next one is asked for three
 screens before the end (`lib/in-view`). Only what is close to the screen is drawn, a few items at a time, and the rest
 keeps its height. If a page doesn't come, there is a button to try again. Who opens something in a list and comes back

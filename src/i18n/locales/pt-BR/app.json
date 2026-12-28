@@ -291,7 +291,31 @@
     "searchCurrency": "Pesquisar moeda",
     "noCurrency": "Nenhuma moeda encontrada.",
     "deleted": "Empresas e espaços excluídos",
-    "taxIdHint_personal": "Identifica o seu espaço. São aceitos documentos de qualquer país."
+    "taxIdHint_personal": "Identifica o seu espaço. São aceitos documentos de qualquer país.",
+    "free": "Grátis",
+    "withPlan": "Com plano",
+    "needsPlan": "Esta empresa começa com um plano. O uso gratuito inclui um espaço pessoal e uma empresa por pessoa.",
+    "needsPlan_personal": "Este espaço começa com um plano. O uso gratuito inclui um espaço pessoal e uma empresa por pessoa.",
+    "choosePlan": "Escolher plano",
+    "planOf": "Plano de {{name}}",
+    "today1": "{{first}} hoje e todo mês. Cancelamento a qualquer momento.",
+    "today6": "{{first}} hoje e a cada 6 meses. Cancelamento a qualquer momento.",
+    "todayLess1": "{{first}} hoje, e depois {{amount}} por mês. Cancelamento a qualquer momento.",
+    "todayLess6": "{{first}} hoje, e depois {{amount}} a cada 6 meses. Cancelamento a qualquer momento.",
+    "ready": "{{name}} cadastrada",
+    "ready_personal": "{{name}} cadastrado",
+    "readyText": "Plano {{plan}} ativo. Próxima cobrança em {{day}}: {{amount}}.",
+    "openIt": "Abrir empresa",
+    "openIt_personal": "Abrir espaço",
+    "unpaid": "Pagamento não concluído",
+    "finish": "Concluir",
+    "discard": "Descartar",
+    "discardTitle": "Descartar {{name}}",
+    "discardText": "Os dados preenchidos serão excluídos. Nada foi cobrado.",
+    "ended": "Plano encerrado",
+    "endedText": "Os registros continuam disponíveis para consulta e download. Para cadastrar e usar o assistente, escolha um plano.",
+    "endedAsk": "Os registros continuam disponíveis para consulta e download. Para cadastrar e usar o assistente, solicite a escolha de um plano a um administrador.",
+    "downloadData": "Baixar dados"
   },
   "templates": {
     "towing": "Guincho e táxi",
@@ -1371,7 +1395,8 @@
       "rescue": "Saída, quilômetros e horas de trabalho",
       "other": "Outro",
       "otherText": "Nome, campos e cálculo definidos por você"
-    }
+    },
+    "cancelTextPlan": "O plano continua disponível até {{day}}. Depois disso, os registros continuam disponíveis para consulta e download, e novos cadastros dependem de outro plano."
   },
   "referrals": {
     "title": "Indicar empresas",

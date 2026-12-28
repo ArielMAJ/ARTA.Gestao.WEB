@@ -21,6 +21,7 @@ import {
   nextMonth,
 } from "@/lib/plans";
 import { Actions } from "./Actions";
+import { EndedSheet } from "./EndedPlan";
 import { SkeletonList } from "./Marks";
 import { Leaving } from "./motion";
 import { useSpending } from "./PlanLimits";
@@ -36,7 +37,9 @@ export function LimitSheet() {
   return (
     <Leaving>
       {reached &&
-        ("stopped" in reached ? (
+        ("ended" in reached ? (
+          <EndedSheet />
+        ) : "stopped" in reached ? (
           <AiStopped now={reached} />
         ) : (
           <Shown reached={reached} />

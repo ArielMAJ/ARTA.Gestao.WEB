@@ -25,6 +25,10 @@ export interface Company {
   currency: string;
   role: Role;
   suspended: boolean;
+  /** It isn't the free one of who created it. Missing with an older server */
+  needs_plan?: boolean;
+  /** Without a plan it is only to look. `unpaid` never had one */
+  plan_state?: "open" | "unpaid" | "ended";
 }
 
 export interface Invitation {
@@ -55,6 +59,8 @@ export interface Me {
   companies: Company[];
   invitations: Invitation[];
   deleted_companies: Company[];
+  /** What can still be created without a plan. Missing with an older server */
+  free_kinds?: Kind[];
   limits?: Limits;
 }
 

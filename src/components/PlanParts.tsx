@@ -197,12 +197,15 @@ export function RadioCard({
   title,
   text,
   end,
+  tag,
   isChosen,
   onPress,
 }: {
   title: string;
   text: string;
   end?: string;
+  /** A short word about it, at its side */
+  tag?: string;
   isChosen: boolean;
   onPress: () => void;
 }) {
@@ -210,7 +213,7 @@ export function RadioCard({
   return (
     <Pressable
       accessibilityRole="radio"
-      accessibilityLabel={[title, text, end].filter(Boolean).join(". ")}
+      accessibilityLabel={[title, text, tag, end].filter(Boolean).join(". ")}
       aria-checked={isChosen}
       onPress={onPress}
       style={[
@@ -256,6 +259,18 @@ export function RadioCard({
           {text}
         </Text>
       </View>
+      {tag && (
+        <View
+          style={{
+            paddingHorizontal: 9,
+            paddingVertical: 3,
+            borderRadius: 9,
+            backgroundColor: isChosen ? theme.surface : theme.sunken,
+          }}
+        >
+          <Text kind="small">{tag}</Text>
+        </View>
+      )}
       {end && <Text kind="figure">{end}</Text>}
     </Pressable>
   );
