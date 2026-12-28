@@ -1410,7 +1410,8 @@
     },
     "askFirst": "The assistant answers your questions right away. If something does not work as expected, open a ticket with our team.",
     "about": "See your tickets or ask our team for help.",
-    "see": "Go to support"
+    "see": "Go to support",
+    "ended": "Ticket closed. If you need help again, open a new one."
   },
   "confirm": {
     "title": "Confirmation",

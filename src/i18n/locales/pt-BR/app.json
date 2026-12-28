@@ -1412,7 +1412,8 @@
     },
     "askFirst": "O assistente responde às suas dúvidas na hora. Se algo não funcionar como esperado, abra um chamado para a nossa equipe.",
     "about": "Consulte seus chamados ou peça ajuda à nossa equipe.",
-    "see": "Acessar suporte"
+    "see": "Acessar suporte",
+    "ended": "Chamado encerrado. Se precisar de ajuda novamente, abra um novo chamado."
   },
   "confirm": {
     "title": "Confirmação",

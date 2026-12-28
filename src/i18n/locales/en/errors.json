@@ -94,6 +94,7 @@
   "SUPPORT_NEEDS_PLAN": "Support is available on paid plans.",
   "SUPPORT_LIMIT": "The daily limit of messages to support was reached. Try again tomorrow.",
   "SUPPORT_UNAVAILABLE": "Support is unavailable at the moment. Try again in a few minutes.",
+  "SUPPORT_CLOSED": "This ticket was closed. Open a new one.",
   "VISIT_ONLY_LOOKS": "This access is view only. Nothing was changed.",
   "ONLY_THE_USER": "Only the user can do this."
 }
