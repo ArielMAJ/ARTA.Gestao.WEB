@@ -46,7 +46,8 @@
     "more": "Menu",
     "platform": "Plataforma",
     "services": "Serviços",
-    "assistantHint": "Mantenha pressionado para gravar um áudio."
+    "assistantHint": "Mantenha pressionado para gravar um áudio.",
+    "support": "Suporte"
   },
   "about": {
     "link": "Sobre este sistema, por {{maker}}",
@@ -107,7 +108,9 @@
       "invite_person": "convite",
       "change_access": "nível de acesso",
       "remove_person": "remoção da equipe",
-      "show_found": "resultado da busca"
+      "show_found": "resultado da busca",
+      "open_ticket": "chamado de suporte",
+      "list_tickets": "chamados de suporte"
     },
     "looking": "Consultando: {{tools}}…",
     "arrived": "A resposta do assistente está pronta.",
@@ -425,14 +428,16 @@
       "ai-capture": "Leitura de fotos e áudios",
       "ai-assistant": "Assistente",
       "mcp": "Integrações (MCP)",
-      "plans": "Planos"
+      "plans": "Planos",
+      "support": "Suporte"
     },
     "descriptions": {
       "emails": "Envia confirmações de conta, redefinições de senha, convites e avisos de compartilhamento. Quando desativado, a confirmação de e-mail não é exigida e os convites são enviados por link.",
       "ai-capture": "Preenche registros a partir de fotos, áudios e textos. Cada leitura tem custo.",
       "ai-assistant": "Responde a consultas sobre os dados da empresa e prepara rascunhos. Cada pergunta tem custo.",
       "mcp": "Permite o acesso aos dados da empresa pelo Claude, pelo Gemini e por outros aplicativos. Quando desativado, todas as integrações são interrompidas imediatamente.",
-      "plans": "Exibe os planos, as barras de consumo e os créditos extras da empresa."
+      "plans": "Exibe os planos, as barras de consumo e os créditos extras da empresa.",
+      "support": "Usuários abrem chamados de suporte e acompanham o andamento. Somente nos planos com suporte."
     }
   },
   "forms": {
@@ -943,7 +948,8 @@
     "remove": "Excluído",
     "restore": "Restaurado",
     "invite": "Convite criado",
-    "left": "Descartado"
+    "left": "Descartado",
+    "ticket": "Enviado"
   },
   "setup": {
     "partner": "Novo pagador",
@@ -1632,5 +1638,53 @@
     "left_other": "Restam {{count}} dias",
     "restore": "Restaurar {{name}}",
     "counts": "Itens restaurados contam nos limites do plano."
+  },
+  "support": {
+    "one": "Chamado de suporte",
+    "open": "Abrir chamado",
+    "send": "Enviar chamado",
+    "sent": "Chamado enviado. Acompanhe por aqui.",
+    "adjust": "Ajustar",
+    "title": "Assunto",
+    "what": "O que aconteceu?",
+    "example": "Descreva o que você estava fazendo e o que ocorreu.",
+    "alsoSent": "A equipe também recebe dados técnicos do seu acesso, como a página, o aparelho e a versão do sistema, para localizar a falha.",
+    "within_one": "Resposta em até {{count}} dia útil",
+    "within_other": "Resposta em até {{count}} dias úteis",
+    "none": "Nenhum chamado",
+    "noneText": "Se algo não funcionar como esperado, abra um chamado. A nossa equipe responde por aqui.",
+    "going": "Em andamento",
+    "over": "Resolvidos",
+    "news": "Novidade",
+    "willTell": "Avisaremos você",
+    "write": "Escreva para o suporte",
+    "stages": {
+      "open": "Recebido",
+      "working": "Em análise",
+      "solved": "Resolvido"
+    },
+    "from": {
+      "person": "Você, {{when}}",
+      "team": "Suporte, {{when}}"
+    },
+    "with": {
+      "audio": "Áudio incluído",
+      "image": "Foto incluída"
+    },
+    "solved": {
+      "title": "Seu chamado foi resolvido",
+      "yes": "Está funcionando",
+      "no": "Ainda não funciona"
+    },
+    "paid": {
+      "title": "Fale com a nossa equipe",
+      "text": "O suporte faz parte dos planos pagos, a partir do {{plan}}.",
+      "send": "Envie texto, áudio ou foto",
+      "follow": "Acompanhe cada chamado até a solução",
+      "within": "Prazo de resposta definido no plano",
+      "ask": "Para mudar de plano, fale com um administrador da empresa.",
+      "assistant": "Perguntar ao assistente"
+    },
+    "askFirst": "O assistente responde às suas dúvidas na hora. Se algo não funcionar como esperado, abra um chamado para a nossa equipe."
   }
 }

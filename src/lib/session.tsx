@@ -14,6 +14,7 @@ import { ApiError, type Request, call, sayError, send } from "./api";
 import { emailWait } from "./email-wait";
 import { planLimit } from "./plan-limit";
 import { toast } from "./toasts";
+import { trail } from "./trail";
 import { tokenStorage } from "./token-storage";
 
 type Ending = "expired" | "elsewhere";
@@ -66,7 +67,10 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       if (accountOf(next) !== before) {
         // Before someone enters there is nothing of anyone, and what is being asked for
         // would never arrive
-        if (before) queryClient.clear();
+        if (before) {
+          queryClient.clear();
+          trail.clear();
+        }
         setEmailSent(null);
       }
       setLeft(before);

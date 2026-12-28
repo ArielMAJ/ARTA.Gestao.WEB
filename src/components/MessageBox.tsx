@@ -30,6 +30,7 @@ const LONGEST = 4000;
 
 /** What is written, what goes with it and the button to send, in one box. */
 export function MessageBox({
+  label,
   text,
   onChangeText,
   media,
@@ -39,6 +40,8 @@ export function MessageBox({
   voice,
   focus,
 }: {
+  /** What is written here, when it isn't for the assistant */
+  label?: string;
   text: string;
   onChangeText: (text: string) => void;
   media: Media[];
@@ -52,6 +55,7 @@ export function MessageBox({
 }) {
   const hasSomething = !!text.trim() || media.length > 0;
   const { t } = useTranslation();
+  const asks = label ?? t("assistant.write");
   const theme = useTheme();
   const wide = useIsWide();
   const [isPlain] = useState(needsPlainField);
@@ -113,7 +117,7 @@ export function MessageBox({
           onEnter={onSend}
           onFocus={begin}
           onBlur={end}
-          label={t("assistant.write")}
+          label={asks}
           maxLength={LONGEST}
           style={style}
         />
@@ -122,8 +126,8 @@ export function MessageBox({
           ref={field}
           // The page already makes room for it
           {...{ dataSet: { stays: "" } }}
-          accessibilityLabel={t("assistant.write")}
-          placeholder={t("assistant.write")}
+          accessibilityLabel={asks}
+          placeholder={asks}
           placeholderTextColor={theme.muted}
           multiline
           numberOfLines={1}

@@ -2,6 +2,7 @@ import { router, usePathname } from "expo-router";
 import { useEffect } from "react";
 import { usePagePath } from "./page";
 import { MORE, parentOf } from "./places";
+import { trail } from "./trail";
 
 /** The pages opened since the login, the last one at the end */
 let visited: string[] = [];
@@ -10,6 +11,7 @@ let visited: string[] = [];
 export function useVisits() {
   const path = usePathname();
   useEffect(() => {
+    trail.visited(path);
     if (visited.at(-1) === path) return;
     if (visited.at(-2) === path) visited.pop();
     else visited = [...visited.slice(-30), path];

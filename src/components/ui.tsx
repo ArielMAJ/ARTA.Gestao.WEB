@@ -1443,6 +1443,7 @@ export function Screen({
   narrow,
   fills,
   upTo,
+  endsAt,
   top,
   mark,
 }: {
@@ -1467,12 +1468,15 @@ export function Screen({
   fills?: boolean;
   /** Offers to go up to here, once it is out of sight on a phone */
   upTo?: { y: number; label: string };
+  /** How many things were said in this page. It goes to its end when there are more */
+  endsAt?: number;
 }) {
   const { t } = useTranslation();
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const back = useWayBack(useIsWide());
   const page = useRef<ComponentRef<typeof ScrollView>>(null);
+  const seen = useRef(0);
   const [isPast, setIsPast] = useState(false);
   const wide = useIsWide();
   const around = wide ? (full ? 16 : 28) : 14;
@@ -1485,6 +1489,16 @@ export function Screen({
         ref={page}
         keyboardShouldPersistTaps="handled"
         scrollEventThrottle={50}
+        onContentSizeChange={
+          endsAt === undefined
+            ? undefined
+            : () => {
+                if (endsAt > Math.max(seen.current, 1)) {
+                  page.current?.scrollToEnd({ animated: seen.current > 0 });
+                }
+                seen.current = endsAt;
+              }
+        }
         onScroll={
           upTo &&
           (({ nativeEvent }) => setIsPast(nativeEvent.contentOffset.y > upTo.y))

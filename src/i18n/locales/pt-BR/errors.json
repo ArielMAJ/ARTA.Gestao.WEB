@@ -91,5 +91,8 @@
   "COUPON_REFUSED": "Cupom inválido para este plano.",
   "NEEDS_PLAN": "Disponível somente com um plano pago.",
   "NOT_A_TRIAL": "O teste já foi encerrado.",
-  "PAYMENT_REFUSED": "Pagamento recusado. Atualize a forma de pagamento e tente novamente."
+  "PAYMENT_REFUSED": "Pagamento recusado. Atualize a forma de pagamento e tente novamente.",
+  "SUPPORT_NEEDS_PLAN": "O suporte está disponível nos planos pagos.",
+  "SUPPORT_LIMIT": "O limite diário de mensagens ao suporte foi atingido. Tente novamente amanhã.",
+  "SUPPORT_UNAVAILABLE": "O suporte está indisponível no momento. Tente novamente em alguns minutos."
 }

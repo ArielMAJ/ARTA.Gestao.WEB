@@ -117,6 +117,7 @@ export const MORE = "/more";
 
 const PARENTS: [RegExp, string][] = [
   [/^\/services\/./, "/services"],
+  [/^\/support\/./, "/support"],
   [/^\/expenses\/./, "/expenses"],
   [/^\/partners\/./, "/partners"],
   [/^\/settings\/forms\/./, "/settings/forms"],
@@ -126,7 +127,7 @@ const PARENTS: [RegExp, string][] = [
   [/^\/plans\/./, "/plans"],
   [/^\/credits$/, "/usage"],
   [/^\/connections$/, "/account"],
-  [/^\/(settings|account|platform)$/, MORE],
+  [/^\/(settings|support|account|platform)$/, MORE],
   // Opened from any page, by the button in the middle
   [/^\/assistant$/, "/"],
 ];

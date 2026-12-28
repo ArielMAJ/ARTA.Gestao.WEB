@@ -16,6 +16,7 @@ import { DeletedCompanies } from "./DeletedCompanies";
 import { CompanyMark } from "./Marks";
 import { softPress, useSmooth } from "./motion";
 import { SECTION_ICONS, useHasAssistant, useSections } from "./Places";
+import { NewsDot, SupportLink, useHasNews } from "./Support";
 import { PreferencesBar } from "./Preferences";
 import { Avatar, Button, Icon, type IconName, Sheet, Text } from "./ui";
 
@@ -200,7 +201,7 @@ function SideMenu() {
               ]}
             >
               <Icon name={SECTION_ICONS[section]} size={18} color={color} />
-              <Text kind="strong" style={{ color }}>
+              <Text kind="strong" style={{ flex: 1, color }}>
                 {t(`nav.${section}`)}
               </Text>
             </Pressable>
@@ -261,6 +262,7 @@ function SideMenu() {
           </View>
         )}
         <PreferencesBar night />
+        <SupportLink onSide />
         <AboutLink color={theme.onSideQuiet} />
       </View>
     </View>
@@ -338,6 +340,7 @@ function BottomBar() {
   const path = usePathname();
   const { canWrite } = useRights();
   const hasAssistant = useHasAssistant();
+  const hasNews = useHasNews();
   const { openMenu, openAssistant, talk } = useAdd();
   const main = useSections().slice(0, IN_BAR);
   const current = sectionOf(path);
@@ -349,7 +352,8 @@ function BottomBar() {
     href: string,
     icon: IconName,
     text: string,
-    current: boolean
+    current: boolean,
+    isNew = false
   ) => (
     <Pressable
       key={href}
@@ -371,6 +375,11 @@ function BottomBar() {
           size={19}
           color={current ? theme.accent : theme.muted}
         />
+        {isNew && (
+          <View style={{ position: "absolute", top: 1, right: 8 }}>
+            <NewsDot />
+          </View>
+        )}
       </View>
       <Text kind="small" tone={current ? "ink" : "muted"} numberOfLines={1}>
         {text}
@@ -438,7 +447,7 @@ function BottomBar() {
       }}
     >
       {tabs}
-      {tab(MORE, "menu", t("nav.more"), isMore)}
+      {tab(MORE, "menu", t("nav.more"), isMore, hasNews)}
     </View>
   );
 }

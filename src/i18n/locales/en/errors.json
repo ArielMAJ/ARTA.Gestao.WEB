@@ -91,5 +91,8 @@
   "COUPON_REFUSED": "This coupon is not valid for this plan.",
   "NEEDS_PLAN": "Available only with a paid plan.",
   "NOT_A_TRIAL": "The trial has already ended.",
-  "PAYMENT_REFUSED": "Payment declined. Update the payment method and try again."
+  "PAYMENT_REFUSED": "Payment declined. Update the payment method and try again.",
+  "SUPPORT_NEEDS_PLAN": "Support is available on paid plans.",
+  "SUPPORT_LIMIT": "The daily limit of messages to support was reached. Try again tomorrow.",
+  "SUPPORT_UNAVAILABLE": "Support is unavailable at the moment. Try again in a few minutes."
 }

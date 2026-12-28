@@ -13,6 +13,7 @@ import { Opening } from "@/components/Opening";
 import { Toasts } from "@/components/Toasts";
 import { languagePreference } from "@/i18n/language";
 import { ApiError } from "@/lib/api";
+import { listenToErrors } from "@/lib/trail";
 import { useFocusInSight } from "@/lib/in-sight";
 import { SessionProvider } from "@/lib/session";
 import { CompanyProvider } from "@/lib/company";
@@ -43,6 +44,7 @@ export default function RootLayout() {
   const theme = themePreference.use();
   const mode = useMode();
   useFocusInSight();
+  useEffect(listenToErrors, []);
   useEffect(() => paintBrowser(mode), [mode]);
   if ((!fontsLoaded && !fontsError) || !language || !theme) {
     return <Opening />;

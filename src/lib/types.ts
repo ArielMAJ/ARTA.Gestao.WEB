@@ -30,7 +30,7 @@ export interface Invitation {
 }
 
 export type FeatureKey =
-  "emails" | "ai-capture" | "ai-assistant" | "mcp" | "plans";
+  "emails" | "ai-capture" | "ai-assistant" | "mcp" | "plans" | "support";
 
 export interface Me {
   id: number;
@@ -350,9 +350,51 @@ export interface HistoryEvent {
 }
 
 /** Something that the AI read, before anyone confirms it */
+/** Someone asked the support for something */
+export interface Ticket {
+  id: string;
+  title: string;
+  status: "open" | "working" | "solved";
+  created_at: string;
+  working_at: string | null;
+  solved_at: string | null;
+  updated_at: string;
+  has_news: boolean;
+  /** The person already saw that it was solved */
+  is_closed: boolean;
+  /** The last thing that the team said */
+  answer: string;
+}
+export interface TicketMessage {
+  id: string;
+  author: "person" | "team";
+  text: string;
+  files: ("image" | "audio")[];
+  created_at: string;
+}
+export interface WholeTicket extends Ticket {
+  messages: TicketMessage[];
+}
+export interface Support {
+  /** The plan of the company has it */
+  is_allowed: boolean;
+  /** Working days until an answer */
+  days: number | null;
+  tickets: Ticket[];
+}
+/** One that the assistant prepared, with the files that already wait there */
+interface TicketDraft {
+  title: string;
+  file_ids: string[];
+  kinds: ("image" | "audio")[];
+}
+
 export interface Draft {
-  kind: "service" | "expense" | SetupKind;
-  fields: Partial<ServiceIn> & Partial<ExpenseIn> & Partial<Setup>;
+  kind: "service" | "expense" | "ticket" | SetupKind;
+  fields: Partial<ServiceIn> &
+    Partial<ExpenseIn> &
+    Partial<Setup> &
+    Partial<TicketDraft>;
   unsure: string[];
   problems: string[];
   partner_name: string;
