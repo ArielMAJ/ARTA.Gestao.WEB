@@ -11,6 +11,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ApiError } from "@/lib/api";
+import { useMe } from "@/lib/me";
 import { RADIUS, useControlHeight, useIsWide, useTheme } from "@/lib/theme";
 import {
   type Toast,
@@ -21,6 +22,7 @@ import {
 } from "@/lib/toasts";
 import { go, isStill, MOVE_MS } from "./motion";
 import { ToastLayer } from "./ToastLayer";
+import { VISIT_BAR } from "./VisitBar";
 import { Icon, type IconName, Text } from "./ui";
 
 const ICONS: Record<ToastTone, IconName> = {
@@ -269,13 +271,15 @@ export function Toasts() {
   const all = useToasts();
   const wide = useIsWide();
   const insets = useSafeAreaInsets();
+  // Never over the way out of a visit
+  const top = insets.top + (useMe().data?.visit ? VISIT_BAR : 0);
   if (all.length === 0) return null;
   return (
     <ToastLayer
       style={
         wide
-          ? { top: 20 + insets.top, right: 20, width: 380 }
-          : { top: 12 + insets.top, left: 12, right: 12 }
+          ? { top: 20 + top, right: 20, width: 380 }
+          : { top: 12 + top, left: 12, right: 12 }
       }
     >
       {all.map((one) => (

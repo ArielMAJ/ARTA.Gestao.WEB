@@ -12,8 +12,8 @@ import {
 import type { FeatureKey, Role } from "../src/lib/types";
 
 const EVERYTHING: FeatureKey[] = ["emails", "ai-assistant", "mcp"];
-const who = (role: Role, features = EVERYTHING, isPlatformAdmin = false) =>
-  ({ role, features, isPlatformAdmin }) satisfies Visitor;
+const who = (role: Role, features = EVERYTHING) =>
+  ({ role, features }) satisfies Visitor;
 const areasOf = (visitor: Visitor) =>
   areasFor(visitor).flatMap(({ areas }) => areas);
 
@@ -35,16 +35,6 @@ describe("What the menu has", () => {
     ["manager", who("manager"), "home services expenses assistant company"],
     ["staff", who("staff"), "home services expenses assistant company"],
     ["without AI", who("admin", []), "home services expenses company"],
-    [
-      "admin of the platform, at home",
-      who("admin", EVERYTHING, true),
-      "home services expenses assistant company platform",
-    ],
-    [
-      "admin of the platform, in a company that isn't theirs",
-      who("platform", EVERYTHING, true),
-      "home services expenses company platform",
-    ],
   ])("%s", (_, visitor, sections) => {
     expect(sectionsFor(visitor).join(" ")).toBe(sections);
   });
@@ -53,7 +43,6 @@ describe("What the menu has", () => {
 describe("What is in the company", () => {
   it.each<[string, Visitor, Area[]]>([
     ["admin", who("admin"), ALL],
-    ["platform", who("platform"), ALL.filter((area) => area !== "deleted")],
     ["manager", who("manager"), ["partners", "team", "usage", "deleted"]],
     ["staff", who("staff"), ["partners", "deleted"]],
   ])("%s", (_, visitor, areas) => {
@@ -84,13 +73,8 @@ describe("What is in the company", () => {
   });
 });
 
-it("other apps are for who can write, where they are on", () => {
-  const roles: Role[] = ["admin", "manager", "staff", "platform"];
-  expect(roles.filter((role) => hasConnections(who(role)))).toEqual([
-    "admin",
-    "manager",
-    "staff",
-  ]);
+it("other apps are only where they are on", () => {
+  expect(hasConnections(who("staff"))).toBe(true);
   expect(hasConnections(who("admin", ["ai-assistant"]))).toBe(false);
 });
 
@@ -104,7 +88,6 @@ describe("What is marked in the menu", () => {
     ["/settings", "company"],
     ["/settings/forms/new", "company"],
     ["/partners/1", "company"],
-    ["/platform", "platform"],
     ["/account", "account"],
     ["/connections", "account"],
     ["/confirm/1", "company"],

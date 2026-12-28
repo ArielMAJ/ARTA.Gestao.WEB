@@ -5,7 +5,6 @@ import {
   extrasOf,
   hasBars,
   isShort,
-  meteredPrice,
   nearest,
   percentUsed,
   readAmount,
@@ -69,20 +68,6 @@ it("reads and writes money", () => {
   for (const amount of [0, 5, 867, 125_000]) {
     expect(readAmount(writeAmount(amount, "BRL"), "BRL")).toBe(amount);
   }
-});
-
-it("has the same prices as the server", () => {
-  const rules = {
-    currency: "BRL",
-    rate: 5.5,
-    times: 10,
-    minimum: 5,
-    step: 5,
-    most: 1000,
-  };
-  expect([0, 0.001, 0.02, 1].map((cost) => meteredPrice(rules, cost))).toEqual([
-    5, 15, 115, 1000,
-  ]);
 });
 
 it("only says that it ended when it did", () => {

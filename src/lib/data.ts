@@ -14,21 +14,15 @@ import { nextOf, onlyOnce } from "./parts";
 import { toast } from "./toasts";
 import type {
   Action,
-  AdminCompany,
-  AdminCredits,
-  AiQuality,
   Category,
   Chat,
   ChatSummary,
   Connection,
   CreditLine,
   CreditUsage,
-  CreditRules,
   Credits,
   Expense,
   ExpenseIn,
-  Feature,
-  FeatureRules,
   Form,
   FormIn,
   HistoryEvent,
@@ -367,73 +361,4 @@ export const useArchive = (kind: "forms" | "partners") =>
   useChange<{ id: string; archived: boolean }>(({ id, archived }) => [
     `${kind}/${id}/archive`,
     { method: "POST", query: { archived } },
-  ]);
-
-// Who takes care of the whole platform
-
-function useAdmin<T>(name: string, query?: Request["query"]) {
-  const { request } = useSession();
-  return useQuery({
-    queryKey: ["admin", name, query ?? {}],
-    staleTime: FRESH_MS,
-    placeholderData: keepPreviousData,
-    queryFn: () => request<T>(`/admin/${name}`, { query }),
-  });
-}
-
-export interface Totals {
-  companies: number;
-  people: number;
-  active_people: number;
-  services: number;
-  services_by_ai: number;
-}
-
-export const useTotals = () => useAdmin<Totals>("totals");
-export const useAiQuality = () => useAdmin<AiQuality>("ai");
-export function useAllCompanies(search: string) {
-  const { request } = useSession();
-  return useInfiniteQuery({
-    queryKey: ["admin", "companies", { search }],
-    staleTime: FRESH_MS,
-    placeholderData: keepPreviousData,
-    initialPageParam: 0,
-    queryFn: ({ pageParam }) =>
-      request<AdminCompany[]>("/admin/companies", {
-        query: { search, offset: pageParam },
-      }),
-    getNextPageParam: nextOf(50),
-  });
-}
-export const useCreditRules = () =>
-  useAdmin<{ rules: CreditRules; used_today: number }>("credits");
-export const useCompanyCredits = (id: string) =>
-  useAdmin<AdminCredits>(`companies/${id}/credits`);
-export const useFeatures = () => useAdmin<Feature[]>("features");
-export const useFeatureChanges = (key: string) =>
-  useAdmin<Feature[]>(`features/${key}/changes`);
-
-export function useAdminChange<Input>(
-  toRequest: (input: Input) => [path: string, request?: Request]
-) {
-  const { request } = useSession();
-  const queries = useQueryClient();
-  return useMutation({
-    mutationFn: (input: Input) => {
-      const [path, options] = toRequest(input);
-      return request(`/admin/${path}`, options);
-    },
-    onSuccess: () => {
-      void queries.invalidateQueries({ queryKey: ["admin"] });
-      void queries.invalidateQueries({ queryKey: ["company"] });
-      void queries.invalidateQueries({ queryKey: ["me"] });
-      void queries.invalidateQueries({ queryKey: ["features"] });
-    },
-  });
-}
-
-export const useChangeFeature = () =>
-  useAdminChange<{ key: string; rules: FeatureRules }>(({ key, rules }) => [
-    `features/${key}`,
-    { method: "PUT", body: rules },
   ]);

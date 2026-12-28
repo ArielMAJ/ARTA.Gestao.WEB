@@ -8,7 +8,6 @@ import { LongList } from "@/components/LongList";
 import { SkeletonList, aligned } from "@/components/Marks";
 import { MonthPicker } from "@/components/MonthPicker";
 import { Chip, Empty, Fetched, Icon, Row, Screen, Text } from "@/components/ui";
-import { useRights } from "@/lib/company";
 import { itemsOf, useCategories, useExpenses } from "@/lib/data";
 import { fullDay, lastDay, thisMonth } from "@/lib/dates";
 import { useKeptList } from "@/lib/kept-list";
@@ -19,7 +18,6 @@ import { RADIUS, useTheme } from "@/lib/theme";
 export function ExpenseList() {
   const { t } = useTranslation();
   const theme = useTheme();
-  const { canWrite } = useRights();
   const asked = usePageParams<{ paid: string }>().paid === "no";
   const [{ onlyUnpaid, month }, choose, place] = useKeptList({
     onlyUnpaid: asked,
@@ -35,16 +33,12 @@ export function ExpenseList() {
   return (
     <Screen
       title={t("nav.expenses")}
-      actions={canWrite && <AskAi about="expenses" />}
-      main={
-        canWrite
-          ? {
-              icon: "plus",
-              label: t("expense.add"),
-              onPress: () => openExpense(null),
-            }
-          : undefined
-      }
+      actions={<AskAi about="expenses" />}
+      main={{
+        icon: "plus",
+        label: t("expense.add"),
+        onPress: () => openExpense(null),
+      }}
     >
       <Row wrap gap={12}>
         <Chip

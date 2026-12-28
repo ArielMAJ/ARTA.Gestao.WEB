@@ -150,6 +150,14 @@ of another site, where the page of ARTA doesn't open, or in the phone apps yet.
 On the web the token is in `localStorage`, and in the phone in its secure storage. The Content Security Policy only lets
 the scripts of the build run, and only lets them talk to the API.
 
+**Support can open the app as a user**, from the backoffice, in a tab of its own (`app/visit.tsx`). The code comes after the
+`#` and is changed for a login that only stays in that tab (`sessionStorage`), so it never touches the one of who uses the
+browser. When it ends, the tab says so and doesn't fall into the other login. `components/VisitBar` is over every page, with
+who the user is, what can be done and how long is left. The buttons stay, because it shows what the user sees, and the API
+refuses what the visit can't do. In the history of the company it is "ARTA support, on behalf of" the user.
+
+Who takes care of the platform has nothing here: it is all in ARTA.Backoffice.
+
 ## 5. Asking for help
 
 `lib/trail` keeps, only in the memory of the page, the last pages, requests and errors: no answers, nothing that was

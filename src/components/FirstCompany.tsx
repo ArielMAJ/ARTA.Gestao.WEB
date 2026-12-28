@@ -1,5 +1,4 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { useCompanies } from "@/lib/company";
 import { useMe } from "@/lib/me";
@@ -21,13 +20,6 @@ export function FirstCompany() {
       title={t("company.first")}
       subtitle={t("company.firstText", { name: user.name.split(" ")[0] })}
     >
-      {user.is_admin && (
-        <Button
-          icon="globe"
-          label={t("nav.platform")}
-          onPress={() => router.navigate("/platform")}
-        />
-      )}
       <Invitations />
       <DeletedCompanies />
       <CompanyForm />

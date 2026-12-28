@@ -93,5 +93,7 @@
   "PAYMENT_REFUSED": "Pagamento recusado. Atualize a forma de pagamento e tente novamente.",
   "SUPPORT_NEEDS_PLAN": "O suporte está disponível nos planos pagos.",
   "SUPPORT_LIMIT": "O limite diário de mensagens ao suporte foi atingido. Tente novamente amanhã.",
-  "SUPPORT_UNAVAILABLE": "O suporte está indisponível no momento. Tente novamente em alguns minutos."
+  "SUPPORT_UNAVAILABLE": "O suporte está indisponível no momento. Tente novamente em alguns minutos.",
+  "VISIT_ONLY_LOOKS": "Este acesso é somente para visualização. Nada foi alterado.",
+  "ONLY_THE_USER": "Somente o próprio usuário pode fazer isto."
 }

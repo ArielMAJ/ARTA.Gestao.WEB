@@ -31,7 +31,7 @@ import { STATUSES, type Status } from "@/lib/types";
 
 export default function Services() {
   const { t } = useTranslation();
-  const { canWrite, changesAll } = useRights();
+  const { changesAll } = useRights();
   const asked = usePageParams<{ status: string }>().status;
   const [chosen, choose, place] = useKeptList({
     status: (STATUSES.find((one) => one === asked) ?? "") as Status | "",
@@ -59,16 +59,12 @@ export default function Services() {
   return (
     <Screen
       title={t("nav.services")}
-      actions={canWrite && <AskAi about="services" />}
-      main={
-        canWrite
-          ? {
-              icon: "plus",
-              label: t("services.add"),
-              onPress: () => router.navigate("/services/new"),
-            }
-          : undefined
-      }
+      actions={<AskAi about="services" />}
+      main={{
+        icon: "plus",
+        label: t("services.add"),
+        onPress: () => router.navigate("/services/new"),
+      }}
     >
       <Field
         name={t("services.search")}
@@ -116,7 +112,7 @@ export default function Services() {
                 text || status ? "services.noneFoundText" : "services.noneText"
               )}
             >
-              {canWrite && !text && !status && (
+              {!text && !status && (
                 <View style={{ alignSelf: "stretch" }}>
                   <BeginHere />
                 </View>

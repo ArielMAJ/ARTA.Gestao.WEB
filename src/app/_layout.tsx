@@ -8,9 +8,11 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { DefaultTheme, Stack, ThemeProvider } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useState } from "react";
+import { View } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { Opening } from "@/components/Opening";
 import { Toasts } from "@/components/Toasts";
+import { VisitBar } from "@/components/VisitBar";
 import { languagePreference } from "@/i18n/language";
 import { ApiError } from "@/lib/api";
 import { listenToErrors } from "@/lib/trail";
@@ -55,7 +57,12 @@ export default function RootLayout() {
         <SessionProvider>
           <CompanyProvider>
             <StatusBar style={mode === "dark" ? "light" : "dark"} />
-            <Pages isDark={mode === "dark"} />
+            <View style={{ flex: 1 }}>
+              <VisitBar />
+              <View style={{ flex: 1 }}>
+                <Pages isDark={mode === "dark"} />
+              </View>
+            </View>
             <Toasts />
           </CompanyProvider>
         </SessionProvider>

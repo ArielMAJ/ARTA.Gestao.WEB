@@ -16,7 +16,7 @@ import {
   Text,
 } from "@/components/ui";
 import { cleanCnpj, showCnpj } from "@/lib/cnpj";
-import { useCompanies, useCompany, useRights } from "@/lib/company";
+import { useCompany, useRights } from "@/lib/company";
 import { useFollow } from "@/lib/follow";
 import { useSession } from "@/lib/session";
 import type { Company } from "@/lib/types";
@@ -118,7 +118,6 @@ function DeletePanel() {
   const { t } = useTranslation();
   const company = useCompany();
   const { isAdmin } = useRights();
-  const { visit } = useCompanies();
   const { request } = useSession();
   const queries = useQueryClient();
   const [open, setOpen] = useState(false);
@@ -128,10 +127,7 @@ function DeletePanel() {
       request(`/companies/${company.id}/delete`, {
         body: { cnpj: cleanCnpj(cnpj) },
       }),
-    onSuccess: () => {
-      visit(null);
-      return queries.invalidateQueries({ queryKey: ["me"] });
-    },
+    onSuccess: () => queries.invalidateQueries({ queryKey: ["me"] }),
   });
   if (!isAdmin) return null;
   return (
