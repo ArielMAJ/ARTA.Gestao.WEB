@@ -25,6 +25,7 @@ import { Plate, StatusMark, aligned } from "./Marks";
 import { Reveal } from "./motion";
 import { ServiceEditor } from "./ServiceEditor";
 import { SetupCard, isSetup } from "./SetupCard";
+import { TicketCard } from "./Support";
 import { What } from "./What";
 import { AdjustDraft, type AskForChange } from "./AdjustWithAi";
 import { Pulse } from "./MediaButtons";
@@ -81,7 +82,10 @@ const toExpense = ({ draft }: Reading): ExpenseIn => ({
 
 /** Nothing to look at: every number agrees and all of it was easy to read */
 const isSure = ({ draft }: Reading) =>
-  !isSetup(draft) && !draft.problems.length && !draft.unsure.length;
+  !isSetup(draft) &&
+  draft.kind !== "ticket" &&
+  !draft.problems.length &&
+  !draft.unsure.length;
 
 /**
  * What the AI read, to confirm one by one or all at once. Nothing is in the company until
@@ -152,19 +156,24 @@ export function Drafts({
   const hasOnlyAnswers = left.every(({ draft }) => isAnswer(draft));
   const found = readings.filter(({ draft }) => draft.kind === "found").length;
   const saved = readings.filter(({ ended }) => ended?.how === "saved").length;
-  const title = left.length
-    ? // An answer has nothing to review
-      t(hasOnlyAnswers ? "capture.results" : "capture.found", {
-        count: left.length - (hasOnlyAnswers ? replies : 0) || left.length,
-      })
-    : keeps
-      ? // Each one already says how it ended
-        found === readings.length
-        ? t("capture.results", { count: found })
-        : null
-      : saved
-        ? t("capture.saved", { count: saved })
-        : null;
+  // Its card already says what it is
+  const hasOnlyTickets =
+    !!left.length && left.every(({ draft }) => draft.kind === "ticket");
+  const title = hasOnlyTickets
+    ? null
+    : left.length
+      ? // An answer has nothing to review
+        t(hasOnlyAnswers ? "capture.results" : "capture.found", {
+          count: left.length - (hasOnlyAnswers ? replies : 0) || left.length,
+        })
+      : keeps
+        ? // Each one already says how it ended
+          found === readings.length
+          ? t("capture.results", { count: found })
+          : null
+        : saved
+          ? t("capture.saved", { count: saved })
+          : null;
   const finish = (item: Item, how: How, final: Partial<Draft> = {}) => {
     const draft = { ...item.draft, ...final, unsure: [], problems: [] };
     settled[item.key] = { how, draft };
@@ -255,7 +264,14 @@ export function Drafts({
               pointerEvents={isChanging ? "none" : "auto"}
               style={{ opacity: isChanging ? 0.5 : 1 }}
             >
-              {isSetup(reading.draft) ? (
+              {reading.draft.kind === "ticket" ? (
+                <TicketCard
+                  key={version}
+                  draft={reading.draft}
+                  ended={keeps ? ended?.how : undefined}
+                  onDone={(how, final) => finish(reading, how, final)}
+                />
+              ) : isSetup(reading.draft) ? (
                 <SetupCard
                   key={version}
                   draft={reading.draft}

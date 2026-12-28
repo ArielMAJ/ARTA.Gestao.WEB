@@ -135,7 +135,14 @@ of another site, where the page of ARTA doesn't open, or in the phone apps yet.
 On the web the token is in `localStorage`, and in the phone in its secure storage. The Content Security Policy only lets
 the scripts of the build run, and only lets them talk to the API.
 
-## 5. From a change to production
+## 5. Asking for help
+
+`lib/trail` keeps, only in the memory of the page, the last pages, requests and errors: no answers, nothing that was
+written, no emails and no codes. They go with a ticket, which the form says, and are forgotten when another person enters.
+The tickets are asked to the API of this app, as everything else. `SolvedNotice` shows over the first page when one was
+solved, until the person says if it works.
+
+## 6. From a change to production
 
 ```mermaid
 flowchart LR

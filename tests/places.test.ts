@@ -16,6 +16,7 @@ const EVERYTHING: FeatureKey[] = [
   "ai-capture",
   "ai-assistant",
   "mcp",
+  "support",
 ];
 const who = (role: Role, features = EVERYTHING, isPlatformAdmin = false) =>
   ({ role, features, isPlatformAdmin }) satisfies Visitor;
@@ -36,14 +37,18 @@ const ALL: Area[] = [
 
 describe("What the menu has", () => {
   it.each<[string, Visitor, string]>([
-    ["admin", who("admin"), "home services expenses assistant company"],
-    ["manager", who("manager"), "home services expenses assistant company"],
-    ["staff", who("staff"), "home services expenses assistant company"],
+    ["admin", who("admin"), "home services expenses assistant company support"],
+    [
+      "manager",
+      who("manager"),
+      "home services expenses assistant company support",
+    ],
+    ["staff", who("staff"), "home services expenses assistant company support"],
     ["without AI", who("admin", []), "home services expenses company"],
     [
       "admin of the platform, at home",
       who("admin", EVERYTHING, true),
-      "home services expenses assistant company platform",
+      "home services expenses assistant company support platform",
     ],
     [
       "admin of the platform, in a company that isn't theirs",

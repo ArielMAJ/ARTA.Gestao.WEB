@@ -16,6 +16,7 @@ const SECTIONS = {
   expenses: "/expenses",
   assistant: "/assistant",
   company: "/settings",
+  support: "/support",
   platform: "/platform",
 } as const;
 export type Section = keyof typeof SECTIONS;
@@ -79,6 +80,8 @@ export function sectionsFor(visitor: Visitor): Section[] {
       visitor.features.includes("ai-assistant") &&
       rightsOf(visitor.role).canWrite,
     company: areasFor(visitor).length > 0,
+    support:
+      visitor.features.includes("support") && visitor.role !== "platform",
     platform: visitor.isPlatformAdmin,
   };
   return (Object.keys(SECTIONS) as Section[]).filter((one) => can[one]);
@@ -103,6 +106,7 @@ const OWNERS: Record<string, Section | "account"> = {
   credits: "company",
   referrals: "company",
   deleted: "company",
+  support: "support",
   platform: "platform",
   account: "account",
   connections: "account",
@@ -117,6 +121,7 @@ export const MORE = "/more";
 
 const PARENTS: [RegExp, string][] = [
   [/^\/services\/./, "/services"],
+  [/^\/support\/./, "/support"],
   [/^\/expenses\/./, "/expenses"],
   [/^\/partners\/./, "/partners"],
   [/^\/settings\/forms\/./, "/settings/forms"],
@@ -126,7 +131,7 @@ const PARENTS: [RegExp, string][] = [
   [/^\/plans\/./, "/plans"],
   [/^\/credits$/, "/usage"],
   [/^\/connections$/, "/account"],
-  [/^\/(settings|account|platform)$/, MORE],
+  [/^\/(settings|support|account|platform)$/, MORE],
   // Opened from any page, by the button in the middle
   [/^\/assistant$/, "/"],
 ];

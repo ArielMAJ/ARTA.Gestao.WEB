@@ -46,7 +46,8 @@
     "more": "Menu",
     "platform": "Platform",
     "services": "Services",
-    "assistantHint": "Hold to record an audio message."
+    "assistantHint": "Hold to record an audio message.",
+    "support": "Support"
   },
   "about": {
     "link": "About this system, by {{maker}}",
@@ -107,7 +108,9 @@
       "invite_person": "invitation",
       "change_access": "access level",
       "remove_person": "removal from team",
-      "show_found": "search result"
+      "show_found": "search result",
+      "open_ticket": "support ticket",
+      "list_tickets": "support tickets"
     },
     "looking": "Checking: {{tools}}…",
     "arrived": "The assistant's answer is ready.",
@@ -425,14 +428,16 @@
       "ai-capture": "Photo and audio reading",
       "ai-assistant": "Assistant",
       "mcp": "Integrations (MCP)",
-      "plans": "Plans"
+      "plans": "Plans",
+      "support": "Support"
     },
     "descriptions": {
       "emails": "Sends account confirmations, password resets, invitations and sharing notices. When disabled, email confirmation is not required and invitations are sent by link.",
       "ai-capture": "Fills in entries from photos, audio recordings and texts. Each reading has a cost.",
       "ai-assistant": "Answers questions about the company's data and prepares drafts. Each question has a cost.",
       "mcp": "Allows access to the company's data through Claude, Gemini and other applications. When disabled, all integrations are interrupted immediately.",
-      "plans": "Shows the plans, the usage bars and the extra credits of the company."
+      "plans": "Shows the plans, the usage bars and the extra credits of the company.",
+      "support": "Users open support tickets and follow them. Only in the plans with support."
     }
   },
   "forms": {
@@ -934,7 +939,8 @@
     "remove": "Deleted",
     "restore": "Restored",
     "invite": "Invitation created",
-    "left": "Discarded"
+    "left": "Discarded",
+    "ticket": "Sent"
   },
   "setup": {
     "partner": "New payer",
@@ -1623,5 +1629,52 @@
     "left_other": "{{count}} days left",
     "restore": "Restore {{name}}",
     "counts": "Restored items count towards the limits of the plan."
+  },
+  "support": {
+    "one": "Support ticket",
+    "open": "Open a ticket",
+    "send": "Send ticket",
+    "sent": "Ticket sent. You can follow it here.",
+    "adjust": "Adjust",
+    "title": "Subject",
+    "what": "What happened?",
+    "example": "Describe what you were doing and what happened.",
+    "alsoSent": "The team also receives technical data about your access, such as the page, the device, and the version of the system, to locate the failure.",
+    "within_one": "Reply within {{count}} business day",
+    "within_other": "Reply within {{count}} business days",
+    "none": "No tickets",
+    "noneText": "If something does not work as expected, open a ticket. Our team replies here.",
+    "going": "In progress",
+    "over": "Resolved",
+    "news": "New",
+    "willTell": "We will notify you",
+    "write": "Write to support",
+    "stages": {
+      "open": "Received",
+      "working": "Under review",
+      "solved": "Resolved"
+    },
+    "from": {
+      "person": "You, {{when}}",
+      "team": "Support, {{when}}"
+    },
+    "with": {
+      "audio": "Audio included",
+      "image": "Photo included"
+    },
+    "solved": {
+      "title": "Your ticket was resolved",
+      "yes": "It is working",
+      "no": "Still not working"
+    },
+    "paid": {
+      "title": "Talk to our team",
+      "text": "Support is part of the paid plans, starting with {{plan}}.",
+      "send": "Send text, audio, or photos",
+      "follow": "Follow each ticket until it is resolved",
+      "within": "Response time defined in the plan",
+      "ask": "To change plans, talk to an administrator of the company.",
+      "assistant": "Ask the assistant"
+    }
   }
 }
