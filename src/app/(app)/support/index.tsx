@@ -31,6 +31,8 @@ export default function SupportPage() {
   const has = useHasSupport();
   const mine = useSupport(true);
   const [isOpen, setIsOpen] = useState(false);
+  const hasAssistant = useHasAssistant();
+  const { openAssistant } = useAdd();
   if (!has) return <Redirect href="/" />;
   const canOpen = !!mine.data?.is_allowed;
   return (
@@ -38,7 +40,7 @@ export default function SupportPage() {
       title={t("nav.support")}
       narrow="panels"
       main={
-        canOpen
+        canOpen && !hasAssistant
           ? {
               icon: "plus",
               label: t("support.open"),
@@ -54,7 +56,9 @@ export default function SupportPage() {
             {is_allowed && !tickets.length && (
               <Empty
                 title={t("support.none")}
-                message={t("support.noneText")}
+                message={t(
+                  hasAssistant ? "support.askFirst" : "support.noneText"
+                )}
               />
             )}
             <Group
@@ -62,6 +66,21 @@ export default function SupportPage() {
               tickets={tickets.filter((one) => !isOver(one))}
             />
             <Group title={t("support.over")} tickets={tickets.filter(isOver)} />
+            {canOpen && hasAssistant && (
+              <View style={{ gap: 8, paddingTop: 4 }}>
+                <Button
+                  kind="main"
+                  roomy
+                  label={t("support.paid.assistant")}
+                  onPress={openAssistant}
+                />
+                <Button
+                  roomy
+                  label={t("support.open")}
+                  onPress={() => setIsOpen(true)}
+                />
+              </View>
+            )}
             {!!days && (
               <Text
                 kind="small"

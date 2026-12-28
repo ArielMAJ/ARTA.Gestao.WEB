@@ -16,7 +16,7 @@ import { DeletedCompanies } from "./DeletedCompanies";
 import { CompanyMark } from "./Marks";
 import { softPress, useSmooth } from "./motion";
 import { SECTION_ICONS, useHasAssistant, useSections } from "./Places";
-import { NewsDot, useHasNews } from "./Support";
+import { NewsDot, SupportLink, useHasNews } from "./Support";
 import { PreferencesBar } from "./Preferences";
 import { Avatar, Button, Icon, type IconName, Sheet, Text } from "./ui";
 
@@ -143,7 +143,6 @@ function SideMenu() {
   const user = useMe().data;
   const { canWrite } = useRights();
   const hasAssistant = useHasAssistant();
-  const hasNews = useHasNews();
   // Its button is over the others
   const sections = useSections().filter((one) => one !== "assistant");
   const { openMenu, openAssistant } = useAdd();
@@ -205,7 +204,6 @@ function SideMenu() {
               <Text kind="strong" style={{ flex: 1, color }}>
                 {t(`nav.${section}`)}
               </Text>
-              {section === "support" && hasNews && <NewsDot onSide />}
             </Pressable>
           );
         })}
@@ -264,6 +262,7 @@ function SideMenu() {
           </View>
         )}
         <PreferencesBar night />
+        <SupportLink onSide />
         <AboutLink color={theme.onSideQuiet} />
       </View>
     </View>
