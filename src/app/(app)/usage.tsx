@@ -22,7 +22,7 @@ import {
   Text,
 } from "@/components/ui";
 import { useRights } from "@/lib/company";
-import { availableOf, hasBars, worth } from "@/lib/credits";
+import { availableOf, hasBars, percentUsed, shown } from "@/lib/credits";
 import { useCreditUsage, useCredits } from "@/lib/data";
 import { fullDay, lastDay, thisMonth } from "@/lib/dates";
 import { useFeature } from "@/lib/me";
@@ -104,7 +104,10 @@ function OfMonths() {
                 credits.data &&
                 (credits.data.unlimited
                   ? t("credits.unlimited")
-                  : worth(availableOf(credits.data), currency))
+                  : currency
+                    ? credits.data.allowance > 0 &&
+                      `${100 - percentUsed(credits.data.allowance_left, credits.data.allowance)}%`
+                    : number(availableOf(credits.data)))
               }
             />
             {data.uses > 0 ? (
@@ -130,7 +133,7 @@ function OfMonths() {
         </Panel>
       )}
       {/* The last one, as it can go on and on */}
-      {isAdmin && (
+      {isAdmin && credits.data && !currency && (
         <Panel>
           <History currency={currency} />
         </Panel>
@@ -145,26 +148,24 @@ function Totals({
   currency,
 }: {
   used: CreditUsage;
-  left?: string;
+  left?: string | false;
   currency: Currency;
 }) {
   const { t } = useTranslation();
-  const others: [string, string | undefined][] = [
+  const others: [string, string | false | undefined][] = [
     [t("usage.left"), left],
-    [t("usage.uses"), number(used.uses)],
+    [t("usage.uses"), !currency && number(used.uses)],
     [
       t("usage.each"),
-      used.uses
-        ? worth(Math.round(used.credits / used.uses), currency)
-        : undefined,
+      !currency && !!used.uses && number(Math.round(used.credits / used.uses)),
     ],
   ];
   return (
     <Panel style={{ gap: 14 }}>
       <View style={{ gap: 2 }}>
-        <Text tone="muted">{t("usage.used")}</Text>
+        <Text tone="muted">{t(currency ? "usage.uses" : "usage.used")}</Text>
         <Text kind="figure" style={[{ fontSize: 36, lineHeight: 42 }, aligned]}>
-          {worth(used.credits, currency)}
+          {number(currency ? used.uses : used.credits)}
         </Text>
       </View>
       <View
@@ -216,7 +217,7 @@ function Days({ used, currency }: { used: CreditUsage; currency: Currency }) {
         <Text kind="small" tone="muted">
           {t("usage.most", {
             day: fullDay(top.day),
-            amount: worth(top.credits, currency),
+            amount: shown(top.credits, used.credits, currency),
           })}
         </Text>
       </View>
@@ -234,7 +235,7 @@ function Days({ used, currency }: { used: CreditUsage; currency: Currency }) {
               key={day}
               accessible={!!uses}
               aria-hidden={!uses}
-              accessibilityLabel={`${fullDay(day)}: ${worth(credits, currency)}`}
+              accessibilityLabel={`${fullDay(day)}: ${shown(credits, used.credits, currency)}`}
               style={{ flex: 1 }}
             >
               <Bar
@@ -296,7 +297,7 @@ function Actions({
                 </Text>
               </Text>
               <Text kind="figure" style={aligned}>
-                {worth(credits, currency)}
+                {shown(credits, used.credits, currency)}
               </Text>
             </View>
             <View
