@@ -161,17 +161,34 @@ export const plainDay = (iso: string, now = new Date()): string => {
   });
 };
 
-/** "Hoje, 09:12", "Ontem, 16:40", and only the day of what is older */
-export function sameDay(iso: string, now = new Date()): string {
-  const then = today(new Date(iso));
-  const ago =
-    then === today(now) ? 0 : then === daysFrom(today(now), -1) ? -1 : 1;
-  if (ago > 0) return plainDay(iso, now);
+const isRecent = (iso: string, now: Date) =>
+  today(new Date(iso)) >= daysFrom(today(now), -1);
+
+/** "Hoje", "Ontem", and the date of what is older */
+export function dayName(iso: string, now = new Date()): string {
+  if (!isRecent(iso, now)) return plainDay(iso, now);
+  const ago = today(new Date(iso)) < today(now) ? -1 : 0;
   const day = new Intl.RelativeTimeFormat(i18n.language, {
     numeric: "auto",
   }).format(ago, "day");
-  return `${day[0].toUpperCase()}${day.slice(1)}, ${timeOf(iso)}`;
+  return day[0].toUpperCase() + day.slice(1);
 }
+
+/** "Hoje, 09:12", "Ontem, 16:40", and only the day of what is older */
+export const sameDay = (iso: string, now = new Date()): string =>
+  isRecent(iso, now)
+    ? `${dayName(iso, now)}, ${timeOf(iso)}`
+    : dayName(iso, now);
+
+/** In the middle of a sentence, always with the time */
+export const saidAt = (iso: string, now = new Date()): string => {
+  const day = dayName(iso, now);
+  return `${day[0].toLowerCase()}${day.slice(1)}, ${timeOf(iso)}`;
+};
+
+/** Something of another day, or the first thing */
+export const isNewDay = (iso: string, before?: string): boolean =>
+  !before || today(new Date(iso)) !== today(new Date(before));
 
 export const timeOf = (iso: string): string =>
   new Date(iso).toLocaleTimeString(i18n.language, { timeStyle: "short" });

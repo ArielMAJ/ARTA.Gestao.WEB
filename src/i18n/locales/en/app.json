@@ -32,7 +32,8 @@
     "unarchive": "Reactivate",
     "whatIsThis": "About {{title}}",
     "yes": "Yes",
-    "no": "No"
+    "no": "No",
+    "sent": "Sent"
   },
   "nav": {
     "account": "My account",
@@ -133,7 +134,11 @@
     "open": "Open the assistant",
     "filled": "Form filled in. Review it before saving.",
     "short": "AI",
-    "unsaved": "Unsaved changes will be discarded when the adjustment is saved."
+    "unsaved": "Unsaved changes will be discarded when the adjustment is saved.",
+    "from": {
+      "person": "You, {{when}}",
+      "assistant": "Assistant, {{when}}"
+    }
   },
   "auth": {
     "pitch": "Simplify how you run your company",
@@ -1588,7 +1593,8 @@
     "askFirst": "The assistant answers your questions right away. If something does not work as expected, open a ticket with our team.",
     "about": "See your tickets or ask our team for help.",
     "see": "Go to support",
-    "ended": "Ticket closed. If you need help again, open a new one."
+    "ended": "Ticket closed. If you need help again, open a new one.",
+    "team": "ARTA support"
   },
   "confirm": {
     "title": "Confirmation",
