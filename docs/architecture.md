@@ -55,12 +55,27 @@ discarded stays without buttons, says which one it was (`components/EndedMark`) 
 (`lib/ended`). What an integration prepares about who has access is confirmed in `app/(app)/confirm`, whose link it gives
 to the person.
 
-Only what the AI does has the colors of `components/AiButton`.
+Only the way to the assistant has the colors of `components/AiButton`. Inside of a conversation nothing competes with what
+was said and with what is to be confirmed.
+
+**What is done with something is always shown by `components/Actions`**: in a card, a sheet or a page, at most one button
+is filled, and the others are words in the same line. The quietest one gives up (`tone="muted"`). They look small, and all
+of the room that a finger needs around them can be pressed. Wide buttons are only for forms with a single thing to do, as
+in the login. A button with only an icon has no box around it.
+
+**Every conversation is made of the same parts**, in the assistant, beside a page and in the support:
+
+| Part | What it is |
+|---|---|
+| `components/Bubble` | what the person said. What is answered has no box |
+| `components/MessageBox` | where it is written or said, and what was chosen, which waits there until it is sent |
+| `components/Attach` | the "+", with the camera and the photos. On a computer it opens the files at once |
+| `components/Drafts` | the cards to confirm, with `Actions`. How each one ended is in its first line |
 
 **The assistant already knows the page where it is called** (`components/PlaceChat`). Each page says what is open
 (`usePlace`, through `components/AdjustWithAi`), and the star opens a conversation over it, or beside it on a big screen.
-Its opening is written by the app (`components/Began`): where the person is, what can change and that nothing is saved
-without a yes. A conversation stays about the thing where it began, in the server too, and is only kept after the first
+Its opening is written by the app (`components/Began`): where the person is, and two ways to
+begin. A conversation stays about the thing where it began, in the server too, and is only kept after the first
 message. In what is being filled in, what is prepared goes to the form, which is where it is reviewed and saved. Every
 place, with its suggestions, is in `lib/ai-places` and in the texts under `place`.
 
