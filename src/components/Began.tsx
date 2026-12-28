@@ -1,13 +1,12 @@
 import { useTranslation } from "react-i18next";
 import { Pressable, View } from "react-native";
 import { PLACES, kindOf } from "@/lib/ai-places";
-import { RADIUS, useTheme } from "@/lib/theme";
-import { AI_COLOR } from "./AiButton";
-import { softPress } from "./motion";
-import { Chip, Icon, Notice, Row, Text } from "./ui";
+import { useControlHeight, useTheme } from "@/lib/theme";
+import { softOpacity } from "./motion";
+import { Icon, Notice, Text } from "./ui";
 
-/** How a conversation begins: where the person is and what can change. The app says it, so
- * it shows at once and costs nothing. */
+/** How a conversation begins: where the person is. The app says it, so it shows at once
+ * and costs nothing. */
 export function Began({
   about,
   name,
@@ -29,59 +28,40 @@ export function Began({
   const theme = useTheme();
   const kind = kindOf(about);
   if (!kind) return null;
-  const { icon, type, reach } = PLACES[kind];
-  const isWarning = reach === "all";
+  const { icon, type } = PLACES[kind];
+  const spoken = t(isPast ? "place.began" : "place.here", {
+    type: t(`place.types.${type}`),
+  });
   return (
     <View style={{ gap: 12 }}>
       <Pressable
-        accessibilityRole={onOpen ? "link" : undefined}
+        role={onOpen ? "link" : "group"}
+        accessibilityLabel={`${spoken}: ${name}`}
         disabled={!onOpen}
         onPress={onOpen}
         style={({ pressed }) => [
           {
-            gap: 10,
-            padding: 14,
-            borderRadius: RADIUS.panel,
-            borderWidth: 1,
-            borderColor: AI_COLOR,
-            backgroundColor: pressed ? theme.sunken : theme.surface,
+            alignSelf: "flex-start",
+            maxWidth: "100%",
+            minHeight: onOpen ? 44 : undefined,
+            flexDirection: "row",
+            alignItems: "center",
+            gap: 7,
+            opacity: pressed ? 0.6 : 1,
           },
-          softPress,
+          softOpacity,
         ]}
       >
-        <Row gap={12}>
-          <Icon name={icon} size={20} color={theme.accent} />
-          <View style={{ flex: 1, gap: 1 }}>
-            <Text kind="small" tone="muted">
-              {t(isPast ? "place.began" : "place.here", {
-                type: t(`place.types.${type}`),
-              })}
-            </Text>
-            <Text kind="strong">{name}</Text>
-            {!!details && (
-              <Text kind="small" tone="muted">
-                {details}
-              </Text>
-            )}
-          </View>
-          {onOpen && <Icon name="chevron-right" color={theme.muted} />}
-        </Row>
-        {!isPast && (
-          <Row gap={8}>
-            <Icon
-              name={isWarning ? "alert-triangle" : "shield"}
-              size={14}
-              color={isWarning ? theme.late : theme.muted}
-            />
-            <Text
-              kind="small"
-              tone={isWarning ? "late" : "muted"}
-              style={{ flex: 1 }}
-            >
-              {t(`place.reach.${reach}`)}
-            </Text>
-          </Row>
-        )}
+        <Icon name={icon} size={15} color={theme.muted} />
+        <Text
+          kind="small"
+          tone="muted"
+          numberOfLines={1}
+          style={{ flexShrink: 1 }}
+        >
+          {[name, details].filter(Boolean).join(" · ")}
+        </Text>
+        {onOpen && <Icon name="chevron-right" size={14} color={theme.muted} />}
       </Pressable>
       {hasUnsaved && <Notice tone="late">{t("assistant.unsaved")}</Notice>}
     </View>
@@ -97,23 +77,38 @@ export function Suggestions({
   onChoose: (chip: string) => void;
 }) {
   const { t } = useTranslation();
+  const theme = useTheme();
+  const height = useControlHeight();
   const kind = kindOf(about);
   if (!kind) return null;
   return (
-    <View style={{ gap: 12 }}>
-      <Text style={{ fontSize: 17, lineHeight: 24 }}>
+    <View style={{ gap: 6 }}>
+      <Text style={{ fontSize: 20, lineHeight: 26, paddingTop: 4 }}>
         {t(`place.of.${kind}.ask`)}
       </Text>
-      <View style={{ gap: 8, alignItems: "flex-start" }}>
+      <View style={{ alignItems: "flex-start" }}>
         {(["one", "two"] as const).map((which) => {
           const chip = t(`place.of.${kind}.${which}`);
           return (
-            <Chip
+            <Pressable
               key={which}
-              on={false}
-              label={chip}
+              accessibilityRole="button"
+              accessibilityLabel={chip}
               onPress={() => onChoose(chip)}
-            />
+              style={({ pressed }) => [
+                {
+                  minHeight: height,
+                  flexDirection: "row",
+                  alignItems: "center",
+                  gap: 10,
+                  opacity: pressed ? 0.6 : 1,
+                },
+                softOpacity,
+              ]}
+            >
+              <Icon name="corner-down-right" size={16} color={theme.muted} />
+              <Text style={{ flexShrink: 1 }}>{chip}</Text>
+            </Pressable>
           );
         })}
       </View>

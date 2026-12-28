@@ -8,15 +8,17 @@ import { useLimits } from "@/lib/me";
 import type { Media } from "@/lib/media";
 import { newId } from "@/lib/new-id";
 import type { Place } from "@/lib/place";
-import { RADIUS, useTheme } from "@/lib/theme";
+import { useTheme } from "@/lib/theme";
 import { toast } from "@/lib/toasts";
 import type { ChatMessage, Draft } from "@/lib/types";
+import { Actions } from "./Actions";
+import { Bubble } from "./Bubble";
 import { Drafts } from "./Drafts";
 import { SkeletonList } from "./Marks";
 import { Pulse, useMediaInput } from "./MediaButtons";
 import { MessageBox } from "./MessageBox";
 import { useTyped } from "./Typed";
-import { Button, Fetched, Notice, Row, Text } from "./ui";
+import { Fetched, Notice, Row, Text } from "./ui";
 
 /** Answers whose draft already went to a form. They don't offer it again beside it */
 const filled = new Set<string>();
@@ -200,28 +202,15 @@ export function ConversationBox({ of }: { of: Conversation }) {
 
 function Question({ text, files }: { text: string; files: number }) {
   const { t } = useTranslation();
-  const theme = useTheme();
   return (
-    <View
-      style={{
-        alignSelf: "flex-end",
-        maxWidth: "88%",
-        gap: 6,
-        padding: 12,
-        borderRadius: RADIUS.panel,
-        backgroundColor: theme.accentSoft,
-      }}
-    >
-      {!!text && (
-        <Text selectable style={{ fontSize: 16, lineHeight: 23 }}>
-          {text}
-        </Text>
-      )}
-      {!!files && (
-        <Text kind="small" tone="muted">
-          {t("assistant.files", { count: files })}
-        </Text>
-      )}
+    <View style={{ alignSelf: "flex-end", maxWidth: "88%" }}>
+      <Bubble text={text}>
+        {!!files && (
+          <Text kind="small" tone="muted">
+            {t("assistant.files", { count: files })}
+          </Text>
+        )}
+      </Bubble>
     </View>
   );
 }
@@ -263,18 +252,10 @@ function Answer({
     return (
       <View style={{ gap: 10 }}>
         <Notice tone="late">{problem}</Notice>
-        <Row style={{ justifyContent: "flex-end" }}>
-          <Button
-            icon="edit-2"
-            label={t("common.edit")}
-            onPress={() => onAgain(false)}
-          />
-          <Button
-            icon="refresh-cw"
-            label={t("common.tryAgain")}
-            onPress={() => onAgain(true)}
-          />
-        </Row>
+        <Actions
+          main={{ label: t("common.tryAgain"), onPress: () => onAgain(true) }}
+          others={[{ label: t("common.edit"), onPress: () => onAgain(false) }]}
+        />
       </View>
     );
   }

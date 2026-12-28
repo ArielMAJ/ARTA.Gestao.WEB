@@ -25,6 +25,8 @@ const PAIRS: [keyof Theme, (keyof Theme)[]][] = [
   ["onSide", ["side", "sideCell"]],
   ["onSideQuiet", ["side"]],
   ["onAction", ["action"]],
+  // The small button that deletes
+  ["surface", ["danger"]],
 ];
 
 describe.each(["light", "dark"] as const)("In the %s mode", (mode) => {

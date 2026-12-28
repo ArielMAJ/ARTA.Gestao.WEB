@@ -38,6 +38,7 @@ import {
   useIsWide,
   useTheme,
 } from "@/lib/theme";
+import { Actions } from "./Actions";
 import { Toasts } from "./Toasts";
 import { useOwnFocus } from "@/lib/focus";
 import { useVisibleArea } from "@/lib/visible-area";
@@ -75,9 +76,11 @@ export function useTerm() {
 
 export type IconName = ComponentProps<typeof Feather>["name"];
 
+const ICON = 16;
+
 export function Icon({
   name,
-  size = 16,
+  size = ICON,
   color,
 }: {
   name: IconName;
@@ -251,6 +254,9 @@ export function Button({
   roomy,
   wait = 0,
   round,
+  small,
+  tone,
+  expanded,
   faces,
   isLink,
 }: {
@@ -274,6 +280,12 @@ export function Button({
   wait?: number;
   /** For an icon inside of a box that already has a border. Only the main one is filled */
   round?: boolean;
+  /** Of a group, in `Actions`. Only the main one is filled, and the others are words */
+  small?: boolean;
+  /** For what is there but isn't expected, such as giving up. Only in a small one */
+  tone?: "muted";
+  /** For one that opens a menu */
+  expanded?: boolean;
   /** It only opens another page */
   isLink?: boolean;
   /** Everything it can show, when it answers in its own place. `label` is the one now */
@@ -287,11 +299,18 @@ export function Button({
     : kind === "main"
       ? theme.onFill
       : kind === "danger"
-        ? theme.danger
-        : theme.ink;
+        ? small
+          ? theme.surface
+          : theme.danger
+        : tone === "muted"
+          ? theme.muted
+          : theme.ink;
+  const isFilled = kind === "main" || (!!small && kind === "danger");
+  /** Only the icon, without a box around it */
+  const isBare = (!!iconOnly || !!small) && !isFilled;
   const name = (shown: string) => (
     <Text
-      kind="strong"
+      kind={small && !isFilled ? "body" : "strong"}
       style={[
         { color },
         roomy && { fontSize: 16, lineHeight: 22 },
@@ -302,37 +321,8 @@ export function Button({
       {shown}
     </Text>
   );
-  return (
-    <Pressable
-      accessibilityRole={isLink ? "link" : "button"}
-      accessibilityLabel={spoken}
-      aria-disabled={inactive}
-      aria-busy={busy}
-      disabled={inactive}
-      onPress={onPress}
-      style={({ pressed }) => ({
-        minHeight: roomy ? 50 : height,
-        minWidth: height,
-        maxWidth: "100%",
-        paddingHorizontal: round ? 0 : iconOnly ? 8 : 14,
-        flexDirection: "row",
-        alignItems: "center",
-        justifyContent: "center",
-        gap: brand ? 10 : 6,
-        borderRadius: round ? height / 2 : roomy ? 10 : RADIUS.control,
-        borderWidth: kind === "main" || round ? 0 : 1,
-        borderColor: brand ? brand.line : theme.line,
-        backgroundColor: brand
-          ? brand.fill
-          : kind === "main"
-            ? theme.fill
-            : round
-              ? "transparent"
-              : theme.surface,
-        opacity: inactive ? 0.5 : pressed ? 0.75 : 1,
-        ...(round && FADES),
-      })}
-    >
+  const content = (
+    <>
       {busy ? (
         <ActivityIndicator size="small" color={color} />
       ) : (
@@ -357,9 +347,93 @@ export function Button({
         !iconOnly && <Swap text={label}>{name}</Swap>
       )}
       <Countdown seconds={wait} color={color} />
+    </>
+  );
+  const said = {
+    accessibilityRole: isLink ? ("link" as const) : ("button" as const),
+    accessibilityLabel: spoken,
+    "aria-disabled": inactive,
+    "aria-busy": busy,
+    "aria-expanded": expanded,
+    disabled: inactive,
+    onPress,
+  };
+  if (small) {
+    return (
+      <Pressable
+        {...said}
+        style={{
+          maxWidth: "100%",
+          // All of what a finger needs, without taking more of the page than it shows
+          paddingVertical: (height - SMALL) / 2,
+          marginVertical: (SMALL - height) / 2,
+          opacity: inactive ? 0.5 : 1,
+        }}
+      >
+        {(state) => (
+          <View
+            style={{
+              minHeight: SMALL,
+              paddingHorizontal: isFilled ? 16 : 12,
+              flexDirection: "row",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: 6,
+              borderRadius: SMALL / 2,
+              backgroundColor: isFilled
+                ? kind === "danger"
+                  ? theme.danger
+                  : theme.fill
+                : isTouched(state)
+                  ? theme.sunken
+                  : "transparent",
+              opacity: isFilled && state.pressed ? 0.8 : 1,
+            }}
+          >
+            {content}
+          </View>
+        )}
+      </Pressable>
+    );
+  }
+  return (
+    <Pressable
+      {...said}
+      style={(state) => ({
+        minHeight: roomy ? 50 : height,
+        minWidth: height,
+        maxWidth: "100%",
+        paddingHorizontal: round ? 0 : iconOnly ? 8 : 14,
+        flexDirection: "row",
+        alignItems: "center",
+        justifyContent: "center",
+        gap: brand ? 10 : 6,
+        borderRadius: round ? height / 2 : roomy ? 10 : RADIUS.control,
+        borderWidth: isFilled || isBare ? 0 : 1,
+        borderColor: brand ? brand.line : theme.line,
+        backgroundColor: brand
+          ? brand.fill
+          : kind === "main"
+            ? theme.fill
+            : isBare
+              ? isTouched(state) && !round
+                ? theme.sunken
+                : "transparent"
+              : theme.surface,
+        opacity: inactive ? 0.5 : state.pressed ? 0.75 : 1,
+        ...(round && FADES),
+      })}
+    >
+      {content}
     </Pressable>
   );
 }
+
+/** The height that shows. Pressing around it also works */
+const SMALL = 34;
+/** The mouse is only known on the web */
+const isTouched = (state: { pressed: boolean; hovered?: boolean }) =>
+  state.pressed || !!state.hovered;
 
 /** Only on the web, from one state to the other */
 const FADES = Platform.select({
@@ -1290,15 +1364,15 @@ export function ConfirmSheet({
       open={open}
       onClose={onClose}
       footer={
-        <Row style={{ justifyContent: "flex-end" }}>
-          <Button label={t("common.keepIt")} onPress={onClose} />
-          <Button
-            kind={isSafe ? "main" : "danger"}
-            label={action}
-            busy={busy}
-            onPress={onConfirm}
-          />
-        </Row>
+        <Actions
+          main={{
+            kind: isSafe ? "main" : "danger",
+            label: action,
+            busy,
+            onPress: onConfirm,
+          }}
+          others={[{ label: t("common.keepIt"), onPress: onClose }]}
+        />
       }
     >
       <Text>{message}</Text>
@@ -1475,6 +1549,7 @@ export function Screen({
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const back = useWayBack(useIsWide());
+  const height = useControlHeight();
   const page = useRef<ComponentRef<typeof ScrollView>>(null);
   const seen = useRef(0);
   const [isPast, setIsPast] = useState(false);
@@ -1527,12 +1602,15 @@ export function Screen({
           {top}
           <Row gap={mark && wide ? 14 : 8} wrap={!wide}>
             {back && (
-              <Button
-                iconOnly
-                icon="arrow-left"
-                label={t("common.back")}
-                onPress={back}
-              />
+              // The arrow is in line with what is under it
+              <View style={{ marginLeft: (ICON - height) / 2 }}>
+                <Button
+                  iconOnly
+                  icon="arrow-left"
+                  label={t("common.back")}
+                  onPress={back}
+                />
+              </View>
             )}
             {mark}
             <View style={{ flex: 1, minWidth: mark ? 100 : 150 }}>

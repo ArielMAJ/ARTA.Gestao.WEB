@@ -16,6 +16,7 @@ import { useChange, useCreditPeople } from "@/lib/data";
 import { plainDay, untilThen } from "@/lib/dates";
 import { useTheme } from "@/lib/theme";
 import type { Credits } from "@/lib/types";
+import { Actions } from "./Actions";
 import { gradient } from "./AiButton";
 import { SkeletonList } from "./Marks";
 import { Reveal, Swap, useSmooth } from "./motion";
@@ -360,32 +361,35 @@ export function LimitReached({ credits }: { credits: Credits }) {
             }`}
           </Notice>
           {!stop.hasCredits && isAdmin && (
-            <Row wrap>
-              <Button
-                isLink
-                kind="main"
-                label={t("plans.see")}
-                onPress={() => router.navigate("/plans" as "/")}
-              />
-              <Button
-                isLink
-                label={t("plans.credits.buy")}
-                spoken={`${t("plans.credits.buy")}: ${t("plans.credits.title")}`}
-                onPress={() => router.navigate("/credits" as "/")}
-              />
-            </Row>
+            <Actions
+              start
+              main={{
+                isLink: true,
+                label: t("plans.see"),
+                onPress: () => router.navigate("/plans" as "/"),
+              }}
+              others={[
+                {
+                  isLink: true,
+                  label: t("plans.credits.buy"),
+                  spoken: `${t("plans.credits.buy")}: ${t("plans.credits.title")}`,
+                  onPress: () => router.navigate("/credits" as "/"),
+                },
+              ]}
+            />
           )}
           {stop.hasCredits && isAdmin && (
-            <Button
-              kind="main"
-              label={t("limits.goOn")}
-              busy={save.isPending}
-              onPress={() =>
-                save.mutate({
-                  enabled: true,
-                  monthly_limit: credits.spending?.monthly_limit ?? null,
-                })
-              }
+            <Actions
+              start
+              main={{
+                label: t("limits.goOn"),
+                busy: save.isPending,
+                onPress: () =>
+                  save.mutate({
+                    enabled: true,
+                    monthly_limit: credits.spending?.monthly_limit ?? null,
+                  }),
+              }}
             />
           )}
         </View>

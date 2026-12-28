@@ -19,12 +19,13 @@ import {
 import { useTheme } from "@/lib/theme";
 import { toast } from "@/lib/toasts";
 import type { Draft, Ticket } from "@/lib/types";
+import { Actions } from "./Actions";
 import { EndedMark } from "./EndedMark";
 import { NewsDot } from "./SupportNews";
 import { MediaButtons } from "./MediaButtons";
 import { Leaving, Reveal, softPress } from "./motion";
 import { Failed } from "./Toasts";
-import { Button, Field, Icon, Panel, Row, Sheet, Text } from "./ui";
+import { Field, Icon, Panel, Row, Sheet, Text } from "./ui";
 
 export function StageMark({ status }: Pick<Ticket, "status">) {
   const { t } = useTranslation();
@@ -124,24 +125,23 @@ function NewTicketForm({ onClose }: { onClose: () => void }) {
       title={t("support.open")}
       onClose={onClose}
       footer={
-        <Button
-          kind="main"
-          roomy
-          label={t("support.send")}
-          busy={send.isPending}
-          disabled={!text.trim() && !media.length}
-          onPress={() =>
-            send.mutate(
-              { ...ticket, text: text.trim() },
-              {
-                onSuccess: () => {
-                  begun.forget(company);
-                  toast.show(t("support.sent"), "info");
-                  onClose();
-                },
-              }
-            )
-          }
+        <Actions
+          main={{
+            label: t("support.send"),
+            busy: send.isPending,
+            disabled: !text.trim() && !media.length,
+            onPress: () =>
+              send.mutate(
+                { ...ticket, text: text.trim() },
+                {
+                  onSuccess: () => {
+                    begun.forget(company);
+                    toast.show(t("support.sent"), "info");
+                    onClose();
+                  },
+                }
+              ),
+          }}
         />
       }
     >
@@ -221,6 +221,9 @@ export function TicketCard({
             </Text>
           )}
         </View>
+        <Reveal open={!!ended}>
+          {ended && <EndedMark how={ended} kind="ticket" />}
+        </Reveal>
       </Pressable>
       <Reveal open={isOpen && !ended} gap={12}>
         <View style={{ gap: 10 }}>
@@ -241,39 +244,34 @@ export function TicketCard({
         </View>
       </Reveal>
       <Failed error={send.error} />
-      <Reveal open={!!ended} gap={12}>
-        {ended && <EndedMark how={ended} kind="ticket" />}
-      </Reveal>
       <Reveal open={!ended} gap={12}>
         <View style={{ gap: 12 }}>
           <AlsoSent />
-          <Row wrap style={{ justifyContent: "flex-end" }}>
-            <Button
-              label={t("capture.leaveOut")}
-              onPress={() => onDone("left", { fields })}
-            />
-            {!isOpen && (
-              <Button
-                icon="edit-2"
-                label={t("support.adjust")}
-                onPress={() => setIsOpen(true)}
-              />
-            )}
-            <Button
-              kind="main"
-              label={t("support.send")}
-              busy={send.isPending}
-              disabled={!title.trim() || !text.trim()}
-              onPress={() =>
+          <Actions
+            main={{
+              label: t("support.send"),
+              busy: send.isPending,
+              disabled: !title.trim() || !text.trim(),
+              onPress: () =>
                 send.mutate(
                   { id, title: title.trim(), text: text.trim(), file_ids },
                   {
                     onSuccess: () => onDone("saved", { fields, saved_id: id }),
                   }
-                )
-              }
-            />
-          </Row>
+                ),
+            }}
+            others={[
+              {
+                label: t("capture.leaveOut"),
+                tone: "muted",
+                onPress: () => onDone("left", { fields }),
+              },
+              !isOpen && {
+                label: t("support.adjust"),
+                onPress: () => setIsOpen(true),
+              },
+            ]}
+          />
         </View>
       </Reveal>
     </Panel>
@@ -308,25 +306,23 @@ export function SolvedNotice() {
           title={t("support.solved.title")}
           onClose={leave}
           footer={
-            <>
-              <Button
-                kind="main"
-                roomy
-                label={t("support.solved.yes")}
-                onPress={() => close(ticket.id)}
-              />
-              <Button
-                roomy
-                label={t("support.solved.no")}
-                busy={reopen.isPending}
-                onPress={() =>
-                  reopen.mutate(ticket.id, {
-                    onSuccess: () =>
-                      router.navigate(`/support/${ticket.id}` as "/"),
-                  })
-                }
-              />
-            </>
+            <Actions
+              main={{
+                label: t("support.solved.yes"),
+                onPress: () => close(ticket.id),
+              }}
+              others={[
+                {
+                  label: t("support.solved.no"),
+                  busy: reopen.isPending,
+                  onPress: () =>
+                    reopen.mutate(ticket.id, {
+                      onSuccess: () =>
+                        router.navigate(`/support/${ticket.id}` as "/"),
+                    }),
+                },
+              ]}
+            />
           }
         >
           <Text kind="strong">{ticket.title}</Text>

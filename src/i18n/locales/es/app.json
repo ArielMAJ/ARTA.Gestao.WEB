@@ -234,7 +234,8 @@
       "PART_LEFT_OUT": "Parte del contenido se incluyó en las observaciones."
     },
     "results_one": "{{count}} resultado",
-    "results_other": "{{count}} resultados"
+    "results_other": "{{count}} resultados",
+    "attach": "Adjuntar"
   },
   "colors": {
     "blue": "Azul",
@@ -1140,12 +1141,6 @@
       "new": "Nuevo registro",
       "page": "Página",
       "setting": "Configuración"
-    },
-    "reach": {
-      "one": "Solo afecta a este registro. Nada se guarda sin su confirmación.",
-      "list": "Puedo consultar, registrar, modificar o eliminar. Nada se guarda sin su confirmación.",
-      "all": "Atención: afecta a toda la empresa. Nada se guarda sin su confirmación.",
-      "fill": "Completo el formulario, y usted lo revisa antes de guardar."
     },
     "of": {
       "service": {

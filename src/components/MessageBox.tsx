@@ -14,12 +14,18 @@ import {
   TextInput,
   View,
 } from "react-native";
+import { useLimits } from "@/lib/me";
 import type { Media } from "@/lib/media";
 import { font, useIsWide, useTheme } from "@/lib/theme";
 import { toast } from "@/lib/toasts";
 import { typing } from "@/lib/typing";
-import { GLOW } from "./AiButton";
-import { MediaButtons, type MediaInput, Pulse } from "./MediaButtons";
+import { Attach } from "./Attach";
+import {
+  type MediaInput,
+  MediaList,
+  Pulse,
+  useMediaInput,
+} from "./MediaButtons";
 import { softOpacity, useSmooth } from "./motion";
 import { PlainField, needsPlainField } from "./PlainField";
 import { Button, Icon, Row, Text } from "./ui";
@@ -61,6 +67,13 @@ export function MessageBox({
   const [isPlain] = useState(needsPlainField);
   const [focused, setFocused] = useState(false);
   const field = useRef<ComponentRef<typeof TextInput>>(null);
+  const { files: most } = useLimits();
+  // Photos wait here for what is still going to be written, unlike what is said
+  const photos = useMediaInput({
+    room: most - media.length,
+    onAdd: (more) => onChangeMedia([...media, ...more].slice(0, most)),
+    onProblem: toast.show,
+  });
   // Leaving the page isn't always leaving the field first
   useEffect(() => () => typing.end(), []);
   useEffect(() => {
@@ -104,9 +117,10 @@ export function MessageBox({
         padding: 6,
         gap: 2,
         borderWidth: 1,
-        borderColor: focused ? theme.accent : theme.line,
-        borderRadius: 26,
+        borderColor: focused ? theme.line : theme.edge,
+        borderRadius: 24,
         backgroundColor: theme.surface,
+        boxShadow: "0 2px 14px rgba(12, 18, 24, 0.07)",
       }}
     >
       {isPlain ? (
@@ -151,15 +165,14 @@ export function MessageBox({
           ]}
         />
       )}
+      {media.length > 0 && (
+        <View style={{ padding: 8 }}>
+          <MediaList media={media} onChange={onChangeMedia} />
+        </View>
+      )}
       <View style={{ flexDirection: "row", alignItems: "flex-end", gap: 8 }}>
-        <View style={{ flex: 1 }}>
-          <MediaButtons
-            compact
-            inBox
-            media={media}
-            onChange={onChangeMedia}
-            onProblem={toast.show}
-          />
+        <View style={{ flex: 1, alignItems: "flex-start" }}>
+          <Attach disabled={media.length >= most} onPick={photos.pick} />
         </View>
         <SideMic
           isShown={hasSomething && !voice.isRecording}
@@ -169,10 +182,10 @@ export function MessageBox({
       </View>
       <Recording voice={voice} />
       {/* Over what shows while someone speaks, in the place that was left for it */}
-      <View style={{ position: "absolute", zIndex: 2, right: 6, bottom: 6 }}>
+      <View style={{ position: "absolute", zIndex: 2, right: 5, bottom: 5 }}>
         <TalkOrSend
           shows={voice.isRecording || hasSomething ? "send" : "talk"}
-          busy={busy || !!voice.preparing}
+          busy={busy || !!voice.preparing || !!photos.preparing}
           onPress={
             voice.isRecording
               ? voice.stop
@@ -186,7 +199,9 @@ export function MessageBox({
   );
 }
 
-const ROUND = 46;
+/** What shows is smaller than what can be pressed */
+const ROUND = 44;
+const SEEN = 38;
 
 /** Speaking is the shortest way, so it has the place of sending until there is something
  * to send. One icon turns into the other, in the same place. */
@@ -200,13 +215,18 @@ function TalkOrSend({
   onPress: () => void;
 }) {
   const { t } = useTranslation();
+  const theme = useTheme();
   const sends = useSmooth(shows === "send" ? 1 : 0, 180);
   const sending = sends.interpolate({
     inputRange: [0, 1],
     outputRange: [0, 1],
   });
   const talks = sends.interpolate({ inputRange: [0, 1], outputRange: [1, 0] });
-  const icon = (name: "mic" | "arrow-up", seen: typeof talks) => (
+  const icon = (
+    name: "mic" | "arrow-up",
+    seen: typeof talks,
+    color: string
+  ) => (
     <Animated.View
       style={{
         position: "absolute",
@@ -221,7 +241,7 @@ function TalkOrSend({
         ],
       }}
     >
-      <Icon name={name} size={22} color="#FFFFFF" />
+      <Icon name={name} size={19} color={color} />
     </Animated.View>
   );
   return (
@@ -237,23 +257,45 @@ function TalkOrSend({
         {
           width: ROUND,
           height: ROUND,
-          borderRadius: ROUND / 2,
           alignItems: "center",
           justifyContent: "center",
           opacity: busy ? 0.6 : pressed ? 0.8 : 1,
         },
-        GLOW,
         softOpacity,
       ]}
     >
-      {busy ? (
-        <ActivityIndicator size="small" color="#FFFFFF" />
-      ) : (
-        <>
-          {icon("mic", talks)}
-          {icon("arrow-up", sending)}
-        </>
-      )}
+      <View
+        style={{
+          width: SEEN,
+          height: SEEN,
+          borderRadius: SEEN / 2,
+          alignItems: "center",
+          justifyContent: "center",
+          overflow: "hidden",
+          backgroundColor: theme.sunken,
+        }}
+      >
+        {/* Filled once there is something to send */}
+        <Animated.View
+          style={{
+            position: "absolute",
+            inset: 0,
+            backgroundColor: theme.fill,
+            opacity: sending,
+          }}
+        />
+        {busy ? (
+          <ActivityIndicator
+            size="small"
+            color={shows === "send" ? theme.onFill : theme.ink}
+          />
+        ) : (
+          <>
+            {icon("mic", talks, theme.ink)}
+            {icon("arrow-up", sending, theme.onFill)}
+          </>
+        )}
+      </View>
     </Pressable>
   );
 }
@@ -304,7 +346,7 @@ function Recording({ voice }: { voice: MediaInput }) {
         paddingLeft: 14,
         gap: 4,
         justifyContent: "space-between",
-        borderRadius: 25,
+        borderRadius: 23,
         backgroundColor: theme.surface,
         opacity,
       }}
@@ -318,6 +360,7 @@ function Recording({ voice }: { voice: MediaInput }) {
           {voice.time}
         </Text>
         <Button
+          small
           label={t("common.cancel")}
           disabled={!isOn}
           onPress={voice.cancel}

@@ -58,6 +58,7 @@ export function ShareButton({
   kind,
   iconOnly,
   roomy,
+  small,
 }: {
   /** Of a page. It only opens for who can see it, so it can be sent to anyone */
   path?: string;
@@ -67,6 +68,7 @@ export function ShareButton({
   kind?: "main";
   iconOnly?: boolean;
   roomy?: boolean;
+  small?: boolean;
 }) {
   const { t } = useTranslation();
   const send = async () => {
@@ -91,6 +93,7 @@ export function ShareButton({
     <Button
       kind={kind}
       roomy={roomy}
+      small={small}
       iconOnly={iconOnly}
       icon="share-2"
       label={label ?? t("share.title")}

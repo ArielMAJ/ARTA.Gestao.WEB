@@ -9,6 +9,7 @@ import {
 import { useTranslation } from "react-i18next";
 import { KeyboardAvoidingView, Platform, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Actions } from "@/components/Actions";
 import { useAdd } from "@/components/Add";
 import { ChatList } from "@/components/ChatList";
 import { Began } from "@/components/Began";
@@ -20,7 +21,7 @@ import {
 import { CreditsEnd } from "@/components/Credits";
 import { Welcome } from "@/components/Welcome";
 import { Floating, NameSheet } from "@/components/Floating";
-import { Button, Sheet, Text } from "@/components/ui";
+import { Sheet, Text } from "@/components/ui";
 import { pathOf } from "@/lib/ai-places";
 import { useLiveChats } from "@/lib/chats";
 import { useIsPageOpen, usePageParams } from "@/lib/page";
@@ -101,11 +102,16 @@ export default function Assistant() {
   );
   const title = (chat && kept.data?.title) || t("nav.assistant");
   const begin = (
-    <Button
-      icon="edit"
-      label={t("chats.new")}
-      disabled={!chat}
-      onPress={() => open(null)}
+    <Actions
+      start
+      others={[
+        {
+          icon: "edit",
+          label: t("chats.new"),
+          disabled: !chat,
+          onPress: () => open(null),
+        },
+      ]}
     />
   );
 
@@ -171,7 +177,7 @@ export default function Assistant() {
             alignItems: "center",
             padding: wide ? 28 : 14,
             // Under the buttons, which are over it
-            paddingTop: wide ? 4 : 68 + insets.top,
+            paddingTop: wide ? 4 : 62 + insets.top,
           }}
         >
           <View

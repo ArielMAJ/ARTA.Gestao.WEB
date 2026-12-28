@@ -5,6 +5,7 @@ import { Linking, Pressable, View } from "react-native";
 import { APP_NAME, AUTHOR, MAKER } from "@/lib/about";
 import { useHasSupport } from "@/lib/support";
 import { RADIUS, useTheme } from "@/lib/theme";
+import { Actions } from "./Actions";
 import { SupportNews } from "./SupportNews";
 import { Button, Icon, type IconName, Row, Sheet, Text } from "./ui";
 
@@ -157,18 +158,21 @@ function About({ contact }: { contact: ReactNode }) {
         <Text kind="small" tone="muted">
           {t("about.whoText", { maker: MAKER, author: AUTHOR.name })}
         </Text>
-        <Row wrap>
-          <Button
-            icon="user"
-            label={t("about.portfolio")}
-            onPress={() => Linking.openURL(AUTHOR.portfolio)}
-          />
-          <Button
-            icon="code"
-            label={t("about.code")}
-            onPress={() => Linking.openURL(AUTHOR.code)}
-          />
-        </Row>
+        <Actions
+          start
+          others={[
+            {
+              icon: "user",
+              label: t("about.portfolio"),
+              onPress: () => Linking.openURL(AUTHOR.portfolio),
+            },
+            {
+              icon: "code",
+              label: t("about.code"),
+              onPress: () => Linking.openURL(AUTHOR.code),
+            },
+          ]}
+        />
       </View>
     </View>
   );
