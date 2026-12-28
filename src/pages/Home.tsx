@@ -8,7 +8,6 @@ import { Marker, aligned } from "@/components/Marks";
 import { MonthPicker } from "@/components/MonthPicker";
 import { MonthsChart, useMonthsWindow } from "@/components/MonthsChart";
 import { CompanyButton } from "@/components/Navigation";
-import { ReadingsSummary } from "@/components/ReadingCards";
 import {
   Fetched,
   Icon,
@@ -51,7 +50,6 @@ export default function Home() {
       top={!wide && <CompanyButton />}
       fills={wide}
     >
-      <ReadingsSummary />
       <Fetched query={overview} placeholder={<HomeSkeleton shape={shape} />}>
         {(data) => (
           <>

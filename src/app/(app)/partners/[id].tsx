@@ -153,7 +153,7 @@ function PartnerForm({
     const partner = current();
     save.mutate(partner, {
       onSuccess: ({ id }) => {
-        if (savedProposed(page, partner)) return goBackTo("/capture");
+        if (savedProposed(page, partner)) return goBackTo("/partners");
         if (then !== "back") return leaveTo("/partners");
         pick("partner", id);
         goBackTo("/services/new");
@@ -252,7 +252,6 @@ function PartnerForm({
             aside={
               partner ? (
                 <AdjustWithAi
-                  isShort
                   about={`partners/${partner.id}`}
                   name={partner.name}
                   details={partner.contact}
@@ -264,7 +263,6 @@ function PartnerForm({
                 />
               ) : (
                 <FillWithAi
-                  isShort
                   kind="partner"
                   current={current}
                   onFill={({ draft }) => onBegin(partnerOf(draft.fields))}

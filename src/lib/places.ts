@@ -55,9 +55,7 @@ const canSee = ({ role, features }: Visitor): Record<Area, boolean> => {
     categories: seesSettings,
     vocabulary: seesSettings,
     history: seesSettings,
-    usage:
-      seesAll &&
-      (features.includes("ai-capture") || features.includes("ai-assistant")),
+    usage: seesAll && features.includes("ai-assistant"),
   };
 };
 
@@ -96,6 +94,7 @@ const OWNERS: Record<string, Section | "account"> = {
   settings: "company",
   partners: "company",
   team: "company",
+  confirm: "company",
   history: "company",
   usage: "company",
   plan: "company",
@@ -118,6 +117,7 @@ export const MORE = "/more";
 const PARENTS: [RegExp, string][] = [
   [/^\/services\/./, "/services"],
   [/^\/support\/./, "/support"],
+  [/^\/confirm\/./, "/team"],
   [/^\/expenses\/./, "/expenses"],
   [/^\/partners\/./, "/partners"],
   [/^\/settings\/forms\/./, "/settings/forms"],

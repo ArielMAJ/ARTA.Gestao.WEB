@@ -339,23 +339,17 @@ export function WhatUsesMore() {
 }
 
 /** What ended, until when, and how to go on. */
-export function LimitReached({
-  credits,
-  page,
-}: {
-  credits: Credits;
-  page: "capture" | "assistant";
-}) {
+export function LimitReached({ credits }: { credits: Credits }) {
   const { t } = useTranslation();
   const { isAdmin } = useRights();
   const save = useSpending();
-  const now = stopOf(credits, page);
+  const now = stopOf(credits);
   // Keeps what it said while it closes
   const [last, setLast] = useState<Stop | null>(now);
   if (now && JSON.stringify(now) !== JSON.stringify(last)) setLast(now);
   const stop = now ?? last;
   return (
-    <Reveal open={!!now} gap={10}>
+    <Reveal open={!!now} gap={16}>
       {stop && (
         <View style={{ gap: 10 }}>
           <Notice tone="late">

@@ -117,7 +117,7 @@ export default function ServicePage() {
                   isSaving={save.isPending}
                   error={save.error}
                   aside={(hasUnsaved) => (
-                    <AdjustWithAi isShort hasUnsaved={hasUnsaved} {...known} />
+                    <AdjustWithAi hasUnsaved={hasUnsaved} {...known} />
                   )}
                   onSave={(body, forget) =>
                     save.mutate(body, {

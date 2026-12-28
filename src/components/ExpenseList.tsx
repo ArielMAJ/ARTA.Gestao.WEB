@@ -35,7 +35,7 @@ export function ExpenseList() {
   return (
     <Screen
       title={t("nav.expenses")}
-      actions={canWrite && <AskAi isShort about="expenses" />}
+      actions={canWrite && <AskAi about="expenses" />}
       main={
         canWrite
           ? {

@@ -35,7 +35,7 @@ export default function History() {
     <Screen
       title={t("settings.areas.history")}
       tip={{ title: t("settings.areas.history"), text: t("history.subtitle") }}
-      actions={isAdmin && <AskAi isShort about="history" />}
+      actions={isAdmin && <AskAi about="history" />}
     >
       <HistoryFilters
         chosen={chosen}

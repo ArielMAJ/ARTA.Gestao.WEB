@@ -30,7 +30,7 @@ export interface Invitation {
 }
 
 export type FeatureKey =
-  "emails" | "ai-capture" | "ai-assistant" | "mcp" | "plans" | "support";
+  "emails" | "ai-assistant" | "mcp" | "plans" | "support";
 
 export interface Me {
   id: number;
@@ -407,11 +407,11 @@ export interface Draft {
   saved_id?: string | null;
 }
 
-export interface Capture {
+/** What was prepared at once, for a person to confirm */
+export interface Kept {
   capture_id: string;
   drafts: Draft[];
-  /** What was said in an audio */
-  heard?: string;
+  settled: Record<string, "saved" | "left">;
 }
 
 export interface ChatSummary {
@@ -506,7 +506,7 @@ export interface AiQuality {
 
 /** What the AI does that costs credits */
 export type CreditAction =
-  "photo" | "audio" | "audio_long" | "text" | "question" | "mcp";
+  "photo" | "audio" | "audio_long" | "question" | "mcp";
 
 export type Period = "day" | "week" | "month";
 

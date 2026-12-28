@@ -282,7 +282,7 @@ export function ChatsProvider({ children }: { children: ReactNode }) {
       settle: (capture, position, how, draft) => {
         const { kind, fields, changes, name, partner_name, saved_id } = draft;
         const put = (body: object) =>
-          request(`/companies/${company}/captures/${capture}/settled`, {
+          request(`/companies/${company}/drafts/${capture}/settled`, {
             method: "PUT",
             body: { position, how, ...body },
           });

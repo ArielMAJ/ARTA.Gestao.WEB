@@ -14,10 +14,10 @@ import { ChatList } from "@/components/ChatList";
 import { Began } from "@/components/Began";
 import {
   ConversationBox,
-  InConversation,
   Messages,
   useConversation,
 } from "@/components/Conversation";
+import { CreditsEnd } from "@/components/Credits";
 import { Welcome } from "@/components/Welcome";
 import { Floating, NameSheet } from "@/components/Floating";
 import { Button, Sheet, Text } from "@/components/ui";
@@ -178,6 +178,7 @@ export default function Assistant() {
             ref={text}
             style={{ width: "100%", maxWidth: 780, gap: 16, flexGrow: 1 }}
           >
+            {!chat && <CreditsEnd />}
             {!chat && (
               <Welcome
                 onTalk={voice.record}
@@ -198,9 +199,7 @@ export default function Assistant() {
                 onOpen={() => router.navigate(pathOf(about) as "/")}
               />
             )}
-            <InConversation>
-              <Messages of={conversation} />
-            </InConversation>
+            <Messages of={conversation} />
           </View>
         </ScrollView>
         <View

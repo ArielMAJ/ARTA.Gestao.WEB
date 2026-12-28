@@ -14,8 +14,6 @@ import { useRights } from "@/lib/company";
 import { fullDay, today } from "@/lib/dates";
 import { money, number } from "@/lib/money";
 import { priceOf } from "@/lib/price";
-import { type Job, changeOf } from "@/lib/jobs";
-import { useReadings } from "@/lib/readings";
 import { useTheme } from "@/lib/theme";
 import { type Ended, type How, asSaved, isAnswer } from "@/lib/ended";
 import type { Draft, ExpenseIn, Form, Service, ServiceIn } from "@/lib/types";
@@ -27,8 +25,6 @@ import { ServiceEditor } from "./ServiceEditor";
 import { SetupCard, isSetup } from "./SetupCard";
 import { TicketCard } from "./Support";
 import { What } from "./What";
-import { AdjustDraft, type AskForChange } from "./AdjustWithAi";
-import { Pulse } from "./MediaButtons";
 import { Button, Icon, type IconName, Notice, Panel, Row, Text } from "./ui";
 import { Failed } from "./Toasts";
 
@@ -60,17 +56,6 @@ export const toService = (
   notes: draft.fields.notes ?? "",
 });
 
-/** With what the AI changed since then, or what it was asked to change */
-function newest(reading: Reading, change?: Job): Reading {
-  if (!change?.replaces) return reading;
-  const drafts = change.found?.drafts ?? [];
-  // It can also have only answered
-  const position = drafts.findIndex(({ kind }) => kind !== "reply");
-  return position < 0
-    ? { ...reading, draft: change.replaces.draft }
-    : { captureId: change.id, position, draft: drafts[position] };
-}
-
 const toExpense = ({ draft }: Reading): ExpenseIn => ({
   category: draft.fields.category ?? "",
   date: draft.fields.date ?? today(),
@@ -89,19 +74,15 @@ const isSure = ({ draft }: Reading) =>
 
 /**
  * What the AI read, to confirm one by one or all at once. Nothing is in the company until
- * someone presses save.
+ * someone presses save. What was saved or left out stays there, and says which.
  */
 export function Drafts({
   readings: given,
-  keeps = false,
   onDone,
   onAllDone,
   onReview,
 }: {
   readings: Reading[];
-  /** In a conversation: what was saved or left out stays there, and says which. In the
-   * other places this is a list of what is left to review */
-  keeps?: boolean;
   /** Of each one that was saved or left out, with what was in it at the end */
   onDone?: (reading: Reading, how: How, draft: Draft) => void;
   onAllDone?: (kind: Draft["kind"], how: How) => void;
@@ -130,7 +111,6 @@ export function Drafts({
   }
   const [open, setOpen] = useState<string | null>(null);
   const [failed, setFailed] = useState<Record<string, string>>({});
-  const { jobs, start, forget } = useReadings();
   const [isSavingAll, setIsSavingAll] = useState(false);
   const saveService = useSaveService();
   const saveExpense = useSaveExpense();
@@ -138,57 +118,39 @@ export function Drafts({
 
   const readings = given.map((original) => {
     const key = keyOf(original);
-    const change = changeOf(jobs, key);
     const ended = done[key];
-    // An answer that was closed before conversations kept them shows again
-    const isKept = keeps && isAnswer(original.draft);
-    const reading = ended?.draft
-      ? { ...original, draft: ended.draft }
-      : newest(original, change);
-    return { ...reading, key, original, change, ended, isKept };
+    // The answers have nothing to save or to leave out
+    const isKept = isAnswer(original.draft);
+    return {
+      ...original,
+      draft: (!isKept && ended?.draft) || original.draft,
+      key,
+      original,
+      ended,
+      isKept,
+    };
   });
   type Item = (typeof readings)[number];
   const left = readings.filter(({ ended, isKept }) => !ended && !isKept);
-  const sure = left.filter(
-    (one) => isSure(one) && one.change?.state !== "reading"
-  );
-  const replies = left.filter(({ draft }) => draft.kind === "reply").length;
-  const hasOnlyAnswers = left.every(({ draft }) => isAnswer(draft));
-  const found = readings.filter(({ draft }) => draft.kind === "found").length;
-  const saved = readings.filter(({ ended }) => ended?.how === "saved").length;
+  const sure = left.filter(isSure);
   // Its card already says what it is
-  const hasOnlyTickets =
-    !!left.length && left.every(({ draft }) => draft.kind === "ticket");
-  const title = hasOnlyTickets
-    ? null
-    : left.length
-      ? // An answer has nothing to review
-        t(hasOnlyAnswers ? "capture.results" : "capture.found", {
-          count: left.length - (hasOnlyAnswers ? replies : 0) || left.length,
-        })
-      : keeps
-        ? // Each one already says how it ended
-          found === readings.length
-          ? t("capture.results", { count: found })
-          : null
-        : saved
-          ? t("capture.saved", { count: saved })
-          : null;
+  const hasOnlyTickets = left.every(({ draft }) => draft.kind === "ticket");
+  const title = left.length
+    ? hasOnlyTickets
+      ? null
+      : t("capture.found", { count: left.length })
+    : // Each one already says how it ended
+      readings.every(({ draft }) => draft.kind === "found")
+      ? t("capture.results", { count: readings.length })
+      : null;
   const finish = (item: Item, how: How, final: Partial<Draft> = {}) => {
     const draft = { ...item.draft, ...final, unsure: [], problems: [] };
     settled[item.key] = { how, draft };
     setDone((now) => ({ ...now, [item.key]: { how, draft } }));
     setOpen(null);
-    if (item.change) forget(item.change.id);
     onDone?.(item.original, how, draft);
     if (left.length === 1) onAllDone?.(item.draft.kind, how);
   };
-  const ask =
-    ({ key }: Item): AskForChange =>
-    (draft, media, note) => {
-      setOpen(null);
-      start(media, note, { replaces: { key, draft } });
-    };
   const formOf = ({ draft }: Reading) =>
     forms.find(({ id }) => id === draft.fields.form_id) ??
     forms.find(({ archived }) => !archived)!;
@@ -249,54 +211,42 @@ export function Drafts({
         </Row>
       </Reveal>
       {readings.map((reading) => {
-        const { key, change, ended, isKept } = reading;
-        const isChanging = change?.state === "reading";
-        // Another one, and not the same with something written
-        const version = `${change?.id}.${change?.state}`;
+        const { key, ended, isKept, draft } = reading;
+        const end = (how: How, final?: Partial<Draft>) =>
+          finish(reading, how, final);
+        if (draft.kind === "ticket") {
+          return (
+            <TicketCard
+              key={key}
+              draft={draft}
+              ended={ended?.how}
+              onDone={end}
+            />
+          );
+        }
+        if (isSetup(draft)) {
+          return (
+            <SetupCard
+              key={key}
+              draft={draft}
+              ended={isKept ? undefined : ended?.how}
+              onDone={end}
+              onReview={onReview}
+            />
+          );
+        }
         return (
-          <Reveal key={key} open={keeps || !ended} gap={12}>
-            {change && (
-              <View style={{ marginBottom: 10 }}>
-                <ChangeState job={change} />
-              </View>
-            )}
-            <View
-              pointerEvents={isChanging ? "none" : "auto"}
-              style={{ opacity: isChanging ? 0.5 : 1 }}
-            >
-              {reading.draft.kind === "ticket" ? (
-                <TicketCard
-                  key={version}
-                  draft={reading.draft}
-                  ended={keeps ? ended?.how : undefined}
-                  onDone={(how, final) => finish(reading, how, final)}
-                />
-              ) : isSetup(reading.draft) ? (
-                <SetupCard
-                  key={version}
-                  draft={reading.draft}
-                  ended={keeps ? ended?.how : undefined}
-                  isKept={isKept}
-                  onAsk={ask(reading)}
-                  onDone={(how, final) => finish(reading, how, final)}
-                  onReview={onReview}
-                />
-              ) : (
-                <DraftCard
-                  key={version}
-                  onAsk={ask(reading)}
-                  reading={reading}
-                  ended={keeps ? ended?.how : undefined}
-                  form={formOf(reading)}
-                  forms={forms}
-                  isOpen={open === key}
-                  problem={failed[key]}
-                  onToggle={() => setOpen(open === key ? null : key)}
-                  onDone={(how, final) => finish(reading, how, final)}
-                />
-              )}
-            </View>
-          </Reveal>
+          <DraftCard
+            key={key}
+            reading={reading}
+            ended={ended?.how}
+            form={formOf(reading)}
+            forms={forms}
+            isOpen={open === key}
+            problem={failed[key]}
+            onToggle={() => setOpen(open === key ? null : key)}
+            onDone={end}
+          />
         );
       })}
     </View>
@@ -319,43 +269,6 @@ const savedService = (
   };
 };
 
-/** What happened with the change that was asked */
-function ChangeState({ job }: { job: Job }) {
-  const { t } = useTranslation();
-  const theme = useTheme();
-  const { retry, canRetry } = useReadings();
-  if (job.state === "reading") {
-    return (
-      <Row gap={10}>
-        <Pulse color={theme.accent} />
-        <Text kind="strong" accessibilityLiveRegion="polite">
-          {t("adjust.working")}
-        </Text>
-      </Row>
-    );
-  }
-  if (job.state === "failed") {
-    return (
-      <View style={{ gap: 8 }}>
-        <Notice tone="late">{job.problem ?? ""}</Notice>
-        {canRetry(job.id) && (
-          <Row style={{ justifyContent: "flex-end" }}>
-            <Button
-              icon="refresh-cw"
-              label={t("common.tryAgain")}
-              onPress={() => retry(job.id)}
-            />
-          </Row>
-        )}
-      </View>
-    );
-  }
-  const answer = job.found?.drafts.find(({ kind }) => kind === "reply");
-  return answer ? (
-    <Notice tone="late">{answer.fields.text ?? ""}</Notice>
-  ) : null;
-}
-
 function DraftCard({
   reading,
   ended,
@@ -364,7 +277,6 @@ function DraftCard({
   isOpen,
   problem,
   onToggle,
-  onAsk,
   onDone,
 }: {
   reading: Reading;
@@ -374,7 +286,6 @@ function DraftCard({
   isOpen: boolean;
   problem?: string;
   onToggle: () => void;
-  onAsk: AskForChange;
   onDone: (how: How, final?: Partial<Draft>) => void;
 }) {
   const { t } = useTranslation();
@@ -416,12 +327,6 @@ function DraftCard({
     partners.find(({ id }) => id === service.partner_id)?.name ??
     draft.partner_name;
   const category = categories.find(({ key }) => key === draft.fields.category);
-  const adjust = (current: () => Draft["fields"]) => (
-    <AdjustDraft
-      onAsk={onAsk}
-      current={() => ({ ...draft, fields: { ...draft.fields, ...current() } })}
-    />
-  );
   const looks =
     !ended && (draft.problems.length > 0 || draft.unsure.length > 0);
   const sendExpense = (expense: ExpenseIn) =>
@@ -613,7 +518,6 @@ function DraftCard({
             expense={toExpense(reading)}
             isSaving={saveExpense.isPending}
             error={saveExpense.error}
-            aside={adjust}
             onSave={sendExpense}
           />
         ) : (
@@ -625,7 +529,6 @@ function DraftCard({
             capture={capture}
             isSaving={saveService.isPending}
             error={saveService.error}
-            aside={(_, current) => adjust(current)}
             onSave={sendService}
           />
         ))}

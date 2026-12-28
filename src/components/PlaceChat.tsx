@@ -11,13 +11,8 @@ import { toast } from "@/lib/toasts";
 import { useAdd } from "./Add";
 import { Star } from "./AiButton";
 import { Began, Suggestions } from "./Began";
-import {
-  ConversationBox,
-  InConversation,
-  Messages,
-  useConversation,
-} from "./Conversation";
-import { CreditsLeft } from "./Credits";
+import { ConversationBox, Messages, useConversation } from "./Conversation";
+import { CreditsEnd } from "./Credits";
 import { Leaving, useSmooth } from "./motion";
 import { Button, Row, Sheet, Text } from "./ui";
 
@@ -205,7 +200,7 @@ function PlaceChat({
         paddingTop: isBeside ? 4 : 2,
       }}
     >
-      <CreditsLeft page="assistant" compact />
+      <CreditsEnd />
       <Began
         about={about}
         name={place.name}
@@ -213,9 +208,8 @@ function PlaceChat({
         hasUnsaved={place.hasUnsaved}
       />
       {!chat && <Suggestions about={about} onChoose={choose} />}
-      <InConversation>
-        <Messages of={conversation} place={shown} />
-      </InConversation>
+
+      <Messages of={conversation} place={shown} />
     </ScrollView>
   );
   if (!isBeside) {
