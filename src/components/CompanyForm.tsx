@@ -18,7 +18,8 @@ import { useSession } from "@/lib/session";
 import { useTheme } from "@/lib/theme";
 import type { Company, Kind } from "@/lib/types";
 import { RadioCard } from "./PlanParts";
-import { Label, Button, Field, Icon, Select, Text } from "./ui";
+import { Reveal } from "./motion";
+import { Label, Button, Field, Icon, Notice, Select, Text } from "./ui";
 import { Failed } from "./Toasts";
 
 /** The app takes the color of the company. */
@@ -140,9 +141,12 @@ export function CurrencySelect({
 /** It only changes the words and the plan that is suggested. */
 export function KindChoice({
   value,
+  free,
   onChange,
 }: {
   value: Kind;
+  /** The ones that don't need a plan, when it isn't all of them */
+  free?: Kind[];
   onChange: (kind: Kind) => void;
 }) {
   const { t } = useTranslation();
@@ -159,6 +163,10 @@ export function KindChoice({
             key={one}
             title={t(`company.kinds.${one}`)}
             text={t(`company.kinds.${one}Text`)}
+            tag={
+              free &&
+              t(free.includes(one) ? "company.free" : "company.withPlan")
+            }
             isChosen={value === one}
             onPress={() => onChange(one)}
           />
@@ -195,6 +203,7 @@ export function TaxIdField({
   );
 }
 
+const BOTH: Kind[] = ["personal", "company"];
 const TEMPLATES = ["towing", "general"] as const;
 /** The names that the API gives to the ones of the template of towing */
 const TOWING = ["Guincho", "Táxi", "Socorro e resgate"] as const;
@@ -216,6 +225,9 @@ export function CompanyForm() {
   const queries = useQueryClient();
   const person = useMe().data?.name ?? "";
   const [kind, setKind] = useState<Kind>("company");
+  // Each person has one of each for free, and the next ones begin with a plan
+  const freeKinds = useMe().data?.free_kinds ?? BOTH;
+  const needsPlan = !freeKinds.includes(kind);
   const words = wordsOf(kind);
   const [taxId, setTaxId] = useState("");
   /** Null until someone writes it */
@@ -231,7 +243,7 @@ export function CompanyForm() {
   // With a plan that has fewer types than the suggestion, one of them is chosen
   const hasPlans = useFeature("plans");
   const free = usePlans(hasPlans).data?.plans.find(isFree)?.limits.forms ?? 0;
-  const isFew = free > 0 && free < TOWING.length;
+  const isFew = !needsPlan && free > 0 && free < TOWING.length;
   const [first, setFirst] = useState<FirstType>("Guincho");
   const [code, setCode] = useState<string | null>(null);
   useEffect(() => {
@@ -243,6 +255,7 @@ export function CompanyForm() {
         body: {
           ...(hasPlans && (await fromBrowser())),
           kind,
+          ...(needsPlan && { with_plan: true }),
           tax_id: taxId.trim(),
           name: name.trim(),
           color,
@@ -256,16 +269,25 @@ export function CompanyForm() {
           ...(code && { invite_code: code }),
         },
       }),
-    onSuccess: async ({ id }) => {
+    onSuccess: async ({ id, plan_state }) => {
       void inviteCode.clear();
       await queries.invalidateQueries({ queryKey: ["me"] });
       open(id);
-      router.replace("/");
+      router.replace((plan_state === "unpaid" ? "/plans" : "/") as "/");
     },
+    // The free one may have been used since the page opened
+    onError: () => queries.invalidateQueries({ queryKey: ["me"] }),
   });
   return (
     <View style={{ gap: 16 }}>
-      <KindChoice value={kind} onChange={setKind} />
+      <KindChoice
+        value={kind}
+        free={freeKinds.length < BOTH.length ? freeKinds : undefined}
+        onChange={setKind}
+      />
+      <Reveal open={needsPlan} gap={16}>
+        <Notice tone="accent">{t("company.needsPlan", words)}</Notice>
+      </Reveal>
       <Field
         label={t("company.name", words)}
         tip={{ title: t("company.name", words), text: t("company.nameHint") }}
@@ -357,7 +379,7 @@ export function CompanyForm() {
       <Button
         kind="main"
         roomy
-        label={t("company.create", words)}
+        label={t(needsPlan ? "company.choosePlan" : "company.create", words)}
         busy={create.isPending}
         onPress={() => {
           setShows(true);

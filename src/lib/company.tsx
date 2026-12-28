@@ -47,7 +47,11 @@ export function CompanyProvider({ children }: { children: ReactNode }) {
   }, [key]);
 
   const mine = me.data?.companies;
-  const company = mine?.find(({ id }) => id === saved) ?? mine?.[0] ?? null;
+  const company =
+    mine?.find(({ id }) => id === saved) ??
+    mine?.find(({ plan_state }) => plan_state !== "unpaid") ??
+    mine?.[0] ??
+    null;
   const name = company?.name;
   // Before the pages inside of it are drawn
   setCurrency(company?.currency ?? "BRL");
@@ -98,6 +102,9 @@ export function useWords(): { context?: "personal" } {
 
 export const wordsOf = (kind?: Kind): { context?: "personal" } =>
   kind === "personal" ? { context: kind } : {};
+
+/** It had a plan, isn't the free one of anybody, and is only to look until the next one */
+export const useHasEnded = (): boolean => useCompany().plan_state === "ended";
 
 export function useRights() {
   return rightsOf(useCompany().role);

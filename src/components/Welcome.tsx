@@ -129,7 +129,7 @@ function Way({
 export function ByHand() {
   const { t } = useTranslation();
   const theme = useTheme();
-  const { openExpense } = useAdd();
+  const { openExpense, openService } = useAdd();
   const link = (label: string, spoken: string, onPress: () => void) => (
     <Pressable
       accessibilityRole="button"
@@ -150,9 +150,7 @@ export function ByHand() {
   return (
     <Row wrap gap={8} style={{ justifyContent: "center" }}>
       <Text tone="muted">{t("add.byHand")}</Text>
-      {link(t("add.service"), t("services.add"), () =>
-        router.navigate("/services/new")
-      )}
+      {link(t("add.service"), t("services.add"), openService)}
       {link(t("expense.one"), t("expense.add"), () => openExpense(null))}
     </Row>
   );

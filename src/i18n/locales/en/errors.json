@@ -95,5 +95,8 @@
   "SUPPORT_CLOSED": "This ticket was closed. Open a new one.",
   "VISIT_ONLY_LOOKS": "This access is view only. Nothing was changed.",
   "ONLY_THE_USER": "Only the user can do this.",
-  "TRIAL_USED": "The free trial has already been used. Check today's charge before continuing."
+  "TRIAL_USED": "The free trial has already been used. Check today's charge before continuing.",
+  "COMPANY_NEEDS_PLAN": "Choose a plan to continue.",
+  "PLAN_ENDED": "The plan has ended. Choose a plan to continue.",
+  "KIND_NEEDS_PLAN": "Free use includes one personal space and one company per person. To change the type, choose a plan."
 }

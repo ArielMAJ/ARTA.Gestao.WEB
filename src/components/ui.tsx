@@ -1417,7 +1417,7 @@ export function Notice({
   tone = "danger",
   children,
 }: {
-  tone?: "danger" | "late" | "muted" | "income";
+  tone?: "danger" | "late" | "muted" | "income" | "accent";
   children: ReactNode;
 }) {
   const theme = useTheme();
@@ -1435,7 +1435,7 @@ export function Notice({
     >
       <Icon
         name={
-          tone === "muted"
+          tone === "muted" || tone === "accent"
             ? "info"
             : tone === "income"
               ? "check-circle"
@@ -1553,8 +1553,11 @@ export function Screen({
   endsAt,
   top,
   mark,
+  onBack,
 }: {
   title: string;
+  /** Instead of the page where it is inside of. Null when there is nowhere to go back */
+  onBack?: (() => void) | null;
   /** Before the title, such as the one of the company */
   mark?: ReactNode;
   /** Over the title, such as the company on a phone */
@@ -1581,7 +1584,8 @@ export function Screen({
   const { t } = useTranslation();
   const theme = useTheme();
   const insets = useSafeAreaInsets();
-  const back = useWayBack(useIsWide());
+  const usual = useWayBack(useIsWide());
+  const back = onBack === undefined ? usual : onBack;
   const height = useControlHeight();
   const page = useRef<ComponentRef<typeof ScrollView>>(null);
   const seen = useRef(0);

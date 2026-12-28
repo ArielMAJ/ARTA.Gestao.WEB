@@ -95,5 +95,8 @@
   "SUPPORT_CLOSED": "Este chamado foi encerrado. Abra um novo chamado.",
   "VISIT_ONLY_LOOKS": "Este acesso é somente para visualização. Nada foi alterado.",
   "ONLY_THE_USER": "Somente o próprio usuário pode fazer isto.",
-  "TRIAL_USED": "O teste gratuito já foi utilizado. Confira a cobrança de hoje antes de continuar."
+  "TRIAL_USED": "O teste gratuito já foi utilizado. Confira a cobrança de hoje antes de continuar.",
+  "COMPANY_NEEDS_PLAN": "É necessário escolher um plano para continuar.",
+  "PLAN_ENDED": "Plano encerrado. Escolha um plano para continuar.",
+  "KIND_NEEDS_PLAN": "O uso gratuito inclui um espaço pessoal e uma empresa por pessoa. Para mudar o tipo, escolha um plano."
 }

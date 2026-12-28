@@ -291,7 +291,31 @@
     "searchCurrency": "Search currency",
     "noCurrency": "No currency found.",
     "deleted": "Deleted companies and spaces",
-    "taxIdHint_personal": "Identifies your space. Documents from any country are accepted."
+    "taxIdHint_personal": "Identifies your space. Documents from any country are accepted.",
+    "free": "Free",
+    "withPlan": "With a plan",
+    "needsPlan": "This company begins with a plan. Free use includes one personal space and one company per person.",
+    "needsPlan_personal": "This space begins with a plan. Free use includes one personal space and one company per person.",
+    "choosePlan": "Choose a plan",
+    "planOf": "Plan for {{name}}",
+    "today1": "{{first}} today and every month. Cancel at any time.",
+    "today6": "{{first}} today and every 6 months. Cancel at any time.",
+    "todayLess1": "{{first}} today, then {{amount}} per month. Cancel at any time.",
+    "todayLess6": "{{first}} today, then {{amount}} every 6 months. Cancel at any time.",
+    "ready": "{{name}} is ready",
+    "ready_personal": "{{name}} is ready",
+    "readyText": "{{plan}} plan active. Next payment on {{day}}: {{amount}}.",
+    "openIt": "Open company",
+    "openIt_personal": "Open space",
+    "unpaid": "Payment not completed",
+    "finish": "Complete",
+    "discard": "Discard",
+    "discardTitle": "Discard {{name}}",
+    "discardText": "The information entered will be deleted. Nothing was charged.",
+    "ended": "Plan ended",
+    "endedText": "Records remain available to view and download. To add records and use the assistant, choose a plan.",
+    "endedAsk": "Records remain available to view and download. To add records and use the assistant, ask an administrator to choose a plan.",
+    "downloadData": "Download data"
   },
   "templates": {
     "towing": "Towing and taxi",
@@ -1369,7 +1393,8 @@
       "rescue": "Call-out fee, kilometres and working hours",
       "other": "Other",
       "otherText": "Name, fields and calculation defined by you"
-    }
+    },
+    "cancelTextPlan": "The plan remains available until {{day}}. After that, records remain available to view and download, and adding new ones requires another plan."
   },
   "referrals": {
     "title": "Refer companies",
