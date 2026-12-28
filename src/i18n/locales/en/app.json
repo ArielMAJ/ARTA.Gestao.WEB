@@ -63,10 +63,6 @@
     "fit": "You choose the types of service, the fields, the prices and what each person on the team can do.",
     "contact": "Talk to the developer",
     "contactText": "Found a problem or need a new feature? Write to {{email}}.",
-    "bug": "Report a problem",
-    "feature": "Suggest a feature",
-    "bugSubject": "{{app}}: problem report",
-    "featureSubject": "{{app}}: feature suggestion",
     "whoText": "A {{maker}} system, developed by {{author}}.",
     "portfolio": "Portfolio",
     "code": "Source code"
@@ -1566,7 +1562,9 @@
       "ask": "To change plans, talk to an administrator of the company.",
       "assistant": "Ask the assistant"
     },
-    "askFirst": "The assistant answers your questions right away. If something does not work as expected, open a ticket with our team."
+    "askFirst": "The assistant answers your questions right away. If something does not work as expected, open a ticket with our team.",
+    "about": "See your tickets or ask our team for help.",
+    "see": "Go to support"
   },
   "confirm": {
     "title": "Confirmation",

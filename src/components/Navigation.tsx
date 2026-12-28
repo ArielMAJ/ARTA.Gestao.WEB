@@ -16,7 +16,7 @@ import { DeletedCompanies } from "./DeletedCompanies";
 import { CompanyMark } from "./Marks";
 import { softPress, useSmooth } from "./motion";
 import { SECTION_ICONS, useHasAssistant, useSections } from "./Places";
-import { NewsDot, SupportLink, useHasNews } from "./Support";
+import { NewsDot, useHasNews } from "./SupportNews";
 import { PreferencesBar } from "./Preferences";
 import { Avatar, Button, Icon, type IconName, Sheet, Text } from "./ui";
 
@@ -262,8 +262,7 @@ function SideMenu() {
           </View>
         )}
         <PreferencesBar night />
-        <SupportLink onSide />
-        <AboutLink color={theme.onSideQuiet} />
+        <AboutLink color={theme.onSideQuiet} onSide hasCompany />
       </View>
     </View>
   );

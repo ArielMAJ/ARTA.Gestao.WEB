@@ -2,7 +2,6 @@ import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { Pressable, View } from "react-native";
 import { AboutLink } from "@/components/About";
-import { SupportLink } from "@/components/Support";
 import { CompanyAreas } from "@/components/CompanyAreas";
 import { CompanyButton, IN_BAR } from "@/components/Navigation";
 import { SECTION_ICONS, useSections } from "@/components/Places";
@@ -89,8 +88,7 @@ export default function More() {
       )}
       <View style={{ alignItems: "center", gap: 4 }}>
         <PreferencesBar />
-        <SupportLink />
-        <AboutLink />
+        <AboutLink hasCompany />
       </View>
     </Screen>
   );

@@ -63,10 +63,6 @@
     "fit": "Usted elige los tipos de servicio, los campos, los precios y lo que cada persona del equipo puede hacer.",
     "contact": "Hable con quien lo desarrolla",
     "contactText": "¿Encontró un problema o necesita una función nueva? Escriba a {{email}}.",
-    "bug": "Informar un problema",
-    "feature": "Sugerir una función",
-    "bugSubject": "{{app}}: informe de problema",
-    "featureSubject": "{{app}}: sugerencia de función",
     "whoText": "Sistema de {{maker}}, desarrollado por {{author}}.",
     "portfolio": "Portafolio",
     "code": "Código fuente"
@@ -1569,7 +1565,9 @@
       "ask": "Para cambiar de plan, hable con un administrador de la empresa.",
       "assistant": "Preguntar al asistente"
     },
-    "askFirst": "El asistente responde a sus dudas al instante. Si algo no funciona como se espera, abra una solicitud para nuestro equipo."
+    "askFirst": "El asistente responde a sus dudas al instante. Si algo no funciona como se espera, abra una solicitud para nuestro equipo.",
+    "about": "Consulte sus solicitudes o pida ayuda a nuestro equipo.",
+    "see": "Ir al soporte"
   },
   "confirm": {
     "title": "Confirmación",
