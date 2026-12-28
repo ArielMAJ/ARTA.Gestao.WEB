@@ -1,30 +1,32 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { getLocales } from "expo-localization";
 import { router } from "expo-router";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, View } from "react-native";
 import { sayError } from "@/lib/api";
-import { cleanCnpj, isCnpj, showCnpj } from "@/lib/cnpj";
 import { COLOR_NAMES, type Color, THEMES } from "@/lib/colors";
-import { useCompanies } from "@/lib/company";
+import { useCompanies, wordsOf } from "@/lib/company";
 import { CURRENCIES, detectCurrency } from "@/lib/currencies";
 import { usePlans } from "@/lib/data";
 import { showFirstProblem } from "@/lib/in-sight";
 import { inviteCode } from "@/lib/invite-code";
-import { useFeature } from "@/lib/me";
+import { useFeature, useMe } from "@/lib/me";
 import { isFree } from "@/lib/plans";
 import { useSession } from "@/lib/session";
 import { useTheme } from "@/lib/theme";
-import type { Company } from "@/lib/types";
+import type { Company, Kind } from "@/lib/types";
 import { RadioCard } from "./PlanParts";
 import { Label, Button, Field, Icon, Select, Text } from "./ui";
 import { Failed } from "./Toasts";
 
 /** The app takes the color of the company. */
 export function ColorPicker({
+  kind,
   value,
   onChange,
 }: {
+  kind: Kind;
   value: string;
   onChange: (color: Color) => void;
 }) {
@@ -36,10 +38,10 @@ export function ColorPicker({
   const size = cell - 4;
   return (
     <View style={{ gap: 6 }}>
-      <Text kind="strong">{t("company.color")}</Text>
+      <Text kind="strong">{t("company.color", wordsOf(kind))}</Text>
       <View
         accessibilityRole="radiogroup"
-        accessibilityLabel={t("company.color")}
+        accessibilityLabel={t("company.color", wordsOf(kind))}
         onLayout={({ nativeEvent }) => setWidth(nativeEvent.layout.width)}
         style={{ gap: 4 }}
       >
@@ -111,16 +113,78 @@ export function CurrencySelect({
   onChange: (currency: string) => void;
 }) {
   const { t, i18n } = useTranslation();
-  const names = new Intl.DisplayNames([i18n.language], { type: "currency" });
+  const options = useMemo(() => {
+    const names = new Intl.DisplayNames([i18n.language], { type: "currency" });
+    return CURRENCIES.map((one) => ({
+      value: one,
+      label: `${names.of(one)} (${one})`,
+    })).sort((one, other) =>
+      one.label.localeCompare(other.label, i18n.language)
+    );
+  }, [i18n.language]);
   return (
     <Select
       label={t("company.currency")}
-      options={CURRENCIES.map((one) => ({
-        value: one as string,
-        label: `${names.of(one)} (${one})`,
-      }))}
+      options={options}
+      search={{
+        label: t("company.searchCurrency"),
+        none: t("company.noCurrency"),
+      }}
       value={value}
       onChange={onChange}
+    />
+  );
+}
+
+/** It only changes the words and the plan that is suggested. */
+export function KindChoice({
+  value,
+  onChange,
+}: {
+  value: Kind;
+  onChange: (kind: Kind) => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <View style={{ gap: 8 }}>
+      <Text kind="strong">{t("company.use")}</Text>
+      <View
+        accessibilityRole="radiogroup"
+        accessibilityLabel={t("company.use")}
+        style={{ gap: 8 }}
+      >
+        {(["personal", "company"] as const).map((one) => (
+          <RadioCard
+            key={one}
+            title={t(`company.kinds.${one}`)}
+            text={t(`company.kinds.${one}Text`)}
+            isChosen={value === one}
+            onPress={() => onChange(one)}
+          />
+        ))}
+      </View>
+    </View>
+  );
+}
+
+/** Of any country, as it is written there. */
+export function TaxIdField({
+  value,
+  onChange,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <Field
+      label={t("company.taxId")}
+      tip={{ title: t("company.taxIdTitle"), text: t("company.taxIdHint") }}
+      autoCapitalize="characters"
+      autoCorrect={false}
+      value={value}
+      maxLength={40}
+      onChangeText={onChange}
     />
   );
 }
@@ -137,17 +201,24 @@ const TYPE_TEXTS = {
   other: "otherText",
 } as const satisfies Record<FirstType, string>;
 
-/** A new company, from its CNPJ. */
+/** A new company, or the space of one person. */
 export function CompanyForm() {
   const { t } = useTranslation();
   const theme = useTheme();
   const { request } = useSession();
   const { open } = useCompanies();
   const queries = useQueryClient();
-  const [cnpj, setCnpj] = useState("");
-  const [name, setName] = useState("");
+  const person = useMe().data?.name ?? "";
+  const [kind, setKind] = useState<Kind>("company");
+  const words = wordsOf(kind);
+  const [taxId, setTaxId] = useState("");
+  /** Null until someone writes it */
+  const [written, setName] = useState<string | null>(null);
+  const name = written ?? (kind === "personal" ? person : "");
   const [color, setColor] = useState<Color>("blue");
-  const [currency, setCurrency] = useState<string>(() => detectCurrency());
+  const [currency, setCurrency] = useState<string>(() =>
+    detectCurrency(getLocales().map(({ regionCode }) => regionCode))
+  );
   const [template, setTemplate] =
     useState<(typeof TEMPLATES)[number]>("towing");
   const [shows, setShows] = useState(false);
@@ -160,13 +231,12 @@ export function CompanyForm() {
   useEffect(() => {
     if (hasPlans) void inviteCode.read().then(setCode);
   }, [hasPlans]);
-  const isWhole = cleanCnpj(cnpj).length === 14;
-  const isRight = isCnpj(cnpj);
   const create = useMutation({
     mutationFn: () =>
       request<Company>("/companies", {
         body: {
-          cnpj: cleanCnpj(cnpj),
+          kind,
+          tax_id: taxId.trim(),
           name: name.trim(),
           color,
           currency,
@@ -188,22 +258,10 @@ export function CompanyForm() {
   });
   return (
     <View style={{ gap: 16 }}>
+      <KindChoice value={kind} onChange={setKind} />
       <Field
-        label={t("company.cnpj")}
-        placeholder="00.000.000/0000-00"
-        autoCapitalize="characters"
-        autoCorrect={false}
-        value={showCnpj(cnpj)}
-        onChangeText={setCnpj}
-        error={
-          !isRight && (isWhole || shows)
-            ? sayError(cnpj ? "BAD_CNPJ" : "MISSING")
-            : undefined
-        }
-      />
-      <Field
-        label={t("company.name")}
-        tip={{ title: t("company.name"), text: t("company.nameHint") }}
+        label={t("company.name", words)}
+        tip={{ title: t("company.name", words), text: t("company.nameHint") }}
         value={name}
         maxLength={120}
         error={
@@ -211,7 +269,8 @@ export function CompanyForm() {
         }
         onChangeText={setName}
       />
-      <ColorPicker value={color} onChange={setColor} />
+      <TaxIdField value={taxId} onChange={setTaxId} />
+      <ColorPicker kind={kind} value={color} onChange={setColor} />
       <CurrencySelect value={currency} onChange={setCurrency} />
       {isFew ? (
         <View style={{ gap: 8 }}>
@@ -291,11 +350,11 @@ export function CompanyForm() {
       <Button
         kind="main"
         roomy
-        label={t("company.create")}
+        label={t("company.create", words)}
         busy={create.isPending}
         onPress={() => {
           setShows(true);
-          if (isRight && name.trim().length >= 2) create.mutate();
+          if (name.trim().length >= 2) create.mutate();
           else showFirstProblem();
         }}
       />

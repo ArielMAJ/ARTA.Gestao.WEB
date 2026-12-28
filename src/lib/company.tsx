@@ -14,7 +14,7 @@ import { rightsOf } from "./rights";
 import { useSession } from "./session";
 import { settings } from "./settings-storage";
 import { ColorContext } from "./theme";
-import type { Company } from "./types";
+import type { Company, Kind } from "./types";
 
 interface Current {
   /** Null while it is found out, or for who has none yet */
@@ -97,6 +97,14 @@ export function useCompany(): Company {
   if (!company) throw new Error("This page needs a company");
   return company;
 }
+
+/** For the texts that change in a space of one person: `t("nav.company", useWords())`. */
+export function useWords(): { context?: "personal" } {
+  return wordsOf(useCompanies().company?.kind);
+}
+
+export const wordsOf = (kind?: Kind): { context?: "personal" } =>
+  kind === "personal" ? { context: kind } : {};
 
 export function useRights() {
   return rightsOf(useCompany().role);

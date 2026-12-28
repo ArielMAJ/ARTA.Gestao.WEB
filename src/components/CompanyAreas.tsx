@@ -1,6 +1,7 @@
 import { router } from "expo-router";
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
+import { useWords } from "@/lib/company";
 import { Pressable, View } from "react-native";
 import { type Fact, useAreaFacts } from "@/lib/area-facts";
 import { type Area, hrefOf } from "@/lib/places";
@@ -58,12 +59,13 @@ function Line({
   isFirst: boolean;
 }) {
   const { t } = useTranslation();
+  const words = useWords();
   const theme = useTheme();
   const about = useId();
   return (
     <Pressable
       accessibilityRole={role}
-      accessibilityLabel={t(`settings.areas.${area}`)}
+      accessibilityLabel={t(`settings.areas.${area}`, words)}
       {...describedBy(fact && about)}
       onPress={() => router.navigate(hrefOf(area) as "/")}
       style={(state) => [
@@ -85,7 +87,7 @@ function Line({
     >
       <Icon name={AREA_ICONS[area]} size={19} color={theme.accent} />
       <Text kind="strong" style={{ flex: 1 }}>
-        {t(`settings.areas.${area}`)}
+        {t(`settings.areas.${area}`, words)}
       </Text>
       {fact && (
         <Appear>

@@ -847,6 +847,10 @@ export function Chip({
 const marked = (error?: string) =>
   (error ? { dataSet: { problem: "yes" } } : {}) as object;
 
+/** Without accents or capitals, to look for something */
+const plain = (text: string) =>
+  text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
+
 /** Many options, chosen from a list. */
 export function Select<T extends string | number>({
   label,
@@ -856,6 +860,7 @@ export function Select<T extends string | number>({
   onChange,
   placeholder,
   addNew,
+  search,
   error,
 }: {
   label: string;
@@ -866,13 +871,19 @@ export function Select<T extends string | number>({
   placeholder?: string;
   /** The last option, for what isn't there yet */
   addNew?: { label: string; onPress: () => void };
+  /** For long lists: what the field to look for one says, and when there is none */
+  search?: { label: string; none: string };
   error?: string;
 }) {
   const { t } = useTranslation();
   const theme = useTheme();
   const height = useControlHeight();
   const [open, setOpen] = useState(false);
+  const [looked, setLooked] = useState("");
   const chosen = options.find((option) => option.value === value);
+  const found = looked.trim()
+    ? options.filter((option) => plain(option.label).includes(plain(looked)))
+    : options;
   return (
     <View style={{ gap: 4 }} {...marked(error)}>
       <Label kind="strong" tip={tip}>
@@ -881,7 +892,10 @@ export function Select<T extends string | number>({
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`${label}: ${chosen?.label ?? placeholder ?? t("common.chooseOne")}`}
-        onPress={() => setOpen(true)}
+        onPress={() => {
+          setLooked("");
+          setOpen(true);
+        }}
         style={{
           flexDirection: "row",
           alignItems: "center",
@@ -915,9 +929,28 @@ export function Select<T extends string | number>({
         onClose={() => setOpen(false)}
         scrolls={false}
       >
+        {search && (
+          <Field
+            name={search.label}
+            placeholder={search.label}
+            autoCorrect={false}
+            value={looked}
+            onChangeText={setLooked}
+          />
+        )}
         <FlatList
-          data={options}
+          data={found}
           keyExtractor={(option) => String(option.value)}
+          keyboardShouldPersistTaps="handled"
+          // The same height with a few and with many, so that nothing jumps
+          style={search && { height: 420, flexShrink: 1 }}
+          ListEmptyComponent={
+            search && (
+              <Text tone="muted" style={{ paddingVertical: 12 }}>
+                {search.none}
+              </Text>
+            )
+          }
           renderItem={({ item }) => (
             <Pressable
               accessibilityRole="button"

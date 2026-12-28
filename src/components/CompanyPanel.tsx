@@ -3,7 +3,7 @@ import { type ReactNode, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, View, useWindowDimensions } from "react-native";
 import { whenOf } from "@/lib/area-facts";
-import { useRights } from "@/lib/company";
+import { useRights, useWords } from "@/lib/company";
 import { availableOf, hasBars, worth } from "@/lib/credits";
 import { useFeature } from "@/lib/me";
 import {
@@ -111,6 +111,7 @@ function Tile({
   add?: { icon: IconName; label: string; href: string };
 }) {
   const { t } = useTranslation();
+  const words = useWords();
   const theme = useTheme();
   const about = useId();
   const isRoomy = useRoom() >= 860;
@@ -127,7 +128,7 @@ function Tile({
     >
       <Pressable
         accessibilityRole="link"
-        accessibilityLabel={t(`settings.areas.${area}`)}
+        accessibilityLabel={t(`settings.areas.${area}`, words)}
         {...describedBy(isLoading ? undefined : `${about}n ${about}`)}
         onPress={() => router.navigate(hrefOf(area) as "/")}
         style={(state) => [
@@ -158,7 +159,7 @@ function Tile({
             )
           )}
         </Row>
-        <Text kind="strong">{t(`settings.areas.${area}`)}</Text>
+        <Text kind="strong">{t(`settings.areas.${area}`, words)}</Text>
         {isLoading ? (
           <Line height={18} bar={12} width="70%" />
         ) : (
@@ -292,12 +293,13 @@ function Part({
   grows?: boolean;
 }) {
   const { t } = useTranslation();
+  const words = useWords();
   const theme = useTheme();
   return (
     <Panel style={grows && { flex: 1 }}>
       <Pressable
         accessibilityRole="link"
-        accessibilityLabel={t(`settings.areas.${area}`)}
+        accessibilityLabel={t(`settings.areas.${area}`, words)}
         onPress={() => router.navigate(hrefOf(area) as "/")}
         style={(state) => [
           {
@@ -314,7 +316,7 @@ function Part({
           softPress,
         ]}
       >
-        <Text kind="heading">{t(`settings.areas.${area}`)}</Text>
+        <Text kind="heading">{t(`settings.areas.${area}`, words)}</Text>
         <Row gap={2}>
           {!!action && (
             <Text kind="strong" tone="accent">

@@ -1,5 +1,6 @@
 import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
+import { useWords } from "@/lib/company";
 import { Pressable, View } from "react-native";
 import { AboutLink } from "@/components/About";
 import { CompanyAreas } from "@/components/CompanyAreas";
@@ -18,6 +19,7 @@ import { useTheme } from "@/lib/theme";
  */
 export default function More() {
   const { t } = useTranslation();
+  const words = useWords();
   const theme = useTheme();
   const { logout } = useSession();
   const user = useMe().data;
@@ -33,7 +35,7 @@ export default function More() {
             <Pressable
               key={section}
               accessibilityRole="button"
-              accessibilityLabel={t(`nav.${section}`)}
+              accessibilityLabel={t(`nav.${section}`, words)}
               onPress={() => router.navigate(hrefOf(section) as "/")}
               style={({ pressed }) => ({
                 flexDirection: "row",
@@ -51,7 +53,7 @@ export default function More() {
                 color={theme.accent}
               />
               <Text kind="strong" style={{ flex: 1 }}>
-                {t(`nav.${section}`)}
+                {t(`nav.${section}`, words)}
               </Text>
               <Icon name="chevron-right" color={theme.muted} />
             </Pressable>
