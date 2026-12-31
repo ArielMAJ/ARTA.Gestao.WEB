@@ -48,7 +48,12 @@
     "more": "Menú",
     "services": "Servicios",
     "assistantHint": "Mantenga presionado para grabar un audio.",
-    "support": "Soporte"
+    "support": "Soporte",
+    "ask": "Anotar con el Asistente",
+    "photo": "Tomar una foto",
+    "whole": "Mostrar todo el menú",
+    "collapse": "Contraer el menú",
+    "expand": "Abrir el menú"
   },
   "about": {
     "link": "Acerca de este sistema, por {{maker}}",

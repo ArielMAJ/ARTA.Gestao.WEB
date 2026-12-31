@@ -48,7 +48,12 @@
     "more": "Menu",
     "services": "Services",
     "assistantHint": "Hold to record an audio message.",
-    "support": "Support"
+    "support": "Support",
+    "ask": "Write down with the Assistant",
+    "photo": "Take a photo",
+    "whole": "Show the whole menu",
+    "collapse": "Collapse the menu",
+    "expand": "Expand the menu"
   },
   "about": {
     "link": "About this system, by {{maker}}",

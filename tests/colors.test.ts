@@ -1,4 +1,4 @@
-import { COLOR_NAMES, THEMES, type Theme } from "../src/lib/colors";
+import { COLOR_NAMES, GLASS, THEMES, type Theme } from "../src/lib/colors";
 
 const light = (hex: string) => {
   const [red, green, blue] = [1, 3, 5].map((at) => {
@@ -29,7 +29,32 @@ const PAIRS: [keyof Theme, (keyof Theme)[]][] = [
   ["surface", ["danger"]],
 ];
 
+/** What is seen through the glass of the menu, with something behind it */
+const through = (mode: "light" | "dark", behind: string) => {
+  const { color, opacity } = GLASS[mode];
+  const part = (hex: string, at: number) => parseInt(hex.slice(at, at + 2), 16);
+  const mixed = [1, 3, 5].map((at) =>
+    Math.round(part(color, at) * opacity + part(behind, at) * (1 - opacity))
+      .toString(16)
+      .padStart(2, "0")
+  );
+  return `#${mixed.join("")}`;
+};
+
 describe.each(["light", "dark"] as const)("In the %s mode", (mode) => {
+  it("the words of the glass menu can be read over anything", () => {
+    const { ink } = THEMES[mode].graphite;
+    for (const behind of ["#000000", "#FFFFFF"]) {
+      expect(contrast(ink, through(mode, behind))).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it.each(COLOR_NAMES)("its icons can be told over a text, in %s", (color) => {
+    const { accent } = THEMES[mode][color];
+    const blurred = mode === "light" ? "#8C939A" : "#7D8288";
+    expect(contrast(accent, through(mode, blurred))).toBeGreaterThanOrEqual(3);
+  });
+
   it.each(COLOR_NAMES)("everything can be read in %s", (color) => {
     const theme = THEMES[mode][color];
     const weak = PAIRS.flatMap(([text, grounds]) =>

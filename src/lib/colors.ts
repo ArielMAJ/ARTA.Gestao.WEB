@@ -103,3 +103,9 @@ export const THEMES = {
     COLOR_NAMES.map((color) => [color, build("dark", color)])
   ) as Record<Color, Theme>,
 };
+
+/** Of the glass menu, and how much of it isn't see-through: words are read over any page */
+export const GLASS = {
+  light: { color: "#FAFBFC", opacity: 0.8 },
+  dark: { color: "#242B33", opacity: 0.84 },
+};

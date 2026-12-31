@@ -1,5 +1,6 @@
 import { Platform, useColorScheme, useWindowDimensions } from "react-native";
 import { createContext, useContext } from "react";
+import { menuWidth } from "./side-menu";
 import { type Color, THEMES, type Theme } from "./colors";
 import { createPreference } from "./preference";
 
@@ -76,8 +77,10 @@ export const useIsWide = (): boolean => useWindowDimensions().width >= WIDE;
 
 /** The width that a page has, without the menu on the side */
 export const MENU_WIDTH = 236;
-export const useRoom = (): number =>
-  useWindowDimensions().width - (useIsWide() ? MENU_WIDTH : 0);
+export const useRoom = (): number => {
+  const menu = menuWidth.use() ?? MENU_WIDTH;
+  return useWindowDimensions().width - (useIsWide() ? menu : 0);
+};
 
 /** Height of buttons and fields: fingers need more than a mouse. */
 export const useControlHeight = (): number => (useIsWide() ? 36 : 44);

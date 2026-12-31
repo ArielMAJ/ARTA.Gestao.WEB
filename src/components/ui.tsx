@@ -29,6 +29,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ApiError } from "@/lib/api";
+import { useBarHeight, useBarRoom, useIsUnderBar } from "@/lib/bar";
 import { clock } from "@/lib/email-wait";
 import {
   RADIUS,
@@ -1565,7 +1566,8 @@ export function Screen({
   tip?: Term;
   subtitle?: string;
   actions?: ReactNode;
-  /** What people come here to do. On a phone it stays by the thumb */
+  /** What people come here to do. On a phone it stays by the thumb, or at the top when
+   * the glass bar is there */
   main?: { icon: IconName; label: string; onPress: () => void };
   children: ReactNode;
   /** Stays visible below the content */
@@ -1594,7 +1596,11 @@ export function Screen({
   const around = wide ? (full ? 16 : 28) : 14;
   /** The buttons take the room of the text */
   const isTight = !wide && !!actions && !mark;
-  const floats = main && !wide;
+  // Over the glass bar it would be too high, and one more thing above the assistant
+  const isUnderBar = useIsUnderBar();
+  const isOnTop = main && !wide && isUnderBar;
+  const floats = main && !wide && !isOnTop;
+  const barRoom = useBarRoom();
   return (
     <View style={{ flex: 1, backgroundColor: theme.ground }}>
       <ScrollView
@@ -1623,7 +1629,7 @@ export function Screen({
         contentContainerStyle={{
           padding: around,
           paddingTop: around + insets.top,
-          paddingBottom: upTo || floats ? 84 : 28,
+          paddingBottom: (upTo || floats ? 84 : 28) + barRoom,
           alignItems: "center",
           flexGrow: fills ? 1 : undefined,
         }}
@@ -1663,9 +1669,10 @@ export function Screen({
               </Label>
               {subtitle && !isTight && <Text tone="muted">{subtitle}</Text>}
             </View>
-            {(actions || (main && wide)) && (
+            {(actions || isOnTop || (main && wide)) && (
               <Row wrap gap={6}>
                 {actions}
+                {isOnTop && <View style={{ width: ROUND, height: ROUND }} />}
                 {main && wide && <Button kind="main" {...main} />}
               </Row>
             )}
@@ -1682,6 +1689,18 @@ export function Screen({
             page.current?.scrollTo({ y: upTo.y - 44, animated: true })
           }
         />
+      )}
+      {isOnTop && (
+        // It stays there while the page goes under it
+        <View
+          style={{
+            position: "absolute",
+            top: around + insets.top,
+            right: around,
+          }}
+        >
+          <RoundButton {...main} />
+        </View>
       )}
       {floats && (
         <View
@@ -1701,6 +1720,40 @@ export function Screen({
       )}
       {footer}
     </View>
+  );
+}
+
+const ROUND = 44;
+
+/** The same, where there is only room for its icon. */
+function RoundButton({
+  icon,
+  label,
+  onPress,
+}: {
+  icon: IconName;
+  label: string;
+  onPress: () => void;
+}) {
+  const theme = useTheme();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={onPress}
+      style={({ pressed }) => ({
+        width: ROUND,
+        height: ROUND,
+        alignItems: "center",
+        justifyContent: "center",
+        borderRadius: ROUND / 2,
+        backgroundColor: theme.fill,
+        opacity: pressed ? 0.85 : 1,
+        boxShadow: "0 2px 10px rgba(12, 18, 24, 0.2)",
+      })}
+    >
+      <Icon name={icon} size={22} color={theme.onFill} />
+    </Pressable>
   );
 }
 
@@ -1753,13 +1806,14 @@ function UpButton({
 }) {
   const theme = useTheme();
   const shown = useSmooth(open ? 1 : 0);
+  const barHeight = useBarHeight();
   return (
     <Animated.View
       pointerEvents={open ? "box-none" : "none"}
       aria-hidden={!open}
       style={{
         position: "absolute",
-        bottom: 14,
+        bottom: 14 + barHeight,
         left: 0,
         right: 0,
         alignItems: "center",

@@ -77,6 +77,7 @@ export default function Assistant() {
     if (voice.isRecording) return;
     open(null);
     if (wish === "talk") void voice.record();
+    if (wish === "photo") void voice.pick("camera");
   }, [wish]); // eslint-disable-line
   useEffect(
     () => keepEnd(list.current?.getScrollableNode?.()),

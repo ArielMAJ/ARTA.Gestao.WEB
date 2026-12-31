@@ -39,7 +39,13 @@ export interface Invitation {
 }
 
 export type FeatureKey =
-  "emails" | "ai-assistant" | "mcp" | "plans" | "support" | "devices";
+  | "emails"
+  | "ai-assistant"
+  | "mcp"
+  | "plans"
+  | "support"
+  | "devices"
+  | "glass-bar";
 
 export interface Visit {
   by: string;
