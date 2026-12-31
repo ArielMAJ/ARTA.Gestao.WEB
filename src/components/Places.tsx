@@ -1,7 +1,8 @@
 import { router } from "expo-router";
 import { Pressable, View } from "react-native";
 import { useRights } from "@/lib/company";
-import { useMe } from "@/lib/me";
+import { usePlan } from "@/lib/data";
+import { useFeature, useMe } from "@/lib/me";
 import {
   type Area,
   type Section,
@@ -53,6 +54,15 @@ export const useSections = () => sectionsFor(useVisitor());
 export const useHasAssistant = () => useSections().includes("assistant");
 export const useAreas = () => areasFor(useVisitor());
 export const useHasConnections = () => hasConnections(useVisitor());
+
+/** Who pays for the company gets a discount for bringing others, while plans are sold */
+export function useCanRefer(): boolean {
+  const has = useFeature("plans");
+  const { isAdmin } = useRights();
+  const canPay = has && isAdmin;
+  const mode = usePlan(canPay).data?.mode;
+  return canPay && !!mode && mode !== "off";
+}
 
 /** A page or a sheet that opens from another page, with a few words about what is there. */
 export function Entry({

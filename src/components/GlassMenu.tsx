@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Platform, Pressable, View, type ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { GLASS_MENU, menuPreference, menuWidth } from "@/lib/side-menu";
-import { useRights, useWords } from "@/lib/company";
+import { useWords } from "@/lib/company";
 import { useGlass } from "@/lib/glass";
 import { useMe } from "@/lib/me";
 import { hrefOf, sectionOf } from "@/lib/places";
@@ -14,7 +14,7 @@ import { useAdd } from "./Add";
 import { AssistantMark, GlassIcon, type GlassIconName } from "./GlassIcons";
 import { CompanyButton } from "./CompanyButton";
 import { isStill, softPress } from "./motion";
-import { useHasAssistant, useSections } from "./Places";
+import { useCanRefer, useHasAssistant, useSections } from "./Places";
 import { PreferencesBar } from "./Preferences";
 import { Avatar, Icon, Text } from "./ui";
 
@@ -39,8 +39,8 @@ export function GlassMenu() {
   const user = useMe().data;
   const hasAssistant = useHasAssistant();
   const sections = useSections().filter((one) => one !== "assistant");
-  const { openMenu, openAssistant, openInvite } = useAdd();
-  const { changesAll } = useRights();
+  const { openMenu, openAssistant } = useAdd();
+  const canRefer = useCanRefer();
   const current = sectionOf(usePathname());
   const isSmall = menuPreference.use() === "icons";
   const width = isSmall ? GLASS_MENU.icons : GLASS_MENU.open;
@@ -141,15 +141,22 @@ export function GlassMenu() {
             );
           })}
         </View>
-        {changesAll && (
+        {canRefer && (
           <Line
-            label={t("team.invitePeople")}
+            label={t("referrals.title")}
             isSmall={isSmall}
             hasTip={isSmall}
-            onPress={openInvite}
+            isPage
+            isOn={current === "referrals"}
+            mark={mark}
+            onPress={() => router.navigate("/referrals")}
           >
-            <GlassIcon name="invite" size={20} color={theme.ink} />
-            {!isSmall && name(t("team.invitePeople"))}
+            <GlassIcon
+              name="gift"
+              size={20}
+              color={current === "referrals" ? theme.accent : theme.ink}
+            />
+            {!isSmall && name(t("referrals.title"))}
           </Line>
         )}
       </View>
@@ -199,6 +206,7 @@ function Line({
   isSmall,
   hasTip,
   isTab,
+  isPage,
   isOn,
   isExpanded,
   mark,
@@ -210,6 +218,7 @@ function Line({
   isSmall: boolean;
   hasTip: boolean;
   isTab?: boolean;
+  isPage?: boolean;
   isOn?: boolean;
   isExpanded?: boolean;
   /** The color behind it when it is the one that is open */
@@ -223,9 +232,10 @@ function Line({
   return (
     <View style={{ zIndex: isOver ? 1 : 0 }}>
       <Pressable
-        accessibilityRole={isTab ? "tab" : "button"}
+        accessibilityRole={isTab ? "tab" : isPage ? "link" : "button"}
         accessibilityLabel={label}
         aria-selected={isTab ? !!isOn : undefined}
+        aria-current={isPage && isOn ? "page" : undefined}
         aria-expanded={isExpanded}
         onHoverIn={() => setIsOver(true)}
         onHoverOut={() => setIsOver(false)}

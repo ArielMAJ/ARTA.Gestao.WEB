@@ -64,19 +64,18 @@ const DRAWN = {
       {...round}
     />
   ),
-  invite: (color: string) => (
+  gift: (color: string) => (
     <>
-      <Circle cx={9.4} cy={7.4} r={4.2} fill={color} />
       <Path
-        fill={color}
-        d="M1.6 19.4c0-3.9 3.4-6.1 7.8-6.1s7.8 2.2 7.8 6.1c0 .9-.6 1.5-1.5 1.5H3.1c-.9 0-1.5-.6-1.5-1.5z"
-      />
-      <Path
-        d="M19.5 7.4v5M17 9.9h5"
+        d="M12 6.6C10.9 3.3 9.5 2.5 8.3 2.5a2.05 2.05 0 0 0 0 4.1zm0 0c1.1-3.3 2.5-4.1 3.7-4.1a2.05 2.05 0 0 1 0 4.1z"
         fill="none"
         stroke={color}
         strokeWidth={1.8}
         {...round}
+      />
+      <Path
+        fill={color}
+        d="M4.2 7.7h7v4.1H2.7V9.2a1.5 1.5 0 0 1 1.5-1.5zm8.6 0h7a1.5 1.5 0 0 1 1.5 1.5v2.6h-8.5zM4 13.4h7.2v8.1H6.5A2.5 2.5 0 0 1 4 19zm8.8 0H20V19a2.5 2.5 0 0 1-2.5 2.5h-4.7z"
       />
     </>
   ),

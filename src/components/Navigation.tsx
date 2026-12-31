@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Animated, Platform, Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useRights, useWords } from "@/lib/company";
+import { useWords } from "@/lib/company";
 import { useFeature, useMe } from "@/lib/me";
 import { MORE, hrefOf, sectionOf } from "@/lib/places";
 import { useSession } from "@/lib/session";
@@ -15,7 +15,13 @@ import { CompanyButton } from "./CompanyButton";
 import { GlassBar } from "./GlassBar";
 import { GlassMenu } from "./GlassMenu";
 import { softPress, useSmooth } from "./motion";
-import { IN_BAR, SECTION_ICONS, useHasAssistant, useSections } from "./Places";
+import {
+  IN_BAR,
+  SECTION_ICONS,
+  useCanRefer,
+  useHasAssistant,
+  useSections,
+} from "./Places";
 import { NewsDot, useHasNews } from "./SupportNews";
 import { PreferencesBar } from "./Preferences";
 import { Avatar, Button, Icon, type IconName, Text } from "./ui";
@@ -37,8 +43,8 @@ function SideMenu() {
   const hasAssistant = useHasAssistant();
   // Its button is over the others
   const sections = useSections().filter((one) => one !== "assistant");
-  const { openMenu, openAssistant, openInvite } = useAdd();
-  const { changesAll } = useRights();
+  const { openMenu, openAssistant } = useAdd();
+  const canRefer = useCanRefer();
   const current = sectionOf(usePathname());
   const cell = (isOn: boolean) => [
     {
@@ -101,16 +107,28 @@ function SideMenu() {
             );
           })}
         </View>
-        {changesAll && (
+        {canRefer && (
           <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t("team.invitePeople")}
-            onPress={openInvite}
-            style={({ pressed }) => line(pressed)}
+            accessibilityRole="link"
+            accessibilityLabel={t("referrals.title")}
+            aria-current={current === "referrals" ? "page" : undefined}
+            onPress={() => router.navigate("/referrals")}
+            style={({ pressed }) => line(current === "referrals" || pressed)}
           >
-            <Icon name="user-plus" size={18} color={theme.onSideQuiet} />
-            <Text kind="strong" style={{ flex: 1, color: theme.onSideQuiet }}>
-              {t("team.invitePeople")}
+            <Icon
+              name="gift"
+              size={18}
+              color={current === "referrals" ? theme.onSide : theme.onSideQuiet}
+            />
+            <Text
+              kind="strong"
+              style={{
+                flex: 1,
+                color:
+                  current === "referrals" ? theme.onSide : theme.onSideQuiet,
+              }}
+            >
+              {t("referrals.title")}
             </Text>
           </Pressable>
         )}

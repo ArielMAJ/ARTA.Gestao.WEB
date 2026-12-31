@@ -1,13 +1,18 @@
 import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
-import { useCompany, useRights, useWords } from "@/lib/company";
+import { useWords } from "@/lib/company";
 import { Pressable, View } from "react-native";
 import { AboutLink } from "@/components/About";
 import { CompanyAreas } from "@/components/CompanyAreas";
 import { CompanyButton } from "@/components/CompanyButton";
-import { useAdd } from "@/components/Add";
 import { InstallLine } from "@/components/Install";
-import { IN_BAR, Entry, SECTION_ICONS, useSections } from "@/components/Places";
+import {
+  IN_BAR,
+  Entry,
+  SECTION_ICONS,
+  useCanRefer,
+  useSections,
+} from "@/components/Places";
 import { PreferencesBar } from "@/components/Preferences";
 import { Avatar, Button, Icon, Panel, Screen, Text } from "@/components/ui";
 import { useMe } from "@/lib/me";
@@ -24,9 +29,7 @@ export default function More() {
   const words = useWords();
   const theme = useTheme();
   const { logout } = useSession();
-  const { openInvite } = useAdd();
-  const { changesAll } = useRights();
-  const { name: company } = useCompany();
+  const canRefer = useCanRefer();
   const user = useMe().data;
   const others = useSections()
     .slice(IN_BAR)
@@ -34,13 +37,13 @@ export default function More() {
     .filter((section) => section !== "company" && section !== "assistant");
   return (
     <Screen title={t("nav.more")} top={<CompanyButton />}>
-      {changesAll && (
+      {canRefer && (
         <Panel style={{ paddingVertical: 6 }}>
           <Entry
-            icon="user-plus"
-            name={t("team.invitePeople")}
-            text={t("team.inviteTo", { company })}
-            onPress={openInvite}
+            href="/referrals"
+            icon="gift"
+            name={t("referrals.title")}
+            text={t("plans.inviteText")}
           />
         </Panel>
       )}
