@@ -656,9 +656,7 @@
     "share": "Send",
     "shareText": "You have been invited to access {{company}}. Use the link to accept the invitation:",
     "again": "Send a new link to {{email}}",
-    "since": "Member since {{joined}}. Last access: {{seen}}",
-    "invitePeople": "Invite people",
-    "inviteTo": "To the team of {{company}}"
+    "since": "Member since {{joined}}. Last access: {{seen}}"
   },
   "credits": {
     "left_one": "{{count}} credit left",
