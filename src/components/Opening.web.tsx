@@ -1,4 +1,5 @@
 import { useLayoutEffect } from "react";
+import { paintBar } from "@/lib/theme";
 
 /** So that it doesn't blink when one part of the app waits right after another */
 const BETWEEN_MS = 80;
@@ -15,10 +16,13 @@ export function Opening() {
     waiting += 1;
     clearTimeout(leaving);
     mark?.classList.remove("gone");
+    paintBar();
     return () => {
       waiting -= 1;
       leaving = setTimeout(() => {
-        if (!waiting) mark?.classList.add("gone");
+        if (waiting) return;
+        mark?.classList.add("gone");
+        paintBar();
       }, BETWEEN_MS);
     };
   }, []);

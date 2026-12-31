@@ -10,6 +10,8 @@ const storage = () => {
   };
 };
 const root = { dataset: {} as { mode?: string } };
+const bar = { content: "" };
+const home = { isOpen: false };
 const place = { href: "https://app.test/login" };
 
 /** What runs before the page is drawn */
@@ -23,14 +25,17 @@ beforeAll(() => {
   const browser = {
     localStorage: storage(),
     sessionStorage: storage(),
-    document: { documentElement: root },
+    document: { documentElement: root, querySelector: () => bar },
+    addEventListener: () => undefined,
     location: place,
     history: {
       state: null,
       replaceState: (_: unknown, __: string, address: URL) =>
         void (place.href = address.href),
     },
-    matchMedia: () => ({ matches: false }),
+    matchMedia: (what: string) => ({
+      matches: home.isOpen && what.includes("standalone"),
+    }),
     navigator: { userAgent: "", platform: "", maxTouchPoints: 0 },
   };
   for (const [name, value] of Object.entries(browser))
@@ -49,4 +54,17 @@ it("opens as another website asks, only in this visit", async () => {
 
   await settings.save("gestao.theme", "light");
   expect(await settings.read("gestao.theme")).toBe("light");
+});
+
+it("the bar of the phone has the color of what is under it since the beginning", () => {
+  root.dataset = {};
+  start();
+  expect(bar.content).toBe("#eff2f5");
+  place.href += "&theme=dark";
+  start();
+  expect(bar.content).toBe("#10151b");
+  // From the home screen, it goes on from the picture that the phone shows
+  home.isOpen = true;
+  start();
+  expect(bar.content).toBe("#10243f");
 });

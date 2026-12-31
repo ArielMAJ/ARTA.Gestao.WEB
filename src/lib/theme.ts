@@ -46,6 +46,29 @@ export function paintBrowser(mode: Mode): void {
   document.documentElement.dataset.mode = mode;
   document.documentElement.style.colorScheme = mode;
   document.body.style.backgroundColor = THEMES[mode].blue.ground;
+  ground = THEMES[mode].blue.ground;
+  paintBar();
+}
+
+/** The color of the first moment, when it is opened from the home screen */
+const OPENING = "#10243f";
+const isOpening = (): boolean =>
+  matchMedia("(display-mode: standalone)").matches &&
+  !!document.querySelector("#opening:not(.gone)");
+
+let ground = "";
+let onTop: string | null = null;
+
+/**
+ * The bar with the time and the battery, in the color of what is under it: the one of a
+ * page that says it, or the one of every page.
+ */
+export function paintBar(color: string | null = onTop): void {
+  if (Platform.OS !== "web") return;
+  onTop = color;
+  document
+    .querySelector("meta[name=theme-color]")
+    ?.setAttribute("content", isOpening() ? OPENING : (onTop ?? ground));
 }
 
 export const WIDE = 900;
