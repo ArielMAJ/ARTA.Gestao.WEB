@@ -657,9 +657,7 @@
     "share": "Enviar",
     "shareText": "Você foi convidado a acessar {{company}}. Utilize o link para aceitar o convite:",
     "again": "Enviar novo link para {{email}}",
-    "since": "Membro desde {{joined}}. Último acesso: {{seen}}",
-    "invitePeople": "Convidar pessoas",
-    "inviteTo": "Para a equipe de {{company}}"
+    "since": "Membro desde {{joined}}. Último acesso: {{seen}}"
   },
   "credits": {
     "left_zero": "Sem créditos",

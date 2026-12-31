@@ -80,7 +80,10 @@ export function sectionsFor(visitor: Visitor): Section[] {
 export const hasConnections = ({ features }: Visitor): boolean =>
   features.includes("mcp");
 
-const OWNERS: Record<string, Section | "account"> = {
+/** What the menu marks: its sections, and what is in it besides them */
+export type Marked = Section | "account" | "referrals";
+
+const OWNERS: Record<string, Marked> = {
   "": "home",
   services: "services",
   expenses: "expenses",
@@ -94,7 +97,7 @@ const OWNERS: Record<string, Section | "account"> = {
   plan: "company",
   plans: "company",
   credits: "company",
-  referrals: "company",
+  referrals: "referrals",
   deleted: "company",
   account: "account",
   connections: "account",
@@ -102,7 +105,7 @@ const OWNERS: Record<string, Section | "account"> = {
 };
 
 /** What is marked in the menu while a page is open. Null in the ones that are in nothing. */
-export const sectionOf = (path: string): Section | "account" | null =>
+export const sectionOf = (path: string): Marked | null =>
   OWNERS[path.split("/")[1] ?? ""] ?? null;
 
 /** The menu of a phone. With the one on the side, what is in it is not inside of a page */
@@ -117,11 +120,11 @@ const PARENTS: [RegExp, string][] = [
   [/^\/settings\/forms\/./, "/settings/forms"],
   [/^\/settings\/./, "/settings"],
   [/^\/(partners|team|history|usage|plan|deleted)$/, "/settings"],
-  [/^\/(plans|referrals)$/, "/plan"],
+  [/^\/plans$/, "/plan"],
   [/^\/plans\/./, "/plans"],
   [/^\/credits$/, "/usage"],
   [/^\/(connections|devices)$/, "/account"],
-  [/^\/(settings|support|account)$/, MORE],
+  [/^\/(settings|support|account|referrals)$/, MORE],
   // Opened from any page, by the button in the middle
   [/^\/assistant$/, "/"],
 ];

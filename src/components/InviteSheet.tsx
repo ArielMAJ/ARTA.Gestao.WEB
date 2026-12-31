@@ -52,13 +52,13 @@ export function InviteSheet({
   }, [again, mutate]);
   if (again.email && !done && !invite.error) {
     return (
-      <Sheet open title={t("team.invitePeople")} onClose={onClose}>
+      <Sheet open title={t("team.invite")} onClose={onClose}>
         <Loading label={t("common.loading")} />
       </Sheet>
     );
   }
   return (
-    <Sheet open title={t("team.invitePeople")} onClose={onClose}>
+    <Sheet open title={t("team.invite")} onClose={onClose}>
       {done ? (
         <>
           <Text>
