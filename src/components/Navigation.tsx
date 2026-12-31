@@ -28,9 +28,10 @@ import { Avatar, Button, Icon, type IconName, Text } from "./ui";
 
 export function Navigation() {
   const wide = useIsWide();
-  const isGlass = useFeature("glass-bar");
-  if (isGlass) return wide ? <GlassMenu /> : <GlassBar />;
-  return wide ? <SideMenu /> : <BottomBar />;
+  const hasGlassBar = useFeature("glass-bar");
+  const hasGlassMenu = useFeature("glass-menu");
+  if (wide) return hasGlassMenu ? <GlassMenu /> : <SideMenu />;
+  return hasGlassBar ? <GlassBar /> : <BottomBar />;
 }
 
 function SideMenu() {
