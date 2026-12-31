@@ -1,11 +1,13 @@
 import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
-import { useWords } from "@/lib/company";
+import { useCompany, useRights, useWords } from "@/lib/company";
 import { Pressable, View } from "react-native";
 import { AboutLink } from "@/components/About";
 import { CompanyAreas } from "@/components/CompanyAreas";
 import { CompanyButton, IN_BAR } from "@/components/Navigation";
-import { SECTION_ICONS, useSections } from "@/components/Places";
+import { useAdd } from "@/components/Add";
+import { InstallLine } from "@/components/Install";
+import { Entry, SECTION_ICONS, useSections } from "@/components/Places";
 import { PreferencesBar } from "@/components/Preferences";
 import { Avatar, Button, Icon, Panel, Screen, Text } from "@/components/ui";
 import { useMe } from "@/lib/me";
@@ -22,6 +24,9 @@ export default function More() {
   const words = useWords();
   const theme = useTheme();
   const { logout } = useSession();
+  const { openInvite } = useAdd();
+  const { changesAll } = useRights();
+  const { name: company } = useCompany();
   const user = useMe().data;
   const others = useSections()
     .slice(IN_BAR)
@@ -29,6 +34,16 @@ export default function More() {
     .filter((section) => section !== "company" && section !== "assistant");
   return (
     <Screen title={t("nav.more")} top={<CompanyButton />}>
+      {changesAll && (
+        <Panel style={{ paddingVertical: 6 }}>
+          <Entry
+            icon="user-plus"
+            name={t("team.invitePeople")}
+            text={t("team.inviteTo", { company })}
+            onPress={openInvite}
+          />
+        </Panel>
+      )}
       {others.length > 0 && (
         <Panel style={{ paddingVertical: 4, gap: 0 }}>
           {others.map((section, index) => (
@@ -61,6 +76,7 @@ export default function More() {
         </Panel>
       )}
       <CompanyAreas role="button" />
+      <InstallLine />
       {user && (
         <Panel style={{ flexDirection: "row", alignItems: "center" }}>
           <Pressable

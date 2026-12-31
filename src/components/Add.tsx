@@ -16,6 +16,7 @@ import { RADIUS, useTheme } from "@/lib/theme";
 import type { Expense } from "@/lib/types";
 import { AiButton } from "./AiButton";
 import { ExpenseSheet } from "./ExpenseForm";
+import { InviteSheet } from "./InviteSheet";
 import { Leaving } from "./motion";
 import { PlaceChatOver } from "./PlaceChat";
 import { useHasAssistant } from "./Places";
@@ -29,6 +30,8 @@ interface Add {
   openService: () => void;
   /** Null for a new one */
   openExpense: (expense: Expense | null) => void;
+  /** Brings someone to the company, over any page */
+  openInvite: () => void;
   /** Where the person is, if the page has something to say. If not, in its own page.
    * Over that one, a new conversation */
   openAssistant: () => void;
@@ -59,6 +62,7 @@ export function useAdd(): Add {
 /** What opens over any page, so that writing something down is never far. */
 export function AddProvider({ children }: { children: ReactNode }) {
   const [menu, setMenu] = useState(false);
+  const [isInviting, setIsInviting] = useState(false);
   const [expense, setExpense] = useState<Expense | "new" | null>(null);
   const [wish, setWish] = useState<Wish | null>(null);
   const [panel, setPanel] = useState<Panel | null>(null);
@@ -80,6 +84,7 @@ export function AddProvider({ children }: { children: ReactNode }) {
         setMenu(false);
         setExpense(one ?? "new");
       },
+      openInvite: () => setIsInviting(true),
       openAssistant: whileOpen(() => {
         const place = top();
         if (isThere.current) setWish("new");
@@ -113,6 +118,9 @@ export function AddProvider({ children }: { children: ReactNode }) {
             onClose={() => setExpense(null)}
           />
         )}
+      </Leaving>
+      <Leaving>
+        {isInviting && <InviteSheet onClose={() => setIsInviting(false)} />}
       </Leaving>
       <PlaceChatOver />
     </AddContext.Provider>

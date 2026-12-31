@@ -657,7 +657,9 @@
     "share": "Enviar",
     "shareText": "Usted fue invitado a acceder a {{company}}. Utilice el enlace para aceptar la invitación:",
     "again": "Enviar un nuevo enlace a {{email}}",
-    "since": "Miembro desde {{joined}}. Último acceso: {{seen}}"
+    "since": "Miembro desde {{joined}}. Último acceso: {{seen}}",
+    "invitePeople": "Invitar personas",
+    "inviteTo": "Al equipo de {{company}}"
   },
   "credits": {
     "left_zero": "Sin créditos",
@@ -1499,5 +1501,32 @@
       "see": "solo ver",
       "change": "ver y modificar"
     }
+  },
+  "devices": {
+    "title": "Dispositivos conectados",
+    "about": "Vea dónde está abierta su cuenta y salga de donde quiera.",
+    "unknown": "¿No reconoce alguno? Cierre su sesión y cambie su contraseña.",
+    "onlyThis": "Su cuenta no está abierta en ningún otro lugar.",
+    "this": "Este dispositivo",
+    "now": "En uso ahora",
+    "used": "Usado {{when}}",
+    "noName": "Dispositivo no identificado",
+    "end": "Salir",
+    "endOf": "Salir de {{name}}",
+    "endOthers": "Salir de los otros dispositivos",
+    "endAll": "Salir de todos, incluido este",
+    "endOthersAsk_one": "¿Salir del otro dispositivo?",
+    "endOthersAsk_other": "¿Salir de los otros {{count}} dispositivos?",
+    "endOthersText": "Pedirán iniciar sesión de nuevo. Este sigue abierto.",
+    "endAllAsk": "¿Salir de todos los dispositivos?",
+    "endAllText": "Todos pedirán iniciar sesión de nuevo, incluido este."
+  },
+  "install": {
+    "title": "Instalar en el celular",
+    "about": "Se abre desde su ícono, en pantalla completa.",
+    "onIphone": "Instalar en el iPhone",
+    "share": "En el navegador, toque Compartir",
+    "add": "Elija Agregar a pantalla de inicio",
+    "done": "Toque Agregar. El ícono aparece junto a sus otras aplicaciones"
   }
 }

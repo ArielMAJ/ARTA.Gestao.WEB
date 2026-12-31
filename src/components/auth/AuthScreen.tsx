@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import {
   KeyboardAvoidingView,
   Platform,
@@ -13,7 +13,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Field, Icon, Text } from "@/components/ui";
 import { Reveal, Swap } from "@/components/motion";
 import { APP_NAME } from "@/lib/about";
-import { font, useIsWide, useTheme } from "@/lib/theme";
+import { font, paintBar, useIsWide, useTheme } from "@/lib/theme";
 import { AppMark } from "@/components/AppMark";
 import { AboutLink } from "@/components/About";
 import { PreferencesBar } from "@/components/Preferences";
@@ -38,6 +38,10 @@ export function AuthScreen({
   const wide = useIsWide();
   const insets = useSafeAreaInsets();
   const screen = useWindowDimensions();
+  useEffect(() => {
+    paintBar(wide ? null : theme.side);
+    return () => paintBar(null);
+  }, [wide, theme.side]);
 
   const form = (
     <View style={{ width: "100%", maxWidth: 400, gap: FORM_GAP }}>

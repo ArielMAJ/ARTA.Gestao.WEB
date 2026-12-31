@@ -166,7 +166,8 @@ function SideMenu() {
   const hasAssistant = useHasAssistant();
   // Its button is over the others
   const sections = useSections().filter((one) => one !== "assistant");
-  const { openMenu, openAssistant } = useAdd();
+  const { openMenu, openAssistant, openInvite } = useAdd();
+  const { changesAll } = useRights();
   const current = sectionOf(usePathname());
   const cell = (isOn: boolean) => [
     {
@@ -174,6 +175,16 @@ function SideMenu() {
       backgroundColor: isOn ? theme.sideCell : "transparent",
     },
     softPress,
+  ];
+  const line = (isOn: boolean) => [
+    {
+      flexDirection: "row" as const,
+      alignItems: "center" as const,
+      gap: 12,
+      minHeight: 44,
+      paddingHorizontal: 12,
+    },
+    cell(isOn),
   ];
   return (
     <View
@@ -197,35 +208,41 @@ function SideMenu() {
           onPress={openMenu}
         />
       )}
-      <View accessibilityRole="tablist" style={{ flex: 1, gap: 4 }}>
-        {sections.map((section) => {
-          const isCurrent = section === current;
-          const color = isCurrent ? theme.onSide : theme.onSideQuiet;
-          return (
-            <Pressable
-              key={section}
-              accessibilityRole="tab"
-              accessibilityLabel={t(`nav.${section}`, words)}
-              aria-selected={isCurrent}
-              onPress={() => router.navigate(hrefOf(section) as "/")}
-              style={({ pressed }) => [
-                {
-                  flexDirection: "row",
-                  alignItems: "center",
-                  gap: 12,
-                  minHeight: 44,
-                  paddingHorizontal: 12,
-                },
-                cell(isCurrent || pressed),
-              ]}
-            >
-              <Icon name={SECTION_ICONS[section]} size={18} color={color} />
-              <Text kind="strong" style={{ flex: 1, color }}>
-                {t(`nav.${section}`, words)}
-              </Text>
-            </Pressable>
-          );
-        })}
+      <View style={{ flex: 1, gap: 4 }}>
+        <View accessibilityRole="tablist" style={{ gap: 4 }}>
+          {sections.map((section) => {
+            const isCurrent = section === current;
+            const color = isCurrent ? theme.onSide : theme.onSideQuiet;
+            return (
+              <Pressable
+                key={section}
+                accessibilityRole="tab"
+                accessibilityLabel={t(`nav.${section}`, words)}
+                aria-selected={isCurrent}
+                onPress={() => router.navigate(hrefOf(section) as "/")}
+                style={({ pressed }) => line(isCurrent || pressed)}
+              >
+                <Icon name={SECTION_ICONS[section]} size={18} color={color} />
+                <Text kind="strong" style={{ flex: 1, color }}>
+                  {t(`nav.${section}`, words)}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
+        {changesAll && (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t("team.invitePeople")}
+            onPress={openInvite}
+            style={({ pressed }) => line(pressed)}
+          >
+            <Icon name="user-plus" size={18} color={theme.onSideQuiet} />
+            <Text kind="strong" style={{ flex: 1, color: theme.onSideQuiet }}>
+              {t("team.invitePeople")}
+            </Text>
+          </Pressable>
+        )}
       </View>
       <View
         style={{
