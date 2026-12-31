@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { resizesPage } from "./resizes-page";
 import { useVisibleArea } from "./visible-area";
 
 /** Less than this is a bar of the browser, and not a keyboard */
@@ -91,8 +92,29 @@ export function useFocusInSight(): void {
 }
 
 /** With the keyboard, `innerHeight` of an iPhone can get smaller too. This one doesn't */
-const pageHeight = () =>
+const heightNow = () =>
   Math.max(document.documentElement.clientHeight, window.innerHeight);
+/** Of an Android, before the keyboard took a part of the page */
+let whole = { width: 0, height: 0 };
+if (resizesPage) {
+  const keep = () => {
+    const height = heightNow();
+    const isWriting = document.activeElement?.matches(
+      "input, textarea, [contenteditable]"
+    );
+    // Turning the phone or sharing the screen with another app isn't a keyboard
+    if (
+      !isWriting ||
+      window.innerWidth !== whole.width ||
+      height > whole.height
+    ) {
+      whole = { width: window.innerWidth, height };
+    }
+  };
+  keep();
+  window.addEventListener("resize", keep);
+}
+const pageHeight = () => Math.max(heightNow(), whole.height);
 export const isKeyboard = (seen: number): boolean =>
   pageHeight() - seen > KEYBOARD_PX;
 
