@@ -26,13 +26,18 @@ import { PlaceChatBeside } from "@/components/PlaceChat";
 import { PlacesProvider } from "@/lib/place";
 import { ChatsProvider } from "@/lib/chats";
 import { useCompanies } from "@/lib/company";
-import { useKeyboardArea } from "@/lib/in-sight";
+import { resizesPage, useKeyboardArea } from "@/lib/in-sight";
 import { useMe } from "@/lib/me";
 import { returnTo } from "@/lib/return-to";
 import { useSession } from "@/lib/session";
 import { useIsWide } from "@/lib/theme";
 import { tokenStorage } from "@/lib/token-storage";
-import { takePlace, useCovered, useIsTyping } from "@/lib/typing";
+import {
+  slideWithPage,
+  takePlace,
+  useCovered,
+  useIsTyping,
+} from "@/lib/typing";
 import { useVisits } from "@/lib/way-back";
 import { useTranslation } from "react-i18next";
 
@@ -98,6 +103,11 @@ function Pages({ hasMenu }: { hasMenu: boolean }) {
     if (covered && !wasCovered.current) takePlace(page.current, covered);
     wasCovered.current = !!covered;
   }, [covered]);
+  const wasTyping = useRef(isTyping);
+  useLayoutEffect(() => {
+    if (wasTyping.current !== isTyping) slideWithPage();
+    wasTyping.current = isTyping;
+  }, [isTyping]);
   return (
     <ChatsProvider>
       <PlacesProvider>
@@ -117,7 +127,10 @@ function Pages({ hasMenu }: { hasMenu: boolean }) {
                         top: 0,
                         bottom: covered - (isMenuAway ? menu : 0),
                       },
-                      !isStill() && !takesPlace && softBottom(isTyping),
+                      !isStill() &&
+                        !takesPlace &&
+                        !resizesPage &&
+                        softBottom(isTyping),
                     ]
                   : area
                     ? { position: "absolute", left: 0, right: 0, ...area }

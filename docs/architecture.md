@@ -36,7 +36,8 @@ back to its size or to close. A list inside scrolls first, and only moves the sh
 
 **The message goes up with the keyboard in one movement** (`lib/typing`). An iPhone moves the whole page by itself when a
 field is chosen, so the page only waits. After that it takes the size that is left and undoes what the phone moved, in
-the same frame.
+the same frame. An Android makes the page smaller by itself, once its keyboard is open (`interactive-widget` in
+`public/index.html`). There, everything takes its new place in that moment, and slides to it from where it was.
 
 **On a phone, the pages of the menu are side by side** (`components/Track`): pressing the menu or dragging with a
 finger slides from one to the other. Their routes only say which one is open, and `pages/` has what they show. Only the
