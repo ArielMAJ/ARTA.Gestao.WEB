@@ -44,14 +44,15 @@ finger slides from one to the other. Their routes only say which one is open, an
 page that is open, and the one that comes in or goes out, are drawn. Each one keeps its own address and parameters while
 it moves (`lib/page`).
 
-**The glass bar** (behind the flag `glass-bar`) is another menu, over the pages instead of under them. On a phone,
-`components/GlassBar` has the assistant in a row of its own and the pages under it. A finger along it takes the pages with it:
+**The glass menus** are two others, each one behind its flag. On a phone (`glass-bar`) it is over the pages instead of
+under them: `components/GlassBar` has the assistant in a row of its own and the pages under it. A finger along it takes the pages with it:
 `lib/bar` is where the bar and `Track` tell each other where they are. It gets small going down a page and comes back going
 up (`afterScroll`), and begins small in a page inside of another one, where the buttons of that page are. What floats or sticks
-to the end of a page asks `useBarHeight` how much is covered, and the page itself leaves `useBarRoom` at its end. The button of a page, such as "New service", is at the top of it instead of over the bar. On a computer,
-`components/GlassMenu` can have only the icons, which is kept in that browser. The icons of both are ours, in
-`components/GlassIcons`. Who asks the device for less transparency or less movement gets it. Without the flag, the menu is
-`Navigation` as it was.
+to the end of a page asks `useBarHeight` how much is covered, and the page itself leaves `useBarRoom` at its end. The button of a page, such as "New service", is at the top of it instead of over the bar. While a finger drags the
+bar, the pages change place and move in the same frame (`lib/at-once`), and the ones already seen stay drawn. On a computer
+(`glass-menu`), `components/GlassMenu` can have only the icons, which is kept in that browser. The icons of both are ours, in
+`components/GlassIcons`. Who asks the device for less transparency or less movement gets it. Without its flag, each
+menu is as it was, in `Navigation`.
 
 **It can be on the home screen of a phone.** `public/manifest.json` and the links in `public/index.html` have its icon and
 its first picture for each phone, which `scripts/icons.mjs` draws. The page goes to the edges of the screen

@@ -45,7 +45,8 @@ export type FeatureKey =
   | "plans"
   | "support"
   | "devices"
-  | "glass-bar";
+  | "glass-bar"
+  | "glass-menu";
 
 export interface Visit {
   by: string;
