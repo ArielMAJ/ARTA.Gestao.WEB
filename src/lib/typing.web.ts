@@ -1,5 +1,6 @@
 import { useEffect, useRef, useSyncExternalStore } from "react";
-import { isKeyboard, resizesPage, useKeyboardArea } from "./in-sight";
+import { isKeyboard, useKeyboardArea } from "./in-sight";
+import { resizesPage } from "./resizes-page";
 
 /**
  * When a field is chosen, an iPhone moves the whole page up together with the keyboard, and

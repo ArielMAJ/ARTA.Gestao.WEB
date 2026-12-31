@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { resizesPage } from "./resizes-page";
 import { useVisibleArea } from "./visible-area";
 
 /** Less than this is a bar of the browser, and not a keyboard */
@@ -89,12 +90,6 @@ export function useFocusInSight(): void {
     };
   }, []);
 }
-
-/**
- * An iPhone moves the whole page up with the keyboard. An Android makes the page smaller,
- * as `public/index.html` asks, and nothing has to be moved back.
- */
-export const resizesPage = /Android/.test(globalThis.navigator?.userAgent);
 
 /** With the keyboard, `innerHeight` of an iPhone can get smaller too. This one doesn't */
 const heightNow = () =>
