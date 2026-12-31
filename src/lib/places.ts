@@ -102,6 +102,7 @@ const OWNERS: Record<string, Marked> = {
   account: "account",
   connections: "account",
   devices: "account",
+  passkeys: "account",
 };
 
 /** What is marked in the menu while a page is open. Null in the ones that are in nothing. */
@@ -123,7 +124,7 @@ const PARENTS: [RegExp, string][] = [
   [/^\/plans$/, "/plan"],
   [/^\/plans\/./, "/plans"],
   [/^\/credits$/, "/usage"],
-  [/^\/(connections|devices)$/, "/account"],
+  [/^\/(connections|devices|passkeys)$/, "/account"],
   [/^\/(settings|support|account|referrals)$/, MORE],
   // Opened from any page, by the button in the middle
   [/^\/assistant$/, "/"],

@@ -13,6 +13,7 @@ import {
   AskForAccount,
   canAskForAccount,
 } from "@/components/auth/AskForAccount";
+import { KeyButton } from "@/components/auth/KeyButton";
 import { ModeSwitch, type Mode } from "@/components/auth/ModeSwitch";
 import { PasswordRules } from "@/components/auth/PasswordRules";
 import { ProviderButton } from "@/components/auth/ProviderButton";
@@ -21,6 +22,8 @@ import { Button, Notice, Text } from "@/components/ui";
 import { ApiError } from "@/lib/api";
 import { useLoginMethods, useProviders } from "@/lib/login-methods";
 import { useSomeHave } from "@/lib/me";
+import { deviceKey } from "@/lib/device-key";
+import { offer, useCanLogInWithKey, useLogInWithKey } from "@/lib/passkeys";
 import { isGoodPassword } from "@/lib/password";
 import { NAMES } from "@/lib/providers";
 import { returnTo } from "@/lib/return-to";
@@ -48,10 +51,14 @@ export default function Login() {
   const methods = useLoginMethods();
   const providers = useProviders();
   const hasOthers = providers.length > 0;
+  const canUseKey = useCanLogInWithKey();
+  const withKey = useLogInWithKey();
   // Until it is known, it is what there almost always is
   const withPassword = !hasOthers || !!methods?.password;
   const canRegister = methods?.registration !== "nobody";
   const registering = mode === "register" && canRegister;
+  // It opens an account that exists, and doesn't create one
+  const hasKey = canUseKey && !registering;
   const isFull = registering && methods?.registration === "full";
   const isByInvitation = registering && methods?.registration === "list";
 
@@ -76,7 +83,10 @@ export default function Login() {
     setError(null);
     try {
       if (registering) await session.register(name, email, password);
-      else await session.login(email, password);
+      else {
+        offer.loggedIn();
+        await session.login(email, password);
+      }
     } catch (problem) {
       if (problem instanceof ApiError && problem.code === "ACCOUNT_CREATED") {
         setMode("login");
@@ -152,13 +162,24 @@ export default function Login() {
           onPress={submit}
         />
       </Reveal>
-      <Reveal open={hasOthers} gap={FORM_GAP}>
-        {hasOthers && (
+      <Failed error={withKey.error} />
+      <Reveal open={hasOthers || hasKey} gap={FORM_GAP}>
+        {(hasOthers || hasKey) && (
           <View style={{ gap: 10 }}>
             {withPassword && (
               <Text tone="muted" style={{ textAlign: "center" }}>
                 {t("arta.or")}
               </Text>
+            )}
+            {hasKey && (
+              <KeyButton
+                roomy
+                label={t(
+                  `passkeys.logIn.${deviceKey.kind()}` as "passkeys.logIn.iphone"
+                )}
+                busy={withKey.isPending}
+                onPress={() => withKey.mutate()}
+              />
             )}
             {providers.map(({ provider, login }) => (
               <ProviderButton

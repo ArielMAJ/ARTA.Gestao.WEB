@@ -183,6 +183,23 @@ refuses what the visit can't do. In the history of the company it is "ARTA suppo
 list with the logins themselves: the device, an approximate place and the last use. From there the person ends one, the
 others or all of them. Who opens the app as a user doesn't have it.
 
+**A face, a finger or the code of a device** instead of a password (passkeys) is behind the flag `passkeys`. `lib/device-key.web.ts`
+is the only place that talks with the browser, which opens its own window: this app never draws a QR code or sees a face.
+`lib/passkeys.ts` asks the API what to sign and sends the answer, and ARTA.SSO checks it.
+
+- **The login page** doesn't know who is there. `/auth/methods` says if everyone has it or only some people. With some, the
+  button is only where the last person who logged in has it, which is kept in that browser.
+- **`PasskeyOffer`** asks once in each browser for each account, right after a login, and only if the device has its own way
+  of knowing who is there.
+- **`app/(app)/passkeys.tsx`**, from "My account", has the list, to add and to remove. Which one is of this browser is only
+  known by the browser.
+- **`ConfirmIt`** shows when the server says `CONFIRM_FIRST`: the login isn't of the last 10 minutes, and what comes next would
+  take the account from its owner. Adding a passkey and `ChangePassword` need it. With the flag off, the password is changed
+  by an email, as before.
+
+It isn't offered in a frame of another site, or in the phone apps yet. A passkey belongs to the address of the site: in
+another domain, each person has to turn it on again.
+
 Who takes care of the platform has nothing here: it is all in ARTA.Backoffice.
 
 ## 5. Asking for help

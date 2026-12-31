@@ -23,6 +23,7 @@ import { Navigation } from "@/components/Navigation";
 import { SolvedNotice } from "@/components/Support";
 import { Track } from "@/components/Track";
 import { Opening } from "@/components/Opening";
+import { PasskeyOffer } from "@/components/PasskeyOffer";
 import { isStill, softBottom, softOpacity } from "@/components/motion";
 import { Button, Notice } from "@/components/ui";
 import { PlaceChatBeside } from "@/components/PlaceChat";
@@ -198,6 +199,7 @@ function Pages({ hasMenu }: { hasMenu: boolean }) {
               </BarContext>
               {wide && hasMenu && <PlaceChatBeside />}
               <LimitSheet />
+              <PasskeyOffer />
               <SolvedNotice />
             </View>
           </View>

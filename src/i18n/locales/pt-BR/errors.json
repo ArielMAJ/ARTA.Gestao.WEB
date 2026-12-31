@@ -98,5 +98,9 @@
   "TRIAL_USED": "O teste gratuito já foi utilizado. Confira a cobrança de hoje antes de continuar.",
   "COMPANY_NEEDS_PLAN": "É necessário escolher um plano para continuar.",
   "PLAN_ENDED": "Plano encerrado. Escolha um plano para continuar.",
-  "KIND_NEEDS_PLAN": "O uso gratuito inclui um espaço pessoal e uma empresa por pessoa. Para mudar o tipo, escolha um plano."
+  "KIND_NEEDS_PLAN": "O uso gratuito inclui um espaço pessoal e uma empresa por pessoa. Para mudar o tipo, escolha um plano.",
+  "PASSKEY_REFUSED": "Não foi possível confirmar por este aparelho. Use outra forma de acesso.",
+  "PASSKEY_KNOWN": "Este acesso já está ativado neste aparelho.",
+  "TOO_MANY_PASSKEYS": "O limite de aparelhos foi atingido. Remova um para ativar outro.",
+  "CONFIRM_FIRST": "Confirme que é você para continuar."
 }
