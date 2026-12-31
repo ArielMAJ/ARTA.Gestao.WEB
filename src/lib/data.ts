@@ -8,6 +8,7 @@ import {
 } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import type { ApiError, Request } from "./api";
+import { askAgain } from "./ask-again";
 import { useCompanies, useCompany } from "./company";
 import { useSession } from "./session";
 import { nextOf, onlyOnce } from "./parts";
@@ -90,7 +91,7 @@ export function useChange<Input, Output = void>(
           (all) => all && [...all.filter((one) => one.id !== saved.id), saved]
         );
       }
-      void queries.invalidateQueries({ queryKey: ["company", id] });
+      void askAgain(queries, ["company", id]);
     },
     // Someone else of the company may have used the last ones, or the trial
     onError: () => {
