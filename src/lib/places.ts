@@ -98,6 +98,7 @@ const OWNERS: Record<string, Section | "account"> = {
   deleted: "company",
   account: "account",
   connections: "account",
+  devices: "account",
 };
 
 /** What is marked in the menu while a page is open. Null in the ones that are in nothing. */
@@ -119,7 +120,7 @@ const PARENTS: [RegExp, string][] = [
   [/^\/(plans|referrals)$/, "/plan"],
   [/^\/plans\/./, "/plans"],
   [/^\/credits$/, "/usage"],
-  [/^\/connections$/, "/account"],
+  [/^\/(connections|devices)$/, "/account"],
   [/^\/(settings|support|account)$/, MORE],
   // Opened from any page, by the button in the middle
   [/^\/assistant$/, "/"],

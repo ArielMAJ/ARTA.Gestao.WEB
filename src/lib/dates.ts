@@ -183,7 +183,9 @@ export const sameDay = (iso: string, now = new Date()): string =>
 /** In the middle of a sentence, always with the time */
 export const saidAt = (iso: string, now = new Date()): string => {
   const day = dayName(iso, now);
-  return `${day[0].toLowerCase()}${day.slice(1)}, ${timeOf(iso)}`;
+  // "Hoje", but not "December 20"
+  const said = isRecent(iso, now) ? day[0].toLowerCase() + day.slice(1) : day;
+  return `${said}, ${timeOf(iso)}`;
 };
 
 /** Something of another day, or the first thing */

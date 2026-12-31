@@ -51,24 +51,29 @@ export const useHasAssistant = () => useSections().includes("assistant");
 export const useAreas = () => areasFor(useVisitor());
 export const useHasConnections = () => hasConnections(useVisitor());
 
-/** A page that opens from another one, with a few words about what is there. */
+/** A page or a sheet that opens from another page, with a few words about what is there. */
 export function Entry({
-  href,
   icon,
   name,
   text,
+  fact,
+  ...opens
 }: {
-  href: string;
   icon: IconName;
   name: string;
   text: string;
-}) {
+  /** What it has now, such as how many */
+  fact?: string;
+} & ({ href: string } | { onPress: () => void })) {
+  const isPage = "href" in opens;
   const theme = useTheme();
   return (
     <Pressable
-      accessibilityRole="link"
+      accessibilityRole={isPage ? "link" : "button"}
       accessibilityLabel={name}
-      onPress={() => router.navigate(href as "/")}
+      onPress={
+        isPage ? () => router.navigate(opens.href as "/") : opens.onPress
+      }
       style={(state) => [
         {
           flexDirection: "row",
@@ -105,6 +110,7 @@ export function Entry({
           {text}
         </Text>
       </View>
+      {fact && <Text tone="muted">{fact}</Text>}
       <Icon name="chevron-right" color={theme.muted} />
     </Pressable>
   );
