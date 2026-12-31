@@ -4,9 +4,10 @@ import { useWords } from "@/lib/company";
 import { Pressable, View } from "react-native";
 import { AboutLink } from "@/components/About";
 import { CompanyAreas } from "@/components/CompanyAreas";
-import { CompanyButton, IN_BAR } from "@/components/Navigation";
+import { CompanyButton } from "@/components/CompanyButton";
 import { InstallLine } from "@/components/Install";
 import {
+  IN_BAR,
   Entry,
   SECTION_ICONS,
   useCanRefer,

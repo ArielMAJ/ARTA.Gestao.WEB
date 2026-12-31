@@ -15,6 +15,9 @@ import { RADIUS, useTheme } from "@/lib/theme";
 import { softPress } from "./motion";
 import { Icon, type IconName, Text } from "./ui";
 
+/** How many of the sections are in the bar of a phone. The others are in its menu */
+export const IN_BAR = 3;
+
 export const SECTION_ICONS: Record<Section, IconName> = {
   home: "home",
   services: "clipboard",

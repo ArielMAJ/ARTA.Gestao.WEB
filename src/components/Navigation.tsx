@@ -3,162 +3,34 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Animated, Platform, Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useCompanies, useWords } from "@/lib/company";
-import { useMe } from "@/lib/me";
+import { useWords } from "@/lib/company";
+import { useFeature, useMe } from "@/lib/me";
 import { MORE, hrefOf, sectionOf } from "@/lib/places";
 import { useSession } from "@/lib/session";
 import { MENU_WIDTH, RADIUS, useIsWide, useTheme } from "@/lib/theme";
-import type { Company } from "@/lib/types";
 import { AboutLink } from "./About";
 import { useAdd } from "./Add";
 import { AiButton, Star } from "./AiButton";
-import { DeletedCompanies } from "./DeletedCompanies";
-import { DiscardCompany } from "./DiscardCompany";
-import { CompanyMark } from "./Marks";
+import { CompanyButton } from "./CompanyButton";
+import { GlassBar } from "./GlassBar";
+import { GlassMenu } from "./GlassMenu";
 import { softPress, useSmooth } from "./motion";
 import {
+  IN_BAR,
   SECTION_ICONS,
-  useHasAssistant,
   useCanRefer,
+  useHasAssistant,
   useSections,
 } from "./Places";
 import { NewsDot, useHasNews } from "./SupportNews";
 import { PreferencesBar } from "./Preferences";
-import { Avatar, Button, Icon, type IconName, Row, Sheet, Text } from "./ui";
-
-/** The company that is open. With more than one, pressing it changes to another. */
-export function CompanyButton({ onSide }: { onSide?: boolean }) {
-  const { t } = useTranslation();
-  const theme = useTheme();
-  const { company, open } = useCompanies();
-  const mine = useMe().data?.companies ?? [];
-  const [choosing, setChoosing] = useState(false);
-  if (!company) return null;
-  const choose = (next: Company) => {
-    setChoosing(false);
-    open(next.id);
-    router.navigate("/");
-  };
-  return (
-    <>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={t("company.change", { name: company.name })}
-        onPress={() => setChoosing(true)}
-        style={({ pressed }) => ({
-          flexDirection: "row",
-          alignItems: "center",
-          gap: 10,
-          minHeight: 48,
-          padding: 4,
-          borderRadius: RADIUS.control,
-          opacity: pressed ? 0.75 : 1,
-        })}
-      >
-        <CompanyMark name={company.name} onSide={onSide} />
-        <View style={{ flex: 1 }}>
-          <Text
-            kind="heading"
-            numberOfLines={2}
-            style={{
-              fontSize: 17,
-              lineHeight: 20,
-              color: onSide ? theme.onSide : theme.ink,
-            }}
-          >
-            {company.name}
-          </Text>
-          {company.role !== "admin" && (
-            <Text
-              kind="small"
-              style={{ color: onSide ? theme.onSideQuiet : theme.muted }}
-            >
-              {t(`roles.${company.role}`)}
-            </Text>
-          )}
-        </View>
-        <Icon
-          name="chevron-down"
-          color={onSide ? theme.onSideQuiet : theme.muted}
-        />
-      </Pressable>
-      <Sheet
-        open={choosing}
-        title={t("company.mine")}
-        onClose={() => setChoosing(false)}
-        footer={
-          <Button
-            icon="plus"
-            label={t("company.add")}
-            onPress={() => {
-              setChoosing(false);
-              router.navigate("/new-company");
-            }}
-          />
-        }
-      >
-        {mine.map((one) =>
-          one.plan_state === "unpaid" ? (
-            <Unpaid key={one.id} company={one} onFinish={() => choose(one)} />
-          ) : (
-            <Pressable
-              key={one.id}
-              accessibilityRole="button"
-              onPress={() => choose(one)}
-              style={{
-                flexDirection: "row",
-                alignItems: "center",
-                gap: 12,
-                minHeight: 52,
-              }}
-            >
-              <CompanyMark name={one.name} />
-              <View style={{ flex: 1 }}>
-                <Text kind="strong">{one.name}</Text>
-                <Text kind="small" tone="muted">
-                  {t(`roles.${one.role}`)}
-                </Text>
-              </View>
-              {one.id === company.id && <Icon name="check" />}
-            </Pressable>
-          )
-        )}
-        <DeletedCompanies />
-      </Sheet>
-    </>
-  );
-}
-
-/** It only opens after the payment. */
-function Unpaid({
-  company,
-  onFinish,
-}: {
-  company: Company;
-  onFinish: () => void;
-}) {
-  const { t } = useTranslation();
-  return (
-    <View style={{ flexDirection: "row", gap: 12, paddingVertical: 4 }}>
-      <CompanyMark name={company.name} />
-      <View style={{ flex: 1, gap: 6 }}>
-        <View>
-          <Text kind="strong">{company.name}</Text>
-          <Text kind="small" tone="late">
-            {t("company.unpaid")}
-          </Text>
-        </View>
-        <Row wrap gap={8}>
-          <Button label={t("company.finish")} onPress={onFinish} />
-          <DiscardCompany company={company} />
-        </Row>
-      </View>
-    </View>
-  );
-}
+import { Avatar, Button, Icon, type IconName, Text } from "./ui";
 
 export function Navigation() {
-  return useIsWide() ? <SideMenu /> : <BottomBar />;
+  const wide = useIsWide();
+  const isGlass = useFeature("glass-bar");
+  if (isGlass) return wide ? <GlassMenu /> : <GlassBar />;
+  return wide ? <SideMenu /> : <BottomBar />;
 }
 
 function SideMenu() {
@@ -320,9 +192,6 @@ function SideMenu() {
     </View>
   );
 }
-
-/** How many of the sections are in the bar of a phone. The others are in its menu */
-export const IN_BAR = 3;
 
 const HOLD_MS = 350;
 /** Holding it would choose the text, or open a menu of the browser */

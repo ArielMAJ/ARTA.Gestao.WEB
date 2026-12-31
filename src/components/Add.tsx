@@ -34,19 +34,23 @@ interface Add {
   openAssistant: () => void;
   /** Opens it already recording */
   talk: () => void;
+  /** Opens it with the camera */
+  photograph: () => void;
   /** What was asked of the assistant while it opens. Its page takes it */
   wish: Wish | null;
   takeWish: () => void;
   /** The conversation over the page */
   panel: Panel | null;
-  openPanel: (place: Place, talks?: boolean) => void;
+  openPanel: (place: Place, wish?: PanelWish) => void;
   closePanel: () => void;
 }
 interface Panel {
   place: Place;
-  talks: boolean;
+  wish?: PanelWish;
 }
-type Wish = "new" | "talk";
+/** What it begins with, instead of only opening */
+export type PanelWish = "talk" | "photo";
+type Wish = "new" | PanelWish;
 
 const AddContext = createContext<Add | null>(null);
 
@@ -67,6 +71,12 @@ export function AddProvider({ children }: { children: ReactNode }) {
   isThere.current = usePathname() === "/assistant";
   const hasEnded = useHasEnded();
   const add = useMemo(() => {
+    const beginWith = (wish: PanelWish) => () => {
+      const place = top();
+      if (place && !isThere.current) return setPanel({ place, wish });
+      setWish(wish);
+      if (!isThere.current) router.navigate("/assistant");
+    };
     /** Said before someone writes what can't be saved */
     const whileOpen =
       <Args extends unknown[]>(act: (...args: Args) => void) =>
@@ -83,20 +93,16 @@ export function AddProvider({ children }: { children: ReactNode }) {
       openAssistant: whileOpen(() => {
         const place = top();
         if (isThere.current) setWish("new");
-        else if (place) setPanel({ place, talks: false });
+        else if (place) setPanel({ place });
         else router.navigate("/assistant");
       }),
-      talk: whileOpen(() => {
-        const place = top();
-        if (place && !isThere.current) return setPanel({ place, talks: true });
-        setWish("talk");
-        if (!isThere.current) router.navigate("/assistant");
-      }),
+      talk: whileOpen(beginWith("talk")),
+      photograph: whileOpen(beginWith("photo")),
       wish,
       takeWish: () => setWish(null),
       panel,
-      openPanel: whileOpen((place: Place, talks: boolean = false) =>
-        setPanel({ place, talks })
+      openPanel: whileOpen((place: Place, wish?: PanelWish) =>
+        setPanel({ place, wish })
       ),
       closePanel: () => setPanel(null),
     };
