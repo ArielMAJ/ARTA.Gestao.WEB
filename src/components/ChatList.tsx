@@ -213,10 +213,10 @@ function Options({
   const remove = useDeleteChat();
   const save = () => {
     if (!title.trim() || rename.isPending) return;
-    rename.mutate(
-      { id: chat.id, title: title.trim() },
-      { onSuccess: onDone, onError: ({ message }) => toast.show(message) }
-    );
+    // Not with what `mutate` takes, which is forgotten if a search changes the list
+    rename
+      .mutateAsync({ id: chat.id, title: title.trim() })
+      .then(onDone, ({ message }) => toast.show(message));
   };
   return (
     <View style={{ gap: 10, padding: 10 }}>
@@ -229,10 +229,9 @@ function Options({
               label: t("common.delete"),
               busy: remove.isPending,
               onPress: () =>
-                remove.mutate(chat.id, {
-                  onSuccess: onDeleted,
-                  onError: ({ message }) => toast.show(message),
-                }),
+                void remove
+                  .mutateAsync(chat.id)
+                  .then(onDeleted, ({ message }) => toast.show(message)),
             }}
             others={[
               { label: t("common.keepIt"), onPress: () => setIsSure(false) },
