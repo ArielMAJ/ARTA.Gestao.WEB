@@ -21,6 +21,13 @@ it("only says the time of what is close, or of what someone said", () => {
   expect(saidAt(at(3, 14, 0), now)).toBe("3 de janeiro, 14:20");
 });
 
+it("a month keeps its capital letter in English", async () => {
+  await changeLanguage("en");
+  expect(saidAt(at(28), now)).toMatch(/^today, /);
+  expect(saidAt(at(3), now)).toMatch(/^December 3, /);
+  await changeLanguage("pt-BR");
+});
+
 it("a day begins at midnight where the person is", () => {
   expect(isNewDay(at(28, 0))).toBe(true);
   expect(isNewDay(at(28, 0), at(27, 23))).toBe(true);

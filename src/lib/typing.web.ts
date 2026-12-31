@@ -1,11 +1,15 @@
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { isKeyboard, useKeyboardArea } from "./in-sight";
+import { resizesPage } from "./resizes-page";
 
 /**
  * When a field is chosen, an iPhone moves the whole page up together with the keyboard, and
  * says the final places before it finishes. Anything that the page does by itself meanwhile
  * is added to that movement, and everything goes up and down. So the page waits, and only
  * then takes the size that is left, without the message leaving its place.
+ *
+ * An Android makes the page smaller at once, after its keyboard is open. There, everything
+ * changes in that moment, and slides from where it was (`slideWithPage`).
  */
 type Phase = "opening" | "closing" | null;
 
@@ -41,17 +45,66 @@ export const typing = {
   begin: () => {
     if (performance.now() - touchedAt > TOUCH_MS) return;
     isTyping = true;
+    if (resizesPage) return remain();
     // From one field to another, it is already there
     const seen = window.visualViewport?.height;
     change(seen && isKeyboard(seen) ? null : "opening");
   },
   end: () => {
     if (!isTyping) return;
+    // The page still has to come back to its size
+    if (resizesPage && isSmaller) return;
     isTyping = false;
     letGo();
     change("closing");
   },
 };
+
+/** The parts of a conversation that change place, and where they were */
+const MOVES = "[data-moves], [data-ways] > *";
+let places = new Map<Element, number>();
+const topOf = (one: Element) => one.getBoundingClientRect().top;
+function remain() {
+  places = new Map(
+    [...document.querySelectorAll(MOVES)].map((one) => [one, topOf(one)])
+  );
+}
+
+let isSmaller = false;
+if (resizesPage) {
+  window.visualViewport?.addEventListener("resize", () => {
+    const { height } = window.visualViewport!;
+    if (isKeyboard(height) === isSmaller) return;
+    isSmaller = !isSmaller;
+    // A field that was already chosen says nothing when it is pressed again
+    if (document.activeElement?.closest("[data-moves]")) isTyping ||= isSmaller;
+    if (!isSmaller && isTyping) {
+      isTyping = false;
+      // The button that closes a keyboard leaves the field chosen
+      (document.activeElement as HTMLElement | null)?.blur();
+    }
+    listeners.forEach((listener) => listener());
+  });
+}
+
+/** From further away the field would begin under the keyboard, and Chrome would scroll the
+ * whole page to show it */
+const FURTHEST = 40;
+/** On an Android, right after the page takes another size */
+export function slideWithPage(): void {
+  if (!resizesPage || isStill()) return;
+  for (const [one, before] of places) {
+    const all = one.isConnected ? before - topOf(one) : 0;
+    const moved = Math.max(-FURTHEST, Math.min(FURTHEST, all));
+    if (Math.abs(moved) < 1) continue;
+    one.animate(
+      [{ transform: `translateY(${moved}px)` }, { transform: "none" }],
+      { duration: 220, easing: "cubic-bezier(0.32, 0.72, 0, 1)" }
+    );
+  }
+  // For when it goes back. Measured now, it would be in the middle of the way
+  setTimeout(remain, 260);
+}
 
 const subscribe = (listener: () => void) => {
   listeners.add(listener);
@@ -59,7 +112,10 @@ const subscribe = (listener: () => void) => {
 };
 const now = () => phase;
 
-const typingNow = () => isTyping && matchMedia("(pointer: coarse)").matches;
+const typingNow = () =>
+  isTyping &&
+  (!resizesPage || isSmaller) &&
+  matchMedia("(pointer: coarse)").matches;
 
 /** Whether someone is writing a message with their fingers, whatever the browser says about
  * the keyboard. */
@@ -100,7 +156,7 @@ export function useCovered(isOn: boolean): number {
       remember(null);
     };
   }, [isOn, phase]);
-  if (!isOn || phase || !height) return 0;
+  if (!isOn || phase || !height || resizesPage) return 0;
   return Math.max(0, document.documentElement.clientHeight - height);
 }
 
@@ -259,7 +315,7 @@ export function slideFromMiddle(whole: unknown, isOpening: boolean) {
   const used =
     last.getBoundingClientRect().bottom - first.getBoundingClientRect().top;
   const middle = (element.clientHeight - used) / 2;
-  if (middle < 1) return;
+  if (middle < 1 || resizesPage) return;
   for (const one of element.children) {
     one.animate(
       [

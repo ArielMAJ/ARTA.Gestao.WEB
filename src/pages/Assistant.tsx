@@ -209,6 +209,7 @@ export default function Assistant() {
           </View>
         </ScrollView>
         <View
+          {...{ dataSet: { moves: "" } }}
           style={{
             alignItems: "center",
             padding: 10,

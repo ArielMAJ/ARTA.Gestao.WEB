@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Animated, Platform, Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useCompanies, useRights, useWords } from "@/lib/company";
+import { useCompanies, useWords } from "@/lib/company";
 import { useMe } from "@/lib/me";
 import { MORE, hrefOf, sectionOf } from "@/lib/places";
 import { useSession } from "@/lib/session";
@@ -16,7 +16,12 @@ import { DeletedCompanies } from "./DeletedCompanies";
 import { DiscardCompany } from "./DiscardCompany";
 import { CompanyMark } from "./Marks";
 import { softPress, useSmooth } from "./motion";
-import { SECTION_ICONS, useHasAssistant, useSections } from "./Places";
+import {
+  SECTION_ICONS,
+  useHasAssistant,
+  useCanRefer,
+  useSections,
+} from "./Places";
 import { NewsDot, useHasNews } from "./SupportNews";
 import { PreferencesBar } from "./Preferences";
 import { Avatar, Button, Icon, type IconName, Row, Sheet, Text } from "./ui";
@@ -167,6 +172,7 @@ function SideMenu() {
   // Its button is over the others
   const sections = useSections().filter((one) => one !== "assistant");
   const { openMenu, openAssistant } = useAdd();
+  const canRefer = useCanRefer();
   const current = sectionOf(usePathname());
   const cell = (isOn: boolean) => [
     {
@@ -174,6 +180,16 @@ function SideMenu() {
       backgroundColor: isOn ? theme.sideCell : "transparent",
     },
     softPress,
+  ];
+  const line = (isOn: boolean) => [
+    {
+      flexDirection: "row" as const,
+      alignItems: "center" as const,
+      gap: 12,
+      minHeight: 44,
+      paddingHorizontal: 12,
+    },
+    cell(isOn),
   ];
   return (
     <View
@@ -197,35 +213,53 @@ function SideMenu() {
           onPress={openMenu}
         />
       )}
-      <View accessibilityRole="tablist" style={{ flex: 1, gap: 4 }}>
-        {sections.map((section) => {
-          const isCurrent = section === current;
-          const color = isCurrent ? theme.onSide : theme.onSideQuiet;
-          return (
-            <Pressable
-              key={section}
-              accessibilityRole="tab"
-              accessibilityLabel={t(`nav.${section}`, words)}
-              aria-selected={isCurrent}
-              onPress={() => router.navigate(hrefOf(section) as "/")}
-              style={({ pressed }) => [
-                {
-                  flexDirection: "row",
-                  alignItems: "center",
-                  gap: 12,
-                  minHeight: 44,
-                  paddingHorizontal: 12,
-                },
-                cell(isCurrent || pressed),
-              ]}
+      <View style={{ flex: 1, gap: 4 }}>
+        <View accessibilityRole="tablist" style={{ gap: 4 }}>
+          {sections.map((section) => {
+            const isCurrent = section === current;
+            const color = isCurrent ? theme.onSide : theme.onSideQuiet;
+            return (
+              <Pressable
+                key={section}
+                accessibilityRole="tab"
+                accessibilityLabel={t(`nav.${section}`, words)}
+                aria-selected={isCurrent}
+                onPress={() => router.navigate(hrefOf(section) as "/")}
+                style={({ pressed }) => line(isCurrent || pressed)}
+              >
+                <Icon name={SECTION_ICONS[section]} size={18} color={color} />
+                <Text kind="strong" style={{ flex: 1, color }}>
+                  {t(`nav.${section}`, words)}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
+        {canRefer && (
+          <Pressable
+            accessibilityRole="link"
+            accessibilityLabel={t("referrals.title")}
+            aria-current={current === "referrals" ? "page" : undefined}
+            onPress={() => router.navigate("/referrals")}
+            style={({ pressed }) => line(current === "referrals" || pressed)}
+          >
+            <Icon
+              name="gift"
+              size={18}
+              color={current === "referrals" ? theme.onSide : theme.onSideQuiet}
+            />
+            <Text
+              kind="strong"
+              style={{
+                flex: 1,
+                color:
+                  current === "referrals" ? theme.onSide : theme.onSideQuiet,
+              }}
             >
-              <Icon name={SECTION_ICONS[section]} size={18} color={color} />
-              <Text kind="strong" style={{ flex: 1, color }}>
-                {t(`nav.${section}`, words)}
-              </Text>
-            </Pressable>
-          );
-        })}
+              {t("referrals.title")}
+            </Text>
+          </Pressable>
+        )}
       </View>
       <View
         style={{

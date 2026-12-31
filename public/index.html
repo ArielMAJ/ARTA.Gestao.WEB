@@ -3,8 +3,48 @@
   <head>
     <meta charset="utf-8" />
     <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    <!-- The keyboard of an Android takes a part of the page, instead of moving what is seen
+         of it (src/lib/in-sight.web.ts). An iPhone doesn't know this one. With
+         `viewport-fit` the page goes to the edges, and `insets` keep what matters away from
+         the camera and from the bar of gestures -->
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no, viewport-fit=cover, interactive-widget=resizes-content" />
     <title>%WEB_TITLE%</title>
+    <!-- On the home screen of a phone: its icon, and the whole screen without the browser.
+         The pictures come from scripts/icons.mjs. The color comes from the
+         script below, and then follows the page (paintBar, in src/lib/theme.ts) -->
+    <link rel="manifest" href="/manifest.json" />
+    <meta name="theme-color" />
+    <link rel="icon" type="image/svg+xml" href="/icons/icon.svg" />
+    <link rel="apple-touch-icon" sizes="120x120" href="/icons/apple-120.png" />
+    <link rel="apple-touch-icon" sizes="152x152" href="/icons/apple-152.png" />
+    <link rel="apple-touch-icon" sizes="167x167" href="/icons/apple-167.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-180.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Gestão" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <link rel="apple-touch-startup-image" media="(device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="/icons/opening-640x1136.png" />
+    <link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="/icons/opening-750x1334.png" />
+    <link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="/icons/opening-1242x2208.png" />
+    <link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="/icons/opening-1125x2436.png" />
+    <link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="/icons/opening-828x1792.png" />
+    <link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="/icons/opening-1242x2688.png" />
+    <link rel="apple-touch-startup-image" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="/icons/opening-1170x2532.png" />
+    <link rel="apple-touch-startup-image" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="/icons/opening-1284x2778.png" />
+    <link rel="apple-touch-startup-image" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="/icons/opening-1179x2556.png" />
+    <link rel="apple-touch-startup-image" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="/icons/opening-1290x2796.png" />
+    <link rel="apple-touch-startup-image" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="/icons/opening-1206x2622.png" />
+    <link rel="apple-touch-startup-image" media="(device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="/icons/opening-1260x2736.png" />
+    <link rel="apple-touch-startup-image" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="/icons/opening-1320x2868.png" />
+    <link rel="apple-touch-startup-image" media="(device-width: 744px) and (device-height: 1133px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="/icons/opening-1488x2266.png" />
+    <link rel="apple-touch-startup-image" media="(device-width: 768px) and (device-height: 1024px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="/icons/opening-1536x2048.png" />
+    <link rel="apple-touch-startup-image" media="(device-width: 810px) and (device-height: 1080px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="/icons/opening-1620x2160.png" />
+    <link rel="apple-touch-startup-image" media="(device-width: 820px) and (device-height: 1180px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="/icons/opening-1640x2360.png" />
+    <link rel="apple-touch-startup-image" media="(device-width: 834px) and (device-height: 1112px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="/icons/opening-1668x2224.png" />
+    <link rel="apple-touch-startup-image" media="(device-width: 834px) and (device-height: 1194px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="/icons/opening-1668x2388.png" />
+    <link rel="apple-touch-startup-image" media="(device-width: 834px) and (device-height: 1210px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="/icons/opening-1668x2420.png" />
+    <link rel="apple-touch-startup-image" media="(device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="/icons/opening-2048x2732.png" />
+    <link rel="apple-touch-startup-image" media="(device-width: 1032px) and (device-height: 1376px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="/icons/opening-2064x2752.png" />
     <!-- What chats show of a link -->
     <meta name="description" content="Serviços, despesas e preços da sua empresa, preenchidos com uma foto do caderno." />
     <meta property="og:site_name" content="ARTA Gestão de Empresas" />
@@ -39,6 +79,32 @@
       html[data-mode="dark"] #opening {
         background-color: #10151b;
       }
+      #opening svg {
+        width: 84px;
+        height: 84px;
+      }
+      /* Opened from the home screen it goes on from the picture that the phone shows */
+      @media (display-mode: standalone) {
+        #opening,
+        html[data-mode="dark"] #opening {
+          background-color: #10243f;
+        }
+        /* The strip with the time, which an iPhone paints with this one */
+        html:not(:has(#opening.gone)),
+        html:not(:has(#opening.gone)) body {
+          background-color: #10243f !important;
+        }
+        #opening {
+          /* Until the page takes the whole screen, its middle isn't the one of the phone */
+          padding-bottom: var(--strip, 0);
+        }
+        #opening svg {
+          width: 132px;
+          height: 132px;
+          /* The picture has the lines in the middle, and not the square around them */
+          translate: 0 -3.6px;
+        }
+      }
       #opening.gone {
         opacity: 0;
         visibility: hidden;
@@ -46,10 +112,6 @@
         transition:
           opacity 260ms ease,
           visibility 0s 260ms;
-      }
-      #opening svg {
-        width: 84px;
-        height: 84px;
       }
       #opening .line,
       #opening .check {
@@ -71,6 +133,13 @@
         }
         #opening:not(.gone) .check {
           animation-name: write-check;
+        }
+      }
+      /* The picture already has it written */
+      @media (display-mode: standalone) and (prefers-reduced-motion: no-preference) {
+        #opening:not(.gone) .line,
+        #opening:not(.gone) .check {
+          animation-delay: -1600ms;
         }
       }
       /* It is written, highlighted and checked, and begins again */
@@ -134,11 +203,32 @@
           (chosen !== "light" &&
             matchMedia("(prefers-color-scheme: dark)").matches);
         if (dark) document.documentElement.dataset.mode = "dark";
+        document.querySelector("meta[name=theme-color]").content = matchMedia(
+          "(display-mode: standalone)"
+        ).matches
+          ? "#10243f"
+          : dark
+            ? "#10151b"
+            : "#eff2f5";
+        // An Android says once that the app can be installed, and it can be before the app
+        // loads. It waits here for src/lib/install.web.ts
+        addEventListener("beforeinstallprompt", function (event) {
+          event.preventDefault();
+          window.toInstall = event;
+        });
         // iPhones and iPads bring the page closer when a small text is being written,
         // and stay there. There, this only stops that: people can still zoom
         var isApple =
           /iPhone|iPad|iPod/.test(navigator.userAgent) ||
           (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+        if (navigator.standalone) {
+          var measure = function () {
+            var strip = innerWidth < innerHeight ? screen.height - innerHeight : 0;
+            document.documentElement.style.setProperty("--strip", strip + "px");
+          };
+          measure();
+          addEventListener("resize", measure);
+        }
         if (isApple) {
           document.querySelector("meta[name=viewport]").content +=
             ", maximum-scale=1";

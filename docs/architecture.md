@@ -36,12 +36,20 @@ back to its size or to close. A list inside scrolls first, and only moves the sh
 
 **The message goes up with the keyboard in one movement** (`lib/typing`). An iPhone moves the whole page by itself when a
 field is chosen, so the page only waits. After that it takes the size that is left and undoes what the phone moved, in
-the same frame.
+the same frame. An Android makes the page smaller by itself, once its keyboard is open (`interactive-widget` in
+`public/index.html`). There, everything takes its new place in that moment, and slides to it from where it was.
 
 **On a phone, the pages of the menu are side by side** (`components/Track`): pressing the menu or dragging with a
 finger slides from one to the other. Their routes only say which one is open, and `pages/` has what they show. Only the
 page that is open, and the one that comes in or goes out, are drawn. Each one keeps its own address and parameters while
 it moves (`lib/page`).
+
+**It can be on the home screen of a phone.** `public/manifest.json` and the links in `public/index.html` have its icon and
+its first picture for each phone, which `scripts/icons.mjs` draws. The page goes to the edges of the screen
+(`viewport-fit=cover`), so what is by an edge uses the `insets`, and `paintBar` in `lib/theme` gives the color of the bar
+with the time. `components/Install` offers it in the menu until it is there: an Android asks by itself
+(`lib/install.web.ts`), and an iPhone has to be told where to press. There is no service worker, so without internet it
+doesn't open, and a new version is there at once.
 
 Saving something incomplete marks each field with what it needs and moves to the first one (`lib/in-sight`), where also
 is what keeps a field above the keyboard. Services and expenses have an address of their own, whose link can be sent to
@@ -160,6 +168,10 @@ the scripts of the build run, and only lets them talk to the API.
 browser. When it ends, the tab says so and doesn't fall into the other login. `components/VisitBar` is over every page, with
 who the user is, what can be done and how long is left. The buttons stay, because it shows what the user sees, and the API
 refuses what the visit can't do. In the history of the company it is "ARTA support, on behalf of" the user.
+
+**Where the account is open** is in `app/(app)/devices.tsx`, from "My account", behind the flag `devices`. ARTA.SSO keeps the
+list with the logins themselves: the device, an approximate place and the last use. From there the person ends one, the
+others or all of them. Who opens the app as a user doesn't have it.
 
 Who takes care of the platform has nothing here: it is all in ARTA.Backoffice.
 

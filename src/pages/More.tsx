@@ -5,7 +5,13 @@ import { Pressable, View } from "react-native";
 import { AboutLink } from "@/components/About";
 import { CompanyAreas } from "@/components/CompanyAreas";
 import { CompanyButton, IN_BAR } from "@/components/Navigation";
-import { SECTION_ICONS, useSections } from "@/components/Places";
+import { InstallLine } from "@/components/Install";
+import {
+  Entry,
+  SECTION_ICONS,
+  useCanRefer,
+  useSections,
+} from "@/components/Places";
 import { PreferencesBar } from "@/components/Preferences";
 import { Avatar, Button, Icon, Panel, Screen, Text } from "@/components/ui";
 import { useMe } from "@/lib/me";
@@ -22,6 +28,7 @@ export default function More() {
   const words = useWords();
   const theme = useTheme();
   const { logout } = useSession();
+  const canRefer = useCanRefer();
   const user = useMe().data;
   const others = useSections()
     .slice(IN_BAR)
@@ -29,6 +36,16 @@ export default function More() {
     .filter((section) => section !== "company" && section !== "assistant");
   return (
     <Screen title={t("nav.more")} top={<CompanyButton />}>
+      {canRefer && (
+        <Panel style={{ paddingVertical: 6 }}>
+          <Entry
+            href="/referrals"
+            icon="gift"
+            name={t("referrals.title")}
+            text={t("plans.inviteText")}
+          />
+        </Panel>
+      )}
       {others.length > 0 && (
         <Panel style={{ paddingVertical: 4, gap: 0 }}>
           {others.map((section, index) => (
@@ -61,6 +78,7 @@ export default function More() {
         </Panel>
       )}
       <CompanyAreas role="button" />
+      <InstallLine />
       {user && (
         <Panel style={{ flexDirection: "row", alignItems: "center" }}>
           <Pressable

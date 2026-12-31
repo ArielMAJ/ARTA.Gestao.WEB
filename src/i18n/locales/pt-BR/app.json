@@ -1499,5 +1499,32 @@
       "see": "somente ver",
       "change": "ver e alterar"
     }
+  },
+  "devices": {
+    "title": "Aparelhos conectados",
+    "about": "Veja onde sua conta está aberta e saia de onde quiser.",
+    "unknown": "Não reconhece algum? Saia dele e troque sua senha.",
+    "onlyThis": "Sua conta não está aberta em nenhum outro lugar.",
+    "this": "Este aparelho",
+    "now": "Em uso agora",
+    "used": "Usado {{when}}",
+    "noName": "Aparelho não identificado",
+    "end": "Sair",
+    "endOf": "Sair de {{name}}",
+    "endOthers": "Sair dos outros aparelhos",
+    "endAll": "Sair de todos, inclusive este",
+    "endOthersAsk_one": "Sair do outro aparelho?",
+    "endOthersAsk_other": "Sair dos outros {{count}} aparelhos?",
+    "endOthersText": "Eles vão pedir login de novo. Este continua aberto.",
+    "endAllAsk": "Sair de todos os aparelhos?",
+    "endAllText": "Todos vão pedir login de novo, inclusive este."
+  },
+  "install": {
+    "title": "Instalar no celular",
+    "about": "Abre direto pelo ícone, em tela cheia.",
+    "onIphone": "Instalar no iPhone",
+    "share": "No navegador, toque em Compartilhar",
+    "add": "Escolha Adicionar à Tela de Início",
+    "done": "Toque em Adicionar. O ícone aparece junto dos outros aplicativos"
   }
 }

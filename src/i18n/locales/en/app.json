@@ -1497,5 +1497,32 @@
       "see": "view only",
       "change": "view and change"
     }
+  },
+  "devices": {
+    "title": "Connected devices",
+    "about": "See where your account is open, and log out of any of them.",
+    "unknown": "Don't recognize one? Log out of it and change your password.",
+    "onlyThis": "Your account isn't open anywhere else.",
+    "this": "This device",
+    "now": "In use now",
+    "used": "Used {{when}}",
+    "noName": "Unknown device",
+    "end": "Log out",
+    "endOf": "Log out of {{name}}",
+    "endOthers": "Log out of the other devices",
+    "endAll": "Log out of all, including this one",
+    "endOthersAsk_one": "Log out of the other device?",
+    "endOthersAsk_other": "Log out of the other {{count}} devices?",
+    "endOthersText": "They will ask to log in again. This one stays open.",
+    "endAllAsk": "Log out of all devices?",
+    "endAllText": "All of them will ask to log in again, including this one."
+  },
+  "install": {
+    "title": "Install on your phone",
+    "about": "Opens from its icon, in full screen.",
+    "onIphone": "Install on iPhone",
+    "share": "In the browser, tap Share",
+    "add": "Choose Add to Home Screen",
+    "done": "Tap Add. The icon appears with your other apps"
   }
 }
