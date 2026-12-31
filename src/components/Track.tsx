@@ -10,6 +10,7 @@ import {
   useState,
 } from "react";
 import { Platform, View } from "react-native";
+import { atOnce } from "@/lib/at-once";
 import { type Between, slides } from "@/lib/bar";
 import { BesideContext } from "@/lib/page";
 import { MORE, hrefOf } from "@/lib/places";
@@ -32,6 +33,9 @@ const PAGES: Record<string, ComponentType> = {
   "/expenses": ExpenseList,
   [MORE]: More,
 };
+
+/** It is there, but isn't seen */
+const AWAY = Platform.select({ web: { visibility: "hidden" } as object });
 
 /** Of a page that a phone shows beside the others, in `Track`. */
 export function besideOthers(Page: ComponentType) {
@@ -67,7 +71,11 @@ interface Shown {
     goes?: boolean;
   };
   /** The bar is what moves them. Once it leaves them, until another page than this opens */
-  byBar?: { left?: string };
+  byBar?: {
+    left?: string;
+    /** The finger can come back to them, so they aren't drawn again each time */
+    seen?: string[];
+  };
 }
 
 /** Pages that move by themselves, or have something that is dragged */
@@ -295,18 +303,22 @@ export function Track({ children }: { children: ReactNode }) {
     if (!isBeside || Platform.OS !== "web") return;
     const width = () => node()?.clientWidth ?? 0;
     const show = (left: string, right: string | undefined) =>
-      setShown((was) =>
-        was.byBar &&
-        !was.byBar.left &&
-        was.path === left &&
-        was.other?.path === right
-          ? was
-          : {
-              path: left,
-              other: right ? { path: right, side: 1 } : undefined,
-              byBar: {},
-            }
-      );
+      setShown((was) => {
+        const isHeld = was.byBar && !was.byBar.left;
+        if (isHeld && was.path === left && was.other?.path === right)
+          return was;
+        const seen = [
+          ...((isHeld && was.byBar?.seen) || []),
+          was.path,
+          left,
+          ...(right ? [right] : []),
+        ];
+        return {
+          path: left,
+          other: right ? { path: right, side: 1 } : undefined,
+          byBar: { seen: [...new Set(seen)] },
+        };
+      });
     slides.pages = {
       to: (at) => {
         const { order } = now.current;
@@ -314,7 +326,8 @@ export function Track({ children }: { children: ReactNode }) {
         const part = at - left;
         clearTimeout(timer.current);
         byBar.current = -part * width();
-        show(order[left], part ? order[left + 1] : undefined);
+        // In the same frame, or the page before this one is seen in the place of the next
+        atOnce(() => show(order[left], part ? order[left + 1] : undefined));
         put(byBar.current, false);
       },
       leave: (at) => {
@@ -346,7 +359,14 @@ export function Track({ children }: { children: ReactNode }) {
     return () => void (slides.pages = null);
   }, [isBeside]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const pages = [{ path: shown.path, side: 0 }, ...(other ? [other] : [])];
+  const pages = [
+    { path: shown.path, side: 0 },
+    ...(other ? [other] : []),
+    ...(shown.byBar?.seen ?? [])
+      .filter((one) => one !== shown.path && one !== other?.path)
+      .map((path) => ({ path, side: null })),
+    // One that changes its place among the others would begin again
+  ].sort((a, b) => order.indexOf(a.path) - order.indexOf(b.path));
   return (
     <View style={{ flex: 1, overflow: "hidden" }}>
       {isBeside && (
@@ -365,13 +385,16 @@ export function Track({ children }: { children: ReactNode }) {
                 <View
                   key={one}
                   aria-hidden={one !== path}
-                  style={{
-                    position: "absolute",
-                    top: 0,
-                    bottom: 0,
-                    width: "100%",
-                    left: `${side * 100}%`,
-                  }}
+                  style={[
+                    {
+                      position: "absolute",
+                      top: 0,
+                      bottom: 0,
+                      width: "100%",
+                      left: `${(side ?? 0) * 100}%`,
+                    },
+                    side === null && AWAY,
+                  ]}
                 >
                   <BesideContext value={{ path: one, isOpen: one === path }}>
                     <Page />
