@@ -1529,5 +1529,63 @@
     "share": "In the browser, tap Share",
     "add": "Choose Add to Home Screen",
     "done": "Tap Add. The icon appears with your other apps"
+  },
+  "passkeys": {
+    "name": {
+      "iphone": "Face ID and fingerprint",
+      "phone": "Face or fingerprint",
+      "computer": "Phone, face or fingerprint"
+    },
+    "logIn": {
+      "iphone": "Log in with Face ID",
+      "phone": "Log in with face or fingerprint",
+      "computer": "Log in with phone, face or fingerprint"
+    },
+    "activate": {
+      "iphone": "Turn on Face ID",
+      "phone": "Turn on face or fingerprint",
+      "computer": "Turn on face or fingerprint"
+    },
+    "offer": {
+      "iphone": "Log in with Face ID next time?",
+      "phone": "Log in with your face or fingerprint next time?",
+      "computer": "Log in with your face or fingerprint next time?"
+    },
+    "offerText": {
+      "iphone": "No email or password to type. Your face never leaves the iPhone: the app only receives the confirmation.",
+      "phone": "No email or password to type. Your face and fingerprint never leave the phone: the app only receives the confirmation.",
+      "computer": "No email or password to type. Your face and fingerprint never leave the computer: the app only receives the confirmation."
+    },
+    "confirmWith": {
+      "iphone": "Confirm with Face ID",
+      "phone": "Confirm with face or fingerprint",
+      "computer": "Confirm with phone, face or fingerprint"
+    },
+    "inWindow": "Continue in the browser window",
+    "notNow": "Not now",
+    "notDone": "The login wasn't completed. If you haven't turned this on yet, log in another way and turn it on in My account.",
+    "added": "Turned on. Next time, log in without a password.",
+    "allOpen": "All of them open this same account.",
+    "count_one": "{{count}} device",
+    "count_other": "{{count}} devices",
+    "off": "Not turned on",
+    "see": "View",
+    "about": "Log in without a password in these places. Lost a device? Remove it here.",
+    "none": "Log in without typing an email or password. It isn't turned on in any device yet.",
+    "another": "Another device",
+    "here": "In use now, created {{when}}",
+    "created": "Created {{when}}",
+    "addAnother": "Turn on in another device",
+    "synced": "With iCloud or a Google account, this access also goes to the other devices of the same account.",
+    "removeOf": "Remove {{name}}",
+    "removeAsk": "Remove {{name}}?",
+    "removeText": "This device will no longer log in without a password. The other ways to log in remain, and where the account is already open it stays open.",
+    "isItYou": "Confirm it's you",
+    "toChangePassword": "To change the password of {{email}}.",
+    "toAdd": "To turn on a new way into the account {{email}}.",
+    "usePassword": "Use my password",
+    "confirm": "Confirm",
+    "logInAgain": "Log out and log in again. After that, you have 10 minutes to make this change.",
+    "passwordChanged": "Password changed. The other devices will ask for a login again."
   }
 }

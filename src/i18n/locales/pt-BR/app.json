@@ -1531,5 +1531,63 @@
     "share": "No navegador, toque em Compartilhar",
     "add": "Escolha Adicionar à Tela de Início",
     "done": "Toque em Adicionar. O ícone aparece junto dos outros aplicativos"
+  },
+  "passkeys": {
+    "name": {
+      "iphone": "Face ID e digital",
+      "phone": "Rosto ou digital",
+      "computer": "Celular, rosto ou digital"
+    },
+    "logIn": {
+      "iphone": "Entrar com Face ID",
+      "phone": "Entrar com rosto ou digital",
+      "computer": "Entrar com celular, rosto ou digital"
+    },
+    "activate": {
+      "iphone": "Ativar Face ID",
+      "phone": "Ativar rosto ou digital",
+      "computer": "Ativar rosto ou digital"
+    },
+    "offer": {
+      "iphone": "Entrar com Face ID da próxima vez?",
+      "phone": "Entrar com rosto ou digital da próxima vez?",
+      "computer": "Entrar com rosto ou digital da próxima vez?"
+    },
+    "offerText": {
+      "iphone": "Sem digitar e-mail ou senha. Seu rosto não sai do iPhone: o app só recebe a confirmação.",
+      "phone": "Sem digitar e-mail ou senha. Seu rosto e sua digital não saem do celular: o app só recebe a confirmação.",
+      "computer": "Sem digitar e-mail ou senha. Seu rosto e sua digital não saem do computador: o app só recebe a confirmação."
+    },
+    "confirmWith": {
+      "iphone": "Confirmar com Face ID",
+      "phone": "Confirmar com rosto ou digital",
+      "computer": "Confirmar com celular, rosto ou digital"
+    },
+    "inWindow": "Continue na janela do navegador",
+    "notNow": "Agora não",
+    "notDone": "O login não foi concluído. Se ainda não ativou este acesso, entre de outra forma e ative em Minha conta.",
+    "added": "Ativado. Na próxima vez, entre sem senha.",
+    "allOpen": "Todas abrem esta mesma conta.",
+    "count_one": "{{count}} aparelho",
+    "count_other": "{{count}} aparelhos",
+    "off": "Não ativado",
+    "see": "Ver",
+    "about": "Entre sem senha nestes lugares. Perdeu um aparelho? Remova-o daqui.",
+    "none": "Entre sem digitar e-mail ou senha. Ainda não está ativado em nenhum aparelho.",
+    "another": "Outro aparelho",
+    "here": "Em uso agora, criado {{when}}",
+    "created": "Criado {{when}}",
+    "addAnother": "Ativar em outro aparelho",
+    "synced": "Quem usa iCloud ou conta Google leva o acesso para os outros aparelhos da mesma conta.",
+    "removeOf": "Remover {{name}}",
+    "removeAsk": "Remover {{name}}?",
+    "removeText": "Este aparelho não entrará mais sem senha. As outras formas de acesso continuam, e onde a conta já está aberta ela continua aberta.",
+    "isItYou": "Confirme que é você",
+    "toChangePassword": "Para alterar a senha de {{email}}.",
+    "toAdd": "Para ativar um novo acesso à conta {{email}}.",
+    "usePassword": "Usar minha senha",
+    "confirm": "Confirmar",
+    "logInAgain": "Saia e entre de novo na sua conta. Depois disso, você terá 10 minutos para fazer esta alteração.",
+    "passwordChanged": "Senha alterada. Os outros aparelhos vão pedir login de novo."
   }
 }

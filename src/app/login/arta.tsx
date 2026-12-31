@@ -12,6 +12,7 @@ import { Button, Loading, Notice } from "@/components/ui";
 import { call } from "@/lib/api";
 import { goToArta, type Pending, takeArtaReturn } from "@/lib/arta";
 import { useLoginMethods } from "@/lib/login-methods";
+import { offer } from "@/lib/passkeys";
 import { NAMES } from "@/lib/providers";
 import { useSession } from "@/lib/session";
 import { toast } from "@/lib/toasts";
@@ -38,6 +39,7 @@ export default function BackFromArta() {
   const finish = useCallback(
     async (login: string, emailSent?: boolean | null) => {
       setIsIn(true);
+      if (connecting === null) offer.loggedIn();
       await enter(login, emailSent);
       // The one that was waiting, when another login showed that the account is theirs
       const joined = NAMES[pending?.provider ?? provider];

@@ -1531,5 +1531,63 @@
     "share": "En el navegador, toque Compartir",
     "add": "Elija Agregar a pantalla de inicio",
     "done": "Toque Agregar. El ícono aparece junto a sus otras aplicaciones"
+  },
+  "passkeys": {
+    "name": {
+      "iphone": "Face ID y huella",
+      "phone": "Rostro o huella",
+      "computer": "Celular, rostro o huella"
+    },
+    "logIn": {
+      "iphone": "Entrar con Face ID",
+      "phone": "Entrar con rostro o huella",
+      "computer": "Entrar con celular, rostro o huella"
+    },
+    "activate": {
+      "iphone": "Activar Face ID",
+      "phone": "Activar rostro o huella",
+      "computer": "Activar rostro o huella"
+    },
+    "offer": {
+      "iphone": "¿Entrar con Face ID la próxima vez?",
+      "phone": "¿Entrar con rostro o huella la próxima vez?",
+      "computer": "¿Entrar con rostro o huella la próxima vez?"
+    },
+    "offerText": {
+      "iphone": "Sin escribir correo ni contraseña. Su rostro no sale del iPhone: la app solo recibe la confirmación.",
+      "phone": "Sin escribir correo ni contraseña. Su rostro y su huella no salen del celular: la app solo recibe la confirmación.",
+      "computer": "Sin escribir correo ni contraseña. Su rostro y su huella no salen de la computadora: la app solo recibe la confirmación."
+    },
+    "confirmWith": {
+      "iphone": "Confirmar con Face ID",
+      "phone": "Confirmar con rostro o huella",
+      "computer": "Confirmar con celular, rostro o huella"
+    },
+    "inWindow": "Continúe en la ventana del navegador",
+    "notNow": "Ahora no",
+    "notDone": "El inicio de sesión no se completó. Si aún no activó este acceso, entre de otra forma y actívelo en Mi cuenta.",
+    "added": "Activado. La próxima vez, entre sin contraseña.",
+    "allOpen": "Todas abren esta misma cuenta.",
+    "count_one": "{{count}} dispositivo",
+    "count_other": "{{count}} dispositivos",
+    "off": "No activado",
+    "see": "Ver",
+    "about": "Entre sin contraseña en estos lugares. ¿Perdió un dispositivo? Quítelo aquí.",
+    "none": "Entre sin escribir correo ni contraseña. Aún no está activado en ningún dispositivo.",
+    "another": "Otro dispositivo",
+    "here": "En uso ahora, creado {{when}}",
+    "created": "Creado {{when}}",
+    "addAnother": "Activar en otro dispositivo",
+    "synced": "Con iCloud o una cuenta de Google, el acceso va también a los otros dispositivos de la misma cuenta.",
+    "removeOf": "Quitar {{name}}",
+    "removeAsk": "¿Quitar {{name}}?",
+    "removeText": "Este dispositivo ya no entrará sin contraseña. Las otras formas de acceso continúan, y donde la cuenta ya está abierta seguirá abierta.",
+    "isItYou": "Confirme que es usted",
+    "toChangePassword": "Para cambiar la contraseña de {{email}}.",
+    "toAdd": "Para activar un nuevo acceso a la cuenta {{email}}.",
+    "usePassword": "Usar mi contraseña",
+    "confirm": "Confirmar",
+    "logInAgain": "Salga y vuelva a entrar en su cuenta. Después tendrá 10 minutos para hacer este cambio.",
+    "passwordChanged": "Contraseña cambiada. Los otros dispositivos pedirán iniciar sesión de nuevo."
   }
 }
