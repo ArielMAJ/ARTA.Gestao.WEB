@@ -7,6 +7,8 @@ export interface LoginMethods extends Partial<
   Record<Provider, ArtaLogin | null>
 > {
   password: boolean;
+  /** With a face or a finger. "some" when only some people have it */
+  passkey?: "everyone" | "some" | null;
   /** Who can't create an account now. Empty when everyone can */
   registration?: "list" | "nobody" | "full" | null;
 }

@@ -98,5 +98,9 @@
   "TRIAL_USED": "The free trial has already been used. Check today's charge before continuing.",
   "COMPANY_NEEDS_PLAN": "Choose a plan to continue.",
   "PLAN_ENDED": "The plan has ended. Choose a plan to continue.",
-  "KIND_NEEDS_PLAN": "Free use includes one personal space and one company per person. To change the type, choose a plan."
+  "KIND_NEEDS_PLAN": "Free use includes one personal space and one company per person. To change the type, choose a plan.",
+  "PASSKEY_REFUSED": "This device couldn't confirm it. Use another way to log in.",
+  "PASSKEY_KNOWN": "This is already turned on in this device.",
+  "TOO_MANY_PASSKEYS": "The limit of devices was reached. Remove one to turn on another.",
+  "CONFIRM_FIRST": "Confirm it's you to continue."
 }

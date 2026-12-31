@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { router } from "expo-router";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
@@ -12,9 +13,12 @@ import {
 import { useEmailWait } from "@/lib/email-wait";
 import { useLoginMethods, useProviders } from "@/lib/login-methods";
 import { useFeature, useMe } from "@/lib/me";
+import { deviceKey } from "@/lib/device-key";
+import { useHasPasskeys, usePasskeys } from "@/lib/passkeys";
 import { NAMES, type Provider } from "@/lib/providers";
 import { useSession } from "@/lib/session";
 import { RADIUS, useTheme } from "@/lib/theme";
+import { FaceIcon } from "./FaceIcon";
 import { useGoTo } from "./auth/ProviderButton";
 import { ProviderMark } from "./auth/ProviderMark";
 import { Button, ConfirmSheet, Fetched, Icon, Panel, Row, Text } from "./ui";
@@ -27,12 +31,15 @@ export function ConnectedLogins() {
   const { t } = useTranslation();
   const hasOthers = useProviders().length > 0;
   const logins = useConnected();
-  if (!hasOthers) return null;
+  const hasPasskeys = useHasPasskeys();
+  if (!hasOthers && !hasPasskeys) return null;
   return (
     <Panel>
       <View style={{ gap: 2 }}>
         <Text kind="heading">{t("arta.others")}</Text>
-        <Text tone="muted">{t("connected.text")}</Text>
+        <Text tone="muted">
+          {t(hasPasskeys ? "passkeys.allOpen" : "connected.text")}
+        </Text>
       </View>
       <Fetched query={logins}>{(found) => <Logins found={found} />}</Fetched>
     </Panel>
@@ -64,6 +71,7 @@ function Logins({ found }: { found: Connected }) {
   return (
     // The last line has room that the panel already gives
     <View style={{ marginBottom: -12 }}>
+      <Keys />
       {isPasswordOn && (
         <Line
           name={t("connected.password")}
@@ -105,6 +113,47 @@ function Logins({ found }: { found: Connected }) {
         />
       ))}
     </View>
+  );
+}
+
+/** The face or the finger, which has a page of its own. */
+function Keys() {
+  const { t } = useTranslation();
+  const theme = useTheme();
+  const { isOn, data, error } = usePasskeys();
+  if (!isOn) return null;
+  const name = t(`passkeys.name.${deviceKey.kind()}` as "passkeys.name.iphone");
+  const count = data?.length ?? 0;
+  return (
+    <Line
+      name={name}
+      mark={
+        <View
+          style={{
+            width: MARK,
+            height: MARK,
+            borderRadius: RADIUS.control + 3,
+            alignItems: "center",
+            justifyContent: "center",
+            backgroundColor: theme.accentSoft,
+          }}
+        >
+          <FaceIcon size={20} color={theme.accent} />
+        </View>
+      }
+      isOn={count > 0}
+      state={
+        !data ? "" : count ? t("passkeys.count", { count }) : t("passkeys.off")
+      }
+      error={error}
+    >
+      <Button
+        isLink
+        label={t("passkeys.see")}
+        spoken={`${t("passkeys.see")}: ${name}`}
+        onPress={() => router.navigate("/passkeys" as "/")}
+      />
+    </Line>
   );
 }
 

@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { ChangePassword } from "@/components/auth/ChangePassword";
 import { ConnectedLogins } from "@/components/ConnectedLogins";
 import { useAskPassword, useConnected } from "@/lib/connected";
 import { Entry, useHasConnections } from "@/components/Places";
@@ -9,6 +10,7 @@ import { Button, ConfirmSheet, Panel, Screen, Text } from "@/components/ui";
 import { useCompanies } from "@/lib/company";
 import { useDevices } from "@/lib/devices";
 import { useFeature, useMe } from "@/lib/me";
+import { useHasPasskeys } from "@/lib/passkeys";
 import { useSession } from "@/lib/session";
 import { Failed } from "@/components/Toasts";
 
@@ -20,6 +22,7 @@ export default function Account() {
   const queries = useQueryClient();
   const hasConnections = useHasConnections();
   const hasEmails = useFeature("emails");
+  const hasPasskeys = useHasPasskeys();
   const devices = useDevices();
   const [isLeaving, setIsLeaving] = useState(false);
   // Who has none adds it with the other ways to log in, and doesn't change it
@@ -38,7 +41,8 @@ export default function Account() {
       <Panel>
         <Text kind="heading">{user.name}</Text>
         <Text tone="muted">{user.email}</Text>
-        {hasEmails && hasPassword && (
+        {hasPasskeys && hasPassword && <ChangePassword />}
+        {!hasPasskeys && hasEmails && hasPassword && (
           <Button
             icon="key"
             label={t("account.changePassword")}
