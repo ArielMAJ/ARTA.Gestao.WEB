@@ -44,6 +44,15 @@ finger slides from one to the other. Their routes only say which one is open, an
 page that is open, and the one that comes in or goes out, are drawn. Each one keeps its own address and parameters while
 it moves (`lib/page`).
 
+**The glass bar** (behind the flag `glass-bar`) is another menu, over the pages instead of under them. On a phone,
+`components/GlassBar` has the assistant in a row of its own and the pages under it. A finger along it takes the pages with it:
+`lib/bar` is where the bar and `Track` tell each other where they are. It gets small going down a page and comes back going
+up (`afterScroll`), and begins small in a page inside of another one, where the buttons of that page are. What floats or sticks
+to the end of a page asks `useBarHeight` how much is covered, and the page itself leaves `useBarRoom` at its end. The button of a page, such as "New service", is at the top of it instead of over the bar. On a computer,
+`components/GlassMenu` can have only the icons, which is kept in that browser. The icons of both are ours, in
+`components/GlassIcons`. Who asks the device for less transparency or less movement gets it. Without the flag, the menu is
+`Navigation` as it was.
+
 **It can be on the home screen of a phone.** `public/manifest.json` and the links in `public/index.html` have its icon and
 its first picture for each phone, which `scripts/icons.mjs` draws. The page goes to the edges of the screen
 (`viewport-fit=cover`), so what is by an edge uses the `insets`, and `paintBar` in `lib/theme` gives the color of the bar

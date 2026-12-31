@@ -129,3 +129,7 @@ const PARENTS: [RegExp, string][] = [
 /** The page that each one is inside of. The sections are in none. */
 export const parentOf = (path: string): string | null =>
   PARENTS.find(([inside]) => inside.test(path))?.[1] ?? null;
+
+/** The pages that are in the menu of a phone, and not inside of another one */
+export const isMain = (path: string): boolean =>
+  ["/", "/services", "/expenses", "/assistant", MORE].includes(path);

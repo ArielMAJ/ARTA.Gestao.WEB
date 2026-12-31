@@ -10,8 +10,10 @@ import {
   useState,
 } from "react";
 import { Platform, View } from "react-native";
+import { type Between, slides } from "@/lib/bar";
 import { BesideContext } from "@/lib/page";
 import { MORE, hrefOf } from "@/lib/places";
+import { useFeature } from "@/lib/me";
 import { canBegin, goesOn, isSideways, placeOf } from "@/lib/slide";
 import { useIsWide } from "@/lib/theme";
 import { useIsTyping } from "@/lib/typing";
@@ -20,9 +22,8 @@ import Home from "@/pages/Home";
 import More from "@/pages/More";
 import Services from "@/pages/Services";
 import { ExpenseList } from "./ExpenseList";
-import { IN_BAR } from "./Navigation";
 import { isStill } from "./motion";
-import { useSections } from "./Places";
+import { IN_BAR, useSections } from "./Places";
 
 const PAGES: Record<string, ComponentType> = {
   "/": Home,
@@ -42,12 +43,18 @@ export function besideOthers(Page: ComponentType) {
 /** In the order of the menu. */
 function useOrder(): string[] {
   const sections = useSections();
+  const isGlass = useFeature("glass-bar");
   return useMemo(() => {
     const paths = sections.slice(0, IN_BAR).map(hrefOf);
+    if (isGlass) {
+      // It isn't in the bar, but over it
+      const last = sections.includes("assistant") ? [hrefOf("assistant")] : [];
+      return [...paths, MORE, ...last];
+    }
     // It has the place in the middle
     if (sections.includes("assistant")) paths.splice(2, 0, hrefOf("assistant"));
     return [...paths, MORE];
-  }, [sections]);
+  }, [sections, isGlass]);
 }
 
 /** The page that is open, and the one that comes in or goes out beside it */
@@ -59,6 +66,8 @@ interface Shown {
     /** It takes the place, and isn't only seen under a finger */
     goes?: boolean;
   };
+  /** The bar is what moves them. Once it leaves them, until another page than this opens */
+  byBar?: { left?: string };
 }
 
 /** Pages that move by themselves, or have something that is dragged */
@@ -106,6 +115,9 @@ export function Track({ children }: { children: ReactNode }) {
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   /** Where the pages are now, in px from the one that is open */
   const place = useRef(0);
+  /** Where the bar wants them */
+  const byBar = useRef(0);
+  const now = useRef({ shown, order, path, isTyping });
   const node = () => track.current as unknown as HTMLElement | null;
 
   const put = (x: number, isSmooth: boolean) => {
@@ -117,14 +129,33 @@ export function Track({ children }: { children: ReactNode }) {
     // At rest without any, so that something inside can cover the whole screen
     style.transform = x || isSmooth ? `translateX(${x}px)` : "none";
   };
+  /** Where they are, for the mark in the bar to go with them */
+  const say = (
+    from: string,
+    to: string | undefined,
+    where: Partial<Between>
+  ) => {
+    const { order } = now.current;
+    const at = order.indexOf(from);
+    slides.heard?.({
+      from: at,
+      to: to === undefined ? at : order.indexOf(to),
+      share: 0,
+      isSmooth: false,
+      ...where,
+    });
+  };
   const seenAt = () => {
     const now = getComputedStyle(node()!).transform;
     return now === "none" ? 0 : new DOMMatrix(now).m41;
   };
 
   // Another page was opened, by the menu, by a link or by the end of a movement
-  if (
+  if (shown.byBar?.left && shown.byBar.left !== path) {
+    setShown({ ...shown, byBar: undefined });
+  } else if (
     isBeside &&
+    !shown.byBar &&
     (shown.other?.goes ? shown.other.path : shown.path) !== path
   ) {
     if (shown.other?.path === path) {
@@ -150,9 +181,16 @@ export function Track({ children }: { children: ReactNode }) {
     if (!element) return setShown({ path });
     // It begins where the finger, or the movement before it, left it
     put(place.current, false);
+    say(shown.path, goesTo.path, {
+      share: Math.abs(place.current) / element.clientWidth,
+    });
     void element.offsetWidth;
     put(-goesTo.side * element.clientWidth, true);
-    timer.current = setTimeout(() => setShown({ path }), SLIDE_MS + 20);
+    say(shown.path, goesTo.path, { share: 1, isSmooth: true });
+    timer.current = setTimeout(
+      () => setShown({ path: goesTo.path }),
+      SLIDE_MS + 20
+    );
     return () => {
       clearTimeout(timer.current);
       // From the one that came in: nothing at the end, and what is left in the middle
@@ -164,10 +202,10 @@ export function Track({ children }: { children: ReactNode }) {
   }, [goesTo?.path]);
   // The one that came in is now the one that is open
   useLayoutEffect(() => {
-    if (!other) put(0, false);
-  }, [shown.path, other]);
+    if (shown.byBar && !goesTo) put(byBar.current, false);
+    else if (!other) put(0, false);
+  }, [shown, other]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const now = useRef({ shown, order, path, isTyping });
   useEffect(() => {
     now.current = { shown, order, path, isTyping };
   });
@@ -220,7 +258,9 @@ export function Track({ children }: { children: ReactNode }) {
       const speed = (x - last.x) / Math.max(1, at - last.at);
       last = { x, at, speed: last.speed * 0.4 + speed * 0.6 };
       const moved = x - begun.x;
-      put(placeOf(moved, !!next && Math.sign(moved || dx) === -side), false);
+      const seen = placeOf(moved, !!next && Math.sign(moved || dx) === -side);
+      put(seen, false);
+      say(path, next, { share: Math.abs(seen) / element.clientWidth });
     };
     const end = () => {
       if (!begun || !isMoving) return;
@@ -235,6 +275,7 @@ export function Track({ children }: { children: ReactNode }) {
         return;
       }
       put(0, !isStill());
+      say(path, next, { isSmooth: !isStill() });
       timer.current = setTimeout(() => setShown({ path }), SLIDE_MS + 20);
     };
     element.addEventListener("touchstart", start, { passive: true });
@@ -248,6 +289,62 @@ export function Track({ children }: { children: ReactNode }) {
       element.removeEventListener("touchcancel", end);
     };
   }, [isBeside]);
+
+  // The bar takes them along with the finger that drags it, also over many of them
+  useEffect(() => {
+    if (!isBeside || Platform.OS !== "web") return;
+    const width = () => node()?.clientWidth ?? 0;
+    const show = (left: string, right: string | undefined) =>
+      setShown((was) =>
+        was.byBar &&
+        !was.byBar.left &&
+        was.path === left &&
+        was.other?.path === right
+          ? was
+          : {
+              path: left,
+              other: right ? { path: right, side: 1 } : undefined,
+              byBar: {},
+            }
+      );
+    slides.pages = {
+      to: (at) => {
+        const { order } = now.current;
+        const left = Math.floor(at);
+        const part = at - left;
+        clearTimeout(timer.current);
+        byBar.current = -part * width();
+        show(order[left], part ? order[left + 1] : undefined);
+        put(byBar.current, false);
+      },
+      leave: (at) => {
+        const { order, path } = now.current;
+        const left = Math.floor(at);
+        const next = order[Math.round(at)];
+        const byItself = next === path ? undefined : { left: path };
+        if (at === left || isStill()) {
+          put(0, false);
+          setShown({ path: next, byBar: byItself });
+        } else if (next === order[left]) {
+          // It goes back to the one on the left, seen from the one on the right
+          place.current = byBar.current + width();
+          setShown({
+            path: order[left + 1],
+            other: { path: next, side: -1, goes: true },
+            byBar: byItself,
+          });
+        } else {
+          setShown({
+            path: order[left],
+            other: { path: next, side: 1, goes: true },
+            byBar: byItself,
+          });
+        }
+        if (next !== path) router.navigate(next as Href);
+      },
+    };
+    return () => void (slides.pages = null);
+  }, [isBeside]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const pages = [{ path: shown.path, side: 0 }, ...(other ? [other] : [])];
   return (

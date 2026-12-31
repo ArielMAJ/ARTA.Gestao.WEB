@@ -8,7 +8,7 @@ import { HomeSkeleton } from "@/components/HomeSkeleton";
 import { Marker, aligned } from "@/components/Marks";
 import { MonthPicker } from "@/components/MonthPicker";
 import { MonthsChart, useMonthsWindow } from "@/components/MonthsChart";
-import { CompanyButton } from "@/components/Navigation";
+import { CompanyButton } from "@/components/CompanyButton";
 import {
   Fetched,
   Icon,

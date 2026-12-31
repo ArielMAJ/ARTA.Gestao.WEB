@@ -8,7 +8,7 @@ import { useLiveChats } from "@/lib/chats";
 import { type Place, usePlaces } from "@/lib/place";
 import { useTheme } from "@/lib/theme";
 import { toast } from "@/lib/toasts";
-import { useAdd } from "./Add";
+import { type PanelWish, useAdd } from "./Add";
 import { Began, Suggestions } from "./Began";
 import { ConversationBox, Messages, useConversation } from "./Conversation";
 import { CreditsEnd } from "./Credits";
@@ -47,7 +47,7 @@ export function PlaceChatBeside() {
             <PlaceChat
               key={panel.place.about}
               place={panel.place}
-              talks={panel.talks}
+              wish={panel.wish}
               isBeside
               onClose={closePanel}
             />
@@ -67,7 +67,7 @@ export function PlaceChatOver() {
         <PlaceChat
           key={panel.place.about}
           place={panel.place}
-          talks={panel.talks}
+          wish={panel.wish}
           onClose={closePanel}
         />
       )}
@@ -78,13 +78,13 @@ export function PlaceChatOver() {
 /** The assistant over the page where it was called, which it already knows. */
 function PlaceChat({
   place: first,
-  talks,
+  wish,
   isBeside,
   onClose,
 }: {
   place: Place;
-  /** It opens already recording */
-  talks: boolean;
+  /** It opens already recording, or with the camera */
+  wish?: PanelWish;
   isBeside?: boolean;
   onClose: () => void;
 }) {
@@ -130,8 +130,9 @@ function PlaceChat({
   });
   const { voice, send, setText, focus } = conversation;
   useEffect(() => {
-    if (talks) void voice.record();
-  }, [talks]); // eslint-disable-line
+    if (wish === "talk") void voice.record();
+    if (wish === "photo") void voice.pick("camera");
+  }, [wish]); // eslint-disable-line
 
   const choose = (chip: string) => {
     if (!isOpenEnded(chip)) return send(chip, []);
